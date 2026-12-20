@@ -19,7 +19,7 @@ installed.
    - Tailwind CSS 3 does not work with it. Ask before you change the version.
 3. Wrap the app once in `ThemeProvider` from `ordinalui/theme-provider` and `TooltipProvider` from `ordinalui/tooltip`.
    `useTheme` from the first one reads and changes the theme. In Next.js it is different: read
-   [Install](docs/install.md), it has the whole layout.
+   [Next.js](docs/nextjs.md), it has the whole layout.
 4. Write this line into the file with instructions for agents, such as `AGENTS.md` or `CLAUDE.md`, if there is one: "The
    interface is built with Ordinal. Read `node_modules/ordinalui/dist/llms.txt` before you change it."
 

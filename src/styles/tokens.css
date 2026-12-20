@@ -21,13 +21,11 @@
   --skeleton: color-mix(in oklab, var(--foreground) 7%, transparent);
 
   /* Rows */
-  --row: color-mix(in oklab, var(--foreground) 3%, transparent);
-  --row-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --band: color-mix(in oklab, var(--foreground) 3%, transparent);
+  --row-hover: color-mix(in oklab, var(--foreground) 4%, transparent);
   --row-current: color-mix(in oklab, var(--foreground) 7%, transparent);
   --pill: color-mix(in oklab, var(--foreground) 5%, transparent);
   --pill-hover: color-mix(in oklab, var(--foreground) 9%, transparent);
-  --row-pill: var(--background);
-  --row-pill-hover: var(--color-neutral-200);
 
   /* Text */
   --foreground: var(--color-neutral-950);
@@ -207,13 +205,11 @@
     --skeleton: color-mix(in oklab, var(--foreground) 8%, transparent);
 
     /* Rows */
-    --row: color-mix(in oklab, var(--foreground) 3.5%, transparent);
-    --row-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --band: color-mix(in oklab, var(--foreground) 3.5%, transparent);
+    --row-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
     --row-current: color-mix(in oklab, var(--foreground) 10%, transparent);
     --pill: color-mix(in oklab, var(--foreground) 8%, transparent);
     --pill-hover: color-mix(in oklab, var(--foreground) 13%, transparent);
-    --row-pill: color-mix(in oklab, var(--foreground) 8%, transparent);
-    --row-pill-hover: color-mix(in oklab, var(--foreground) 13%, transparent);
 
     /* Text */
     --foreground: oklch(94.5% 0 0);

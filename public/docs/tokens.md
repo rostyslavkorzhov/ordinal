@@ -31,7 +31,8 @@ The greys are pure: there is no blue in them, in light or in dark.
 | Columns of a board, pale cards           | `subtle`                     |
 | Menus, popovers, dialogs                 | `popover`                    |
 | Tiles, tracks, the desk behind paper     | `muted`                      |
-| Rows                                     | `row`, `row-hover`           |
+| The heading of a group of rows, a lane   | `band`                       |
+| A row under the pointer                  | `row-hover`                  |
 | The open page, tab or record             | `row-current`                |
 | What is chosen                           | `interactive-soft`           |
 | A value that can be changed              | `pill`, `pill-hover`         |
@@ -42,8 +43,9 @@ The greys are pure: there is no blue in them, in light or in dark.
 
 On a dark page it is turned around: the page is the darkest ground, and what lies above it is lighter.
 
-Rows and pills are see-through greys, so they fit on a page, on a card and in a menu. A pill inside a row is white on a
-light page. It does that by itself: `row-ground` and `row-cells` hand it `row-pill`.
+A row has no ground until the pointer is on it, it is open or it is chosen. These greys and the ones of pills are
+see-through, so they fit on a page, on a card and in a menu. If an app wants a ground under every row, it sets
+`--row: var(--band)` on the list or on the whole page.
 
 ## Which grey
 

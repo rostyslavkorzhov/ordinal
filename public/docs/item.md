@@ -32,7 +32,7 @@ import {
 ## Parts
 
 - `ItemGroup`: A list, and the items in it say so. With another `role` it is only a column with the right distances. Takes everything `<div>` takes.
-- `ItemSeparator`: A line between two groups of items. Single items need none, they have their own ground or their own distance. Takes everything `Separator` takes.
+- `ItemSeparator`: A line between two groups of items. Single items need none, their distance keeps them apart. Takes everything `Separator` takes.
 - `Item`: One row: media, text, actions. Pass `render` to make all of it a link or a button. Takes everything `<div>` takes.
 - `ItemMedia`: What stands in front, in the middle of the height. If the description has two lines, it stays with the first. Takes everything `<div>` takes.
 - `ItemContent`: The text, one line below the other. It takes the room that is left, a second one only what it needs. Takes everything `<div>` takes.
@@ -52,7 +52,7 @@ import {
 
 | Prop | Type | Default |  |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline" \| "muted"` | `"default"` | `muted` is a row like in a table, `outline` a card of its own. |
+| `variant` | `"default" \| "outline"` | `"default"` | The default is a row like in a table, plain until the pointer is on it. `outline` is a card of its own. |
 | `size` | `"default" \| "sm" \| "xs"` | `"default"` | `xs` is for popups. |
 
 ### ItemMedia
@@ -65,7 +65,7 @@ import {
 
 ### Cards and rows
 
-An outlined item stands alone. Muted ones are rows, 1px apart like in a table.
+An outlined item stands alone. The others are rows, 1px apart like in a table.
 
 ```tsx
 "use client"
@@ -106,7 +106,6 @@ export function ItemVariantsExample() {
         {["Price list 2026", "Opening hours", "Rental contract"].map((name) => (
           <Item
             key={name}
-            variant="muted"
             size="sm"
             render={<button type="button" aria-current={name === open || undefined} onClick={() => setOpen(name)} />}
           >

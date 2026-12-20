@@ -55,12 +55,12 @@ function SettingsToolbar({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** Rows that belong together. They stand 1px apart, like the rows of a table. */
+/** Rows that belong together. Their words start where the title starts, and the ground under the pointer reaches further. */
 function SettingsGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="settings-group" className={cn("rows", className)} {...props} />
+  return <div data-slot="settings-group" className={cn("-mx-3 rows", className)} {...props} />
 }
 
-/** A label and its explanation on the left, one control on the right, on a ground of its own. */
+/** A label and its explanation on the left, one control on the right. Under the pointer a pale ground ties them together. */
 function SettingsRow({
   className,
   title,
@@ -79,7 +79,7 @@ function SettingsRow({
   return (
     <div
       data-slot="settings-row"
-      className={cn("ends min-h-12 gap-4 row-ground px-4 py-2.5 [--row-hover:var(--row)]", className)}
+      className={cn("ends min-h-12 gap-4 row-ground px-3 py-2.5", className)}
       {...props}
     >
       <div className="min-w-0">

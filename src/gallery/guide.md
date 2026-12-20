@@ -802,7 +802,7 @@ Component names in backticks become links.
 ## separator
 
 - Do: Try space first. A line is for things that would run into each other.
-- Avoid: Lines between rows. Rows have a ground and stand one pixel apart.
+- Avoid: Lines between rows. Their distance keeps them apart, and the one under the pointer gets a ground.
 
 ## settings
 

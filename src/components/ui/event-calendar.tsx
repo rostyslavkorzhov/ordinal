@@ -736,7 +736,7 @@ const wash = [
   "data-past:not-hover:from-hue-solid/6 data-past:not-hover:to-hue-solid/6",
 ]
 /** What comes from elsewhere is grey and has a lock. */
-const foreign = "cursor-default bg-muted text-muted-foreground data-past:not-hover:bg-row"
+const foreign = "cursor-default bg-muted text-muted-foreground data-past:not-hover:bg-band"
 
 function Face({ person }: { person: CalendarPerson }) {
   return (

@@ -27,16 +27,10 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "or
 
 ## Parts
 
-- `Accordion`: Questions below each other. Each is a row with a ground of its own, and its answer opens inside it. Takes everything `Base UI Accordion.Root` takes.
+- `Accordion`: Questions below each other. Each is a plain row. The open one has a pale ground that holds its answer, too. Takes everything `Base UI Accordion.Root` takes.
 - `AccordionItem`: The ground answers to the pointer on the question, not on the answer: only the question can be clicked. Takes everything `Base UI Accordion.Item` takes.
 - `AccordionTrigger`: `marker="plus"` is the website's version: a 20px plus whose upright turns until it is a minus. Takes everything `Base UI Accordion.Trigger` takes.
 - `AccordionContent`: The answer. The panel opens to its height, the padding is inside, so nothing jumps at the end. Takes everything `Base UI Accordion.Panel` takes.
-
-### Accordion
-
-| Prop | Type | Default |  |
-| --- | --- | --- | --- |
-| `variant` | `"default" \| "ghost"` | `"default"` | `ghost` has no ground until the pointer is on a question, for a card or a panel that has edges of its own. |
 
 ### AccordionTrigger
 
@@ -64,30 +58,6 @@ export function AccordionBasicExample() {
         <AccordionTrigger>Do you lend bikes?</AccordionTrigger>
         <AccordionContent>We have four. Ask when you book.</AccordionContent>
       </AccordionItem>
-    </Accordion>
-  )
-}
-```
-
-### Without a ground
-
-For questions inside a card, which has an edge of its own.
-
-```tsx
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "ordinalui/accordion"
-
-export function AccordionGhostExample() {
-  return (
-    <Accordion variant="ghost" defaultValue={["hours"]} className="max-w-md">
-      {[
-        ["hours", "When can I bring my bike?", "Monday to Saturday, 8:30 to 18:00. You do not need an appointment."],
-        ["time", "How long does a service take?", "Two working days, longer if parts have to be ordered."],
-      ].map(([value, question, answer]) => (
-        <AccordionItem key={value} value={value}>
-          <AccordionTrigger>{question}</AccordionTrigger>
-          <AccordionContent>{answer}</AccordionContent>
-        </AccordionItem>
-      ))}
     </Accordion>
   )
 }

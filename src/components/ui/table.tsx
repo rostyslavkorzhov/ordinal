@@ -19,7 +19,7 @@ const densities = {
 
 /**
  * A plain table for settings pages, documents and short lists. For records with selection and editing, use DataTable.
- * There are no lines in it: every row has a soft ground with round corners and stands 1px from the next one.
+ * There are no lines in it, and a row is plain until the pointer is on it or it is chosen.
  */
 function Table({
   variant = "default",
@@ -58,7 +58,7 @@ function Table({
   )
 }
 
-/** The names of the columns, small and grey. They have no ground. */
+/** The names of the columns, small and grey. */
 function TableHeader(props: React.ComponentProps<"thead">) {
   return <thead data-slot="table-header" {...props} />
 }
@@ -67,7 +67,7 @@ function TableBody(props: React.ComponentProps<"tbody">) {
   return <tbody data-slot="table-body" {...props} />
 }
 
-/** Counts and totals. They have no ground either, so nobody takes them for one more record. */
+/** Counts and totals. They do not answer to the pointer, so nobody takes them for one more record. */
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
@@ -81,28 +81,9 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
-/** Only records have a ground. The names above them and the totals under them are rows of a table, too. */
-const rowStyles = {
-  default: "[tbody>&]:row-cells",
-  ghost: "[tbody>&]:row-cells [tbody>&]:[--row:transparent]",
-} as const
-
-function TableRow({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<"tr"> & {
-  /** `ghost` has no ground until the pointer is on it, for the row that adds a record. */
-  variant?: keyof typeof rowStyles
-}) {
-  return (
-    <tr
-      data-slot="table-row"
-      data-variant={variant}
-      className={cn("group/row", rowStyles[variant], className)}
-      {...props}
-    />
-  )
+/** Only a record answers to the pointer. The names above them and the totals under them are rows of a table, too. */
+function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+  return <tr data-slot="table-row" className={cn("group/row [tbody>&]:row-cells", className)} {...props} />
 }
 
 const widths = {

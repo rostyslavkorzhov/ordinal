@@ -16,7 +16,7 @@ import { SiteHeader, SiteNav, SiteNavLink, SiteNavMenu } from "ordinalui/site/he
 
 ## Parts
 
-- `SiteHeader`: The 72px bar. Over a hero it is see-through; once the page has scrolled past `solidAfter` pixels it gets the page colour and a thin line. Give it the `dark` class while it sits on a dark hero. Takes everything `<header>` takes.
+- `SiteHeader`: The 72px bar. Over a hero it is see-through. Once the page has scrolled past `solidAfter` pixels, what passes under it blurs away, a little at first and more towards the top, so there is no line between the bar and the page. Give it the `dark` class while it sits on a dark hero. Takes everything `<header>` takes.
 - `SiteNav`: Put SiteNavLink and SiteNavMenu inside. Takes everything `NavigationMenu` takes.
 - `SiteNavLink`: Takes everything `NavigationMenuLink` takes.
 - `SiteNavMenu`

@@ -52,8 +52,8 @@ Where level AA is required, change the token. Nothing else has to change. For th
 
 ## On paper
 
-What is printed is dark on white, also from a dark page. The grounds of rows are not printed by most browsers, so a list
-gets thin lines there.
+What is printed is dark on white, also from a dark page. Rows get thin lines there, because nobody can point at them on
+paper.
 
 ## Touch
 

@@ -83,6 +83,39 @@
   );
 }
 
+/*
+ * A veil under a bar that stays while the page scrolls. `veil-blur` is one layer of it: --veil-blur says how strong it
+ * is and --veil-reach how far down it goes. Several on top of each other, each stronger and shorter than the one before,
+ * make a blur that fades out. `veil-ground` goes above them and brings the colour of the page, so that words on the bar
+ * stay readable. Who asks for less transparency gets that colour alone.
+ */
+@utility veil-blur {
+  -webkit-backdrop-filter: blur(var(--veil-blur, 4px));
+  backdrop-filter: blur(var(--veil-blur, 4px));
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(var(--veil-reach, 100%) * 0.55),
+    transparent var(--veil-reach, 100%)
+  );
+  @media (prefers-reduced-transparency: reduce) {
+    display: none;
+  }
+}
+@utility veil-ground {
+  --veil: var(--veil-color, var(--background));
+  background-image: linear-gradient(
+    to bottom,
+    --alpha(var(--veil) / 90%),
+    --alpha(var(--veil) / 76%) 40%,
+    --alpha(var(--veil) / 42%) 68%,
+    --alpha(var(--veil) / 12%) 88%,
+    transparent
+  );
+  @media (prefers-reduced-transparency: reduce) {
+    background-image: linear-gradient(to bottom, var(--veil) 72%, transparent);
+  }
+}
+
 /* The end of a panel that continues under something else. */
 @utility panel-fade-end {
   mask-image: linear-gradient(to right, black calc(100% - var(--panel-fade-size, 72px)), transparent);

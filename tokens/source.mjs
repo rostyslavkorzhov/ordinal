@@ -48,13 +48,11 @@ export const color = {
     ["skeleton", "{foreground}/7", "{foreground}/8", "Loading placeholders."],
   ],
   Rows: [
-    ["row", "{foreground}/3", "{foreground}/3.5", "The ground of a row. See-through, so it works on any surface."],
-    ["row-hover", "{foreground}/5", "{foreground}/6", "A row under the pointer."],
+    ["band", "{foreground}/3", "{foreground}/3.5", "The heading of a group of rows, a lane or a weekend in a plan."],
+    ["row-hover", "{foreground}/4", "{foreground}/5", "A row under the pointer. At rest it has no ground."],
     ["row-current", "{foreground}/7", "{foreground}/10", "The row whose record is open."],
     ["pill", "{foreground}/5", "{foreground}/8", "A value that can be changed."],
     ["pill-hover", "{foreground}/9", "{foreground}/13", "The same under the pointer, or with its menu open."],
-    ["row-pill", "{background}", "{foreground}/8", "A pill on a row."],
-    ["row-pill-hover", "neutral-200", "{foreground}/13", "The same under the pointer."],
   ],
   Text: [
     ["foreground", "neutral-950", "oklch(94.5% 0 0)", "Primary text and icons."],

@@ -363,8 +363,10 @@
     &:where(th) {
       font-weight: 500;
     }
-    &:where(tbody > tr > *) {
-      background: var(--row);
+    @media (hover: hover) {
+      &:where(tbody > tr:hover > *) {
+        background: var(--row-hover);
+      }
     }
     &:where(tbody > tr > :first-child) {
       border-start-start-radius: var(--radius-lg);
@@ -384,7 +386,7 @@
       font-weight: 400;
       white-space: nowrap;
     }
-    /* On paper and in high contrast there are no grounds. There a line under the row does the same work. */
+    /* On paper and in high contrast a line under the row keeps them apart. */
     @media print, (forced-colors: active) {
       &:where(thead th, tbody > tr:not(:last-child) > *) {
         border-block-end: 1px solid var(--border);

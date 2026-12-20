@@ -7,8 +7,8 @@ import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 
 /**
- * The heading of a group of rows, cards or fields, 32px high. It has no ground, because the rows under it have one. With
- * `onOpenChange` the title folds the group, and an `icon` gives its place to the arrow while the pointer is on it.
+ * The heading of a group of rows, cards or fields, 32px high. Above rows it has a pale ground, the only one in a list at
+ * rest. With `onOpenChange` the title folds the group, and an `icon` gives its place to the arrow while the pointer is on it.
  */
 function GroupBand({
   className,
@@ -28,7 +28,7 @@ function GroupBand({
   /** The count or the sum of the group. */
   meta?: React.ReactNode
   actions?: React.ReactNode
-  /** `default` lines up with the words in the rows under it, `plain` with the edge of the page. */
+  /** `default` stands above rows, has a pale ground and lines up with their words. `plain` is for cards and fields. */
   variant?: "default" | "plain"
   /** The level of the heading, for the outline of the page. */
   level?: 2 | 3 | 4 | 5 | 6
@@ -59,7 +59,7 @@ function GroupBand({
       className={cn(
         "group/group-band hstack icons-16 h-8 min-w-0 gap-2 rounded-lg",
         variant === "default" &&
-          "ps-2.5 pe-2 has-[[data-slot=group-band-trigger]]:hover:bg-(--surface-hover) has-[>[data-slot=group-band-actions]:last-child]:pe-1",
+          "bg-band ps-2.5 pe-2 has-[[data-slot=group-band-trigger]]:hover:bg-(--surface-hover) has-[>[data-slot=group-band-actions]:last-child]:pe-1",
         className
       )}
       {...props}

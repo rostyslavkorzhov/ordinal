@@ -118,7 +118,7 @@ export function PageHeaderExample() {
             Full service before touring season
           </PageTitle>
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-16 shrink-0 rounded-lg bg-row" />
+            <div key={i} className="h-16 shrink-0 rounded-lg bg-band" />
           ))}
         </PageBody>
       </Page>

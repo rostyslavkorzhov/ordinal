@@ -53,7 +53,7 @@ function GhostRows({
   return (
     <div data-slot="ghost-rows" className={cn("rows", className)} {...props}>
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="hstack h-9.5 rounded-lg bg-row">
+        <div key={row} className="hstack h-9.5">
           {Array.from({ length: columns }, (_, column) => (
             <span key={column} className="flex flex-1 px-3">
               <span

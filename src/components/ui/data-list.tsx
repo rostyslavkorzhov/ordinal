@@ -77,26 +77,28 @@ function DataList<Row>({
           const open = !collapsed?.has(group.id)
           return (
             <section key={group.id} aria-label={typeof group.label === "string" ? group.label : label}>
-              <GroupBand
-                className="sticky top-0 z-10 rounded-none bg-ground hover:bg-ground!"
-                level={level}
-                icon={group.icon}
-                title={group.label}
-                meta={group.rows.length}
-                actions={group.actions}
-                open={open}
-                onOpenChange={
-                  onCollapsedChange &&
-                  ((next) => {
-                    const ids = new Set(collapsed)
-                    if (next) ids.delete(group.id)
-                    else ids.add(group.id)
-                    onCollapsedChange(ids)
-                  })
-                }
-              >
-                {group.aside && <span className="small-print">{group.aside}</span>}
-              </GroupBand>
+              {/* While the list scrolls, the rows pass under the band. So it lies on the ground of the page. */}
+              <div className="sticky top-0 z-10 bg-ground pb-0.5">
+                <GroupBand
+                  level={level}
+                  icon={group.icon}
+                  title={group.label}
+                  meta={group.rows.length}
+                  actions={group.actions}
+                  open={open}
+                  onOpenChange={
+                    onCollapsedChange &&
+                    ((next) => {
+                      const ids = new Set(collapsed)
+                      if (next) ids.delete(group.id)
+                      else ids.add(group.id)
+                      onCollapsedChange(ids)
+                    })
+                  }
+                >
+                  {group.aside && <span className="small-print">{group.aside}</span>}
+                </GroupBand>
+              </div>
               {open && list(group.rows, label)}
             </section>
           )
@@ -110,7 +112,7 @@ const onTop =
   "pointer-events-none relative z-10 [&_:is(a,button,input,label,[role=checkbox],[tabindex])]:pointer-events-auto"
 
 /**
- * One record on its own ground: a mark, the title with a quiet line below it, and up to two values at the end. With
+ * One record: a mark, the title with a quiet line below it, and up to two values at the end. With
  * `density="compact"` everything stands in one line of 36px, and the pills at the end go in as children.
  */
 function DataListRow({
@@ -138,7 +140,7 @@ function DataListRow({
   note?: React.ReactNode
   /** A dot and a stronger title. */
   unread?: boolean
-  /** The row whose record is open. It is a little darker. */
+  /** The row whose record is open. It has a grey ground. */
   current?: boolean
   /** A row that is ticked. It is blue. */
   selected?: boolean
@@ -156,7 +158,7 @@ function DataListRow({
         "group/list-row relative hstack min-w-0 gap-2.5 row-ground",
         line ? "h-9 ps-2.5 pe-3" : "min-h-11 px-3 py-2",
         // Only a row that opens something answers to the pointer.
-        !onOpen && "[--row-hover:var(--row)]",
+        !onOpen && "[--row-hover:var(--row,transparent)]",
         className
       )}
       {...props}

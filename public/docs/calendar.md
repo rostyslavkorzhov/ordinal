@@ -37,7 +37,7 @@ import { Calendar, CalendarDayButton } from "ordinalui/calendar"
 | `labels` | `Partial<Labels>` |  | The words inside, for other languages. |
 | `locale` | `Partial<DayPickerLocale>` |  | The language of dates and numbers, such as `"de"`. |
 | `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `locale ? undefined : 1` | The index of the first day of the week (0 - Sunday). Overrides the locale's default. 0 is Sunday, 1 Monday. Monday unless the `locale` says otherwise, as in the other calendars. |
-| `buttonVariant` | `"link" \| "default" \| "ghost" \| "outline" \| "subtle" \| "secondary" \| "glass" \| "destructive" \| "muted"` | `"ghost"` | The look of the two arrows. |
+| `buttonVariant` | `"link" \| "default" \| "outline" \| "subtle" \| "secondary" \| "glass" \| "destructive" \| "ghost" \| "muted"` | `"ghost"` | The look of the two arrows. |
 | `loading` | `boolean` | `false` |  |
 
 ## Samples

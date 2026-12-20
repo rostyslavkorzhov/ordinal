@@ -77,7 +77,7 @@ function DaySchedule({
       </div>
       <div className="relative vstack min-w-0 gap-px">
         {lanes.map((lane) => (
-          <ul key={lane.name} aria-label={lane.name} className="relative h-10 overflow-hidden rounded-lg bg-row">
+          <ul key={lane.name} aria-label={lane.name} className="relative h-10 overflow-hidden rounded-lg bg-band">
             {lane.blocks.map((block) => (
               <li
                 key={`${block.label}${block.start}`}
@@ -184,7 +184,7 @@ function RangeSchedule({
                 <span aria-hidden className="size-2 shrink-0 rounded-[3px] bg-hue-solid" />
                 <span className="truncate text-xs font-medium">{range.label}</span>
               </span>
-              <span className="relative track h-6 rounded-sm bg-row">
+              <span className="relative track h-6 rounded-sm bg-band">
                 <span
                   className="absolute inset-y-1 rounded-xs bg-hue-solid"
                   style={{

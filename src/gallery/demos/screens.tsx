@@ -706,9 +706,9 @@ export function Screens_Invoice() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="[&_td]:bg-row [&_td]:py-[0.5em] [&_td:first-child]:rounded-s-lg [&_td:last-child]:rounded-e-lg">
+                <tbody className="[&_td]:py-[0.5em]">
                   {lines.map(([name, count, price]) => (
-                    <tr key={name}>
+                    <tr key={name} className="row-cells">
                       <td>{name}</td>
                       <td className="text-end">{count}</td>
                       <td className="text-end">{money(price)}</td>
@@ -1020,7 +1020,7 @@ export function Screens_Inbox() {
                   type="button"
                   aria-current={one.id === open || undefined}
                   onClick={() => setOpen(one.id)}
-                  className="flex w-full flex-col gap-0.5 rounded-lg bg-row px-3 py-2 text-start text-sm outline-none hover:bg-row-hover focus-visible:focus-glow aria-[current]:bg-row-current"
+                  className="flex w-full cursor-pointer flex-col gap-0.5 row-ground px-3 py-2 text-start text-sm focus-line"
                 >
                   <span className="flex items-center gap-1.5">
                     {one.new && <Dot color="blue" />}

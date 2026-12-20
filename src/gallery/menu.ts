@@ -10,6 +10,7 @@ import {
   MaterialAndTextureIcon,
   Motion01Icon,
   PaintBoardIcon,
+  ServerStack01Icon,
   Shapes01Icon,
   SquareRoundCornerIcon,
   Tag01Icon,
@@ -43,6 +44,7 @@ export const system: Record<string, Record<string, IconSvgElement>> = {
     Targets: Touch01Icon,
   },
   Guides: {
+    Nextjs: ServerStack01Icon,
     Accessibility: UniversalAccessCircleIcon,
     RightToLeft: ArrowLeftRightIcon,
     Writing: Edit02Icon,

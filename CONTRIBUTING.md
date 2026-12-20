@@ -65,8 +65,9 @@ mistake](https://github.com/vitest-dev/vitest/issues/11560) of the test runner a
 - What repeats has a name, so write that: `hstack`, `vstack`, `centered` and `ends` for a line, a column, the middle and
   both ends, `take-rest` for what fills a line, `small-print` for quiet words, `ground-card` for a surface whose rings
   and gaps match it. They are in `src/styles/base.css`.
-- A list is made of three things: `rows` sets its rows one pixel apart, `row-state` says which ground a row has at rest,
-  under the pointer, open or chosen, and `row-ground` draws it. In a table, `row-cells` draws it on the cells.
+- A list is made of three things: `rows` sets its rows one pixel apart, `row-state` says which ground a row gets under the
+  pointer, open or chosen, and `row-ground` draws it. In a table, `row-cells` draws it on the cells. At rest a row is
+  plain, and the heading of a group has `bg-band`.
 - The focus looks the same everywhere: `focusRing` from `src/lib/styles.ts` on what has a border, `focus-glow` on what
   has none, `focus-line` on rows, cells and boxes that scroll, and `focus-over` where the content would cover that line.
   `focus-behind` is `focus-glow` for a part whose ground lies on a layer of its own behind the words.

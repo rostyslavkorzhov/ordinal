@@ -16,7 +16,6 @@ import {
   Wrench01Icon,
 } from "@hugeicons/core-free-icons"
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -328,22 +327,6 @@ export function NumberField_Units() {
   )
 }
 
-/** Without a ground. For questions inside a card, which has an edge of its own. */
-export function Accordion_Ghost() {
-  return (
-    <Accordion variant="ghost" defaultValue={["hours"]} className="max-w-md">
-      {[
-        ["hours", "When can I bring my bike?", "Monday to Saturday, 8:30 to 18:00. You do not need an appointment."],
-        ["time", "How long does a service take?", "Two working days, longer if parts have to be ordered."],
-      ].map(([value, question, answer]) => (
-        <AccordionItem key={value} value={value}>
-          <AccordionTrigger>{question}</AccordionTrigger>
-          <AccordionContent>{answer}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
-  )
-}
 
 /** In a frame. For a table that stands alone, such as a list of prices. The rows keep 4px to it. */
 export function Table_Frame() {
@@ -496,7 +479,7 @@ export function Table_Adding() {
             <TableCell numeric>{price}</TableCell>
           </TableRow>
         ))}
-        <TableRow variant="ghost">
+        <TableRow>
           <TableCell colSpan={2} className="p-0! text-muted-foreground">
             <button
               type="button"

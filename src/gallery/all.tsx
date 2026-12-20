@@ -22,7 +22,7 @@ export function All() {
           <li key={page.id}>
             <a
               href={page.address}
-              className="flex h-full flex-col gap-0.5 rounded-xl px-3 py-2.5 focus-line transition-colors duration-quick hover:bg-row"
+              className="flex h-full flex-col gap-0.5 rounded-xl px-3 py-2.5 focus-line transition-colors duration-quick hover:bg-row-hover"
             >
               <span className="text-sm font-medium">{page.title}</span>
               <span className="text-xs text-pretty text-muted-foreground">{page.text?.replaceAll("`", "")}</span>

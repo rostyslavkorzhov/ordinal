@@ -625,7 +625,7 @@ export function StatusRoll_Readings() {
       <WidgetHeader icon={<Icon icon={Wrench01Icon} />} title="Compressor" description="Read every 20 minutes" />
       <StatusRoll label="Last readings of the compressor">
         {readings.map((reading) => (
-          <div key={reading.time} className="rounded-xl bg-row p-3">
+          <div key={reading.time} className="rounded-xl bg-band p-3">
             <div className="flex items-center">
               <Badge variant={reading.good ? "success" : "warning"}>
                 <Icon icon={reading.good ? Tick02Icon : AlertCircleIcon} />

@@ -553,7 +553,7 @@ export function WidgetExamples_Files() {
                   ["Lumen", "Lights for the school", "€418", false],
                 ] as const
               ).map(([from, what, sum, read]) => (
-                <Item key={from} variant="muted" size="xs">
+                <Item key={from} size="xs">
                   <ItemContent>
                     <ItemTitle>{from}</ItemTitle>
                     <ItemDescription>{what}</ItemDescription>
@@ -639,7 +639,7 @@ export function WidgetExamples_Stock() {
               ["Cargo bike, one day", "Rental", "€45", "€42"],
             ] as const
           ).map(([name, kind, before, after]) => (
-            <Item key={name} variant="muted" size="xs">
+            <Item key={name} size="xs">
               <ItemContent>
                 <ItemTitle>{name}</ItemTitle>
                 <ItemDescription>{kind}</ItemDescription>

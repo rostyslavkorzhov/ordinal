@@ -612,7 +612,7 @@ function DataTable<Row>({
           key={line.id}
           aria-hidden
           data-slot="data-table-loading"
-          className={cn(place, "row-ground [--row-hover:var(--row)]")}
+          className={place}
           style={{ ...style, gridTemplateColumns: template }}
         >
           {cells.map((id, column) => (
@@ -643,7 +643,7 @@ function DataTable<Row>({
           role="row"
           aria-rowindex={index + 2}
           data-slot="data-table-create"
-          className={cn(place, "group/row row-ground [--row:transparent]")}
+          className={cn(place, "group/row row-ground")}
           style={style}
         >
           <div
@@ -709,7 +709,7 @@ function DataTable<Row>({
             {...cell}
             aria-expanded={!shut}
             onClick={() => fold(line.group)}
-            className={cn(cellFocus, "hstack min-w-0 cursor-pointer rounded-lg hover:bg-(--surface-hover)")}
+            className={cn(cellFocus, "hstack min-w-0 cursor-pointer rounded-lg bg-band hover:bg-(--surface-hover)")}
           >
             <span className="sticky start-0 hstack icons-16 min-w-0 gap-2 px-3 font-medium text-foreground">
               <Icon

@@ -250,13 +250,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-overlay: var(--overlay);
   --color-skeleton: var(--skeleton);
-  --color-row: var(--row);
+  --color-band: var(--band);
   --color-row-hover: var(--row-hover);
   --color-row-current: var(--row-current);
   --color-pill: var(--pill);
   --color-pill-hover: var(--pill-hover);
-  --color-row-pill: var(--row-pill);
-  --color-row-pill-hover: var(--row-pill-hover);
   --color-foreground: var(--foreground);
   --color-strong-foreground: var(--strong-foreground);
   --color-muted-foreground: var(--muted-foreground);

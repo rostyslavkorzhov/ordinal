@@ -365,7 +365,7 @@ export function List_Basic() {
   )
 }
 
-/** Cards and rows. An outlined item stands alone. Muted ones are rows, 1px apart like in a table. */
+/** Cards and rows. An outlined item stands alone. The others are rows, 1px apart like in a table. */
 export function Item_Variants() {
   const [open, setOpen] = React.useState("Price list 2026")
   return (
@@ -388,7 +388,6 @@ export function Item_Variants() {
         {["Price list 2026", "Opening hours", "Rental contract"].map((name) => (
           <Item
             key={name}
-            variant="muted"
             size="sm"
             render={<button type="button" aria-current={name === open || undefined} onClick={() => setOpen(name)} />}
           >

@@ -4,9 +4,9 @@ Ten rules the system follows. When two solutions are equally good, the one that 
 
 ## Quiet surfaces
 
-The work lies on one panel in a grey frame. A card has the colour of the page and a line of one pixel. Rows have a pale
-ground with soft corners and stand one pixel apart, so no lines run through a list. Only what floats has a shadow:
-menus, dialogs, a card that is being dragged.
+The work lies on one panel in a grey frame. A card has the colour of the page and a line of one pixel. Rows are plain,
+without lines. Only the one under the pointer, the open one and the chosen ones get a soft ground. Only what floats has
+a shadow: menus, dialogs, a card that is being dragged.
 
 ## One blue
 

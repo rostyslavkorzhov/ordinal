@@ -5,6 +5,7 @@ import { ArrowUpRight01Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
+import { BrandMark, type BrandName } from "@/gallery/marks"
 import { Sentence } from "@/gallery/sentence"
 import { useCopy } from "@/hooks/use-copy"
 import { cn } from "@/lib/utils"
@@ -17,36 +18,41 @@ export const prompt =
   "Set up the Ordinal design system in this project. Install the npm package `ordinalui`, then read `node_modules/ordinalui/dist/llms.txt` and follow it. Build the interface with its components from now on. When it works, show me a page with a button."
 
 /** The apps that can start with a prompt from a link. They fill it in, and people send it themselves. */
-const apps: { name: string; link: (text: string) => string }[] = [
-  { name: "Claude Code", link: (text) => `claude://code/new?q=${text}` },
-  { name: "Codex", link: (text) => `codex://new?prompt=${text}` },
-  // Called Cursor until the end of 2026.
-  { name: "Grok Build", link: (text) => `https://cursor.com/link/prompt?text=${text}` },
+const apps: { name: string; mark: BrandName; link: (text: string) => string }[] = [
+  { name: "Claude Code", mark: "claude", link: (text) => `claude://code/new?q=${text}` },
+  { name: "Codex", mark: "openai", link: (text) => `codex://new?prompt=${text}` },
+  // Called Cursor until the end of 2026. The sign stayed.
+  { name: "Grok Build", mark: "cursor", link: (text) => `https://cursor.com/link/prompt?text=${text}` },
   {
     name: "Copilot",
+    mark: "copilot",
     link: (text) =>
       `https://github.com/copilot/app/launch?open=${encodeURIComponent(`ghapp://session/new?prompt=${text}`)}`,
   },
 ]
 
-/** The prompt, a button that copies it, and the apps that can take it over. They run on a computer, not on a phone. */
+const tile = "vstack items-center gap-2 rounded-xl pt-4 pb-3 text-xs font-medium whitespace-nowrap"
+
+/**
+ * The prompt with a button that copies it, and below it the apps that can take it over. They run on a computer. On a
+ * phone their signs only say which ones it works with.
+ */
 export function AgentCard({ className, ...props }: React.ComponentProps<"div">) {
   const [copied, copy] = useCopy()
   const [opened, setOpened] = React.useState<string>()
   return (
     <div
       data-slot="agent-card"
-      className={cn("vstack gap-4 rounded-2xl border ground-card p-4 text-start", className)}
+      className={cn("vstack rounded-2xl border ground-card text-start", className)}
       {...props}
     >
-      <p className="text-sm/6 text-pretty [&_code]:wrap-anywhere">
-        <Sentence>{prompt}</Sentence>
-      </p>
-      <div className="vstack gap-2">
-        <div className="-ms-px hstack flex-wrap gap-1">
+      <div className="vstack gap-4 p-4 sm:p-5">
+        <p className="text-sm/6 text-pretty [&_code]:wrap-anywhere">
+          <Sentence>{prompt}</Sentence>
+        </p>
+        <div className="hstack gap-3">
           <Button
             size="sm"
-            className="sm:me-1"
             onClick={() => {
               setOpened(undefined)
               void copy(prompt)
@@ -55,40 +61,55 @@ export function AgentCard({ className, ...props }: React.ComponentProps<"div">) 
             <Icon data-icon="inline-start" icon={copied ? Tick02Icon : Copy01Icon} />
             Copy prompt
           </Button>
-          {apps.map(({ name, link }) => {
+          <p role="status" className="take-rest small-print text-pretty">
+            {opened
+              ? `The prompt is copied, too. If ${opened} does not open, paste it there.`
+              : copied
+                ? "Copied. Paste it into the agent of your project."
+                : "Then paste it into the agent of your project."}
+          </p>
+        </div>
+      </div>
+      <div className="border-t p-1.5">
+        <p className="px-2.5 pt-2 small-print sm:px-3.5">
+          <span className="max-sm:hidden">Or open it there. You choose the project and send it yourself.</span>
+          <span className="sm:hidden">Works with these, and with every other agent.</span>
+        </p>
+        <ul className="mt-1.5 grid grid-cols-4">
+          {apps.map(({ name, mark, link }) => {
             const href = link(encodeURIComponent(prompt))
-            return (
-              <Button
-                key={name}
-                variant="ghost"
-                size="sm"
-                className="max-sm:hidden"
-                onClick={() => {
-                  setOpened(name)
-                  void copy(prompt)
-                }}
-                render={<a href={href} {...(href.startsWith("https:") && { target: "_blank", rel: "noreferrer" })} />}
-              >
+            const inside = (
+              <>
+                <BrandMark name={mark} className="size-6" />
                 {name}
-                <Icon flip data-icon="inline-end" icon={ArrowUpRight01Icon} className="text-muted-foreground" />
-              </Button>
+              </>
+            )
+            return (
+              <li key={name}>
+                <a
+                  href={href}
+                  {...(href.startsWith("https:") && { target: "_blank", rel: "noreferrer" })}
+                  onClick={() => {
+                    setOpened(name)
+                    void copy(prompt)
+                  }}
+                  className={cn(
+                    tile,
+                    "group/app relative focus-glow transition-colors duration-quick hover:bg-(--surface-hover) max-sm:hidden"
+                  )}
+                >
+                  {inside}
+                  <Icon
+                    flip
+                    icon={ArrowUpRight01Icon}
+                    className="absolute end-2 top-2 size-3.5 text-muted-foreground opacity-0 transition-opacity duration-quick group-hover/app:opacity-100 group-focus-visible/app:opacity-100"
+                  />
+                </a>
+                <span className={cn(tile, "sm:hidden")}>{inside}</span>
+              </li>
             )
           })}
-        </div>
-        <p role="status" className="small-print text-pretty">
-          {opened ? (
-            `The prompt is copied, too. If ${opened} does not open, paste it there.`
-          ) : copied ? (
-            "Copied. Paste it into the agent of your project."
-          ) : (
-            <>
-              <span className="max-sm:hidden">
-                Copy it, or open it in an app. You choose the project there and send it yourself.
-              </span>
-              <span className="sm:hidden">Copy it and send it to the agent of your project.</span>
-            </>
-          )}
-        </p>
+        </ul>
       </div>
     </div>
   )

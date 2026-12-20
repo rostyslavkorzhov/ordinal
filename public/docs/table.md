@@ -31,11 +31,11 @@ import {
 
 ## Parts
 
-- `Table`: A plain table for settings pages, documents and short lists. For records with selection and editing, use DataTable. There are no lines in it: every row has a soft ground with round corners and stands 1px from the next one. Takes everything `<table>` takes.
-- `TableHeader`: The names of the columns, small and grey. They have no ground. Takes everything `<thead>` takes.
+- `Table`: A plain table for settings pages, documents and short lists. For records with selection and editing, use DataTable. There are no lines in it, and a row is plain until the pointer is on it or it is chosen. Takes everything `<table>` takes.
+- `TableHeader`: The names of the columns, small and grey. Takes everything `<thead>` takes.
 - `TableBody`: Takes everything `<tbody>` takes.
-- `TableFooter`: Counts and totals. They have no ground either, so nobody takes them for one more record. Takes everything `<tfoot>` takes.
-- `TableRow`: Takes everything `<tr>` takes.
+- `TableFooter`: Counts and totals. They do not answer to the pointer, so nobody takes them for one more record. Takes everything `<tfoot>` takes.
+- `TableRow`: Only a record answers to the pointer. The names above them and the totals under them are rows of a table, too. Takes everything `<tr>` takes.
 - `TableHead`: Takes everything `<th>` takes.
 - `TableCell`: Takes everything `<td>` takes.
 - `TableCaption`: What the table shows, in a grey line under it. Screen readers read it first. Takes everything `<caption>` takes.
@@ -47,12 +47,6 @@ import {
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline"` | `"default"` | `outline` puts a frame around it, 4px from the rows. |
 | `density` | `"compact" \| "default" \| "roomy"` | `"default"` | Rows of 32, 38 or 48px. They grow with what is in them. `compact`: 32px, to get as many rows as possible on the page. `default`: 38px. `roomy`: 48px, for settings and for rows with a control. |
-
-### TableRow
-
-| Prop | Type | Default |  |
-| --- | --- | --- | --- |
-| `variant` | `"default" \| "ghost"` | `"default"` | `ghost` has no ground until the pointer is on it, for the row that adds a record. |
 
 ### TableHead
 
@@ -364,7 +358,7 @@ export function TableAddingExample() {
             <TableCell numeric>{price}</TableCell>
           </TableRow>
         ))}
-        <TableRow variant="ghost">
+        <TableRow>
           <TableCell colSpan={2} className="p-0! text-muted-foreground">
             <button
               type="button"

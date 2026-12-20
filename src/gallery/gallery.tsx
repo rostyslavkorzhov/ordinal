@@ -61,6 +61,7 @@ import { Mark, name } from "@/gallery/brand"
 import { Code } from "@/gallery/code"
 import { Guide } from "@/gallery/guide"
 import { Inspect } from "@/gallery/inspect"
+import { GitHubButton } from "@/gallery/marks"
 import { headingsOf, Reference, TokenUse } from "@/gallery/reference"
 import { go, hasReturned, useLinks, usePath } from "@/gallery/route"
 import { kebab } from "@/gallery/samples"
@@ -580,6 +581,7 @@ export function Gallery({ at = "/docs" }: { at?: string }) {
                     <TooltipContent>Right to left</TooltipContent>
                   </Tooltip>
                   <ThemeSwitch />
+                  <GitHubButton className="max-sm:hidden" />
                 </div>
               }
             >

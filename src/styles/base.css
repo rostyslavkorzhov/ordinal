@@ -241,16 +241,17 @@
 }
 
 /*
- * Rows. A row has no line around it. It has a soft ground with round corners and stands 1px from the next one.
+ * Rows. A row is plain at rest: no line and no ground. Under the pointer, open or chosen it gets a soft ground with round
+ * corners, and it stands 1px from the next one, so that two chosen rows stay two.
  *
  * `rows` is the list, `row-ground` one row in it. In a real table the ground belongs to the cells: `row-cells` goes on the
  * row, and the first and the last cell carry the corners. In a narrow table a column with `data-fold` leaves, and its
  * corners move to the cell that is at the edge then.
  *
- * --on is the ground, and everything that can happen to a row changes only this one. A pill on a row is white. Tall rows
- * take rounder corners with --row-radius.
+ * --on is the ground, and everything that can happen to a row changes only this one. Tall rows take rounder corners with
+ * --row-radius. An app that wants a ground under every row sets --row, for example to var(--band).
  *
- * On paper and in high contrast there are no grounds. There a line under the row does the same work.
+ * On paper and in high contrast there are no grounds, so a line under the row keeps them apart.
  */
 @utility rows {
   display: grid;
@@ -264,9 +265,7 @@
   }
 }
 @utility row-state {
-  --on: var(--row);
-  --pill: var(--row-pill);
-  --pill-hover: var(--row-pill-hover);
+  --on: var(--row, transparent);
   @media (hover: hover) {
     &:hover {
       --on: var(--row-hover);

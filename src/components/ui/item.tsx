@@ -22,7 +22,7 @@ function ItemGroup({ role = "list", className, ...props }: Div) {
         role={role}
         data-slot="item-group"
         className={cn(
-          "grid w-full grid-cols-[minmax(0,1fr)] gap-2 has-data-[variant=muted]:gap-px has-data-[variant=outline]:gap-2",
+          "grid w-full grid-cols-[minmax(0,1fr)] gap-px has-data-[variant=outline]:gap-2",
           className
         )}
         {...props}
@@ -31,7 +31,7 @@ function ItemGroup({ role = "list", className, ...props }: Div) {
   )
 }
 
-/** A line between two groups of items. Single items need none, they have their own ground or their own distance. */
+/** A line between two groups of items. Single items need none, their distance keeps them apart. */
 function ItemSeparator({ className, ...props }: Omit<React.ComponentProps<typeof Separator>, "orientation">) {
   // Nothing but items may stand in a list, so there the line is only for the eye.
   return (
@@ -50,17 +50,15 @@ function ItemSeparator({ className, ...props }: Omit<React.ComponentProps<typeof
  */
 const row = cva(
   [
-    "group/item hstack w-full flex-wrap rounded-lg border text-sm transition-colors duration-quick",
+    "group/item hstack w-full flex-wrap rounded-lg text-sm transition-colors duration-quick",
     "[button]:cursor-pointer [button]:text-start",
-    focusRing,
   ],
   {
     variants: {
-      /** `muted` is a row like in a table, `outline` a card of its own. */
+      /** The default is a row like in a table, plain until the pointer is on it. `outline` is a card of its own. */
       variant: {
-        default: "border-transparent [a]:hover:bg-(--surface-hover) [button]:hover:bg-(--surface-hover)",
-        outline: "border-border bg-card [a]:hover:bg-card-hover [button]:hover:bg-card-hover",
-        muted: "row-ground border-transparent not-[a,button]:[--row-hover:var(--row)]",
+        default: "row-ground focus-line not-[a,button]:[--row-hover:var(--row,transparent)]",
+        outline: ["border border-border bg-card [a]:hover:bg-card-hover [button]:hover:bg-card-hover", focusRing],
       },
       /** `xs` is for popups. */
       size: {

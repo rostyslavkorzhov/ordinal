@@ -168,7 +168,7 @@ function Gantt({
                 className={cn(
                   "h-full shrink-0",
                   dayWidth < 24 && day.getDay() === 1 && "border-s border-subtle-border",
-                  [0, 6].includes(day.getDay()) && "bg-row"
+                  [0, 6].includes(day.getDay()) && "bg-band"
                 )}
                 style={{ width: dayWidth }}
               />

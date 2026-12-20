@@ -15,9 +15,22 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
+/** How strong each layer of the veil blurs, and how far down it reaches. Together they blur more towards the top. */
+const veil = [
+  ["1px", "100%"],
+  ["2px", "86%"],
+  ["4px", "72%"],
+  ["8px", "58%"],
+  ["16px", "44%"],
+]
+
+/** Fades in with the bar. Every layer does it by itself, because a layer around them would hide the page from the blur. */
+const veilLayer = "absolute inset-0 opacity-0 transition-opacity duration-fast group-data-solid/site-header:opacity-100"
+
 /**
- * The 72px bar. Over a hero it is see-through; once the page has scrolled past `solidAfter` pixels it
- * gets the page colour and a thin line. Give it the `dark` class while it sits on a dark hero.
+ * The 72px bar. Over a hero it is see-through. Once the page has scrolled past `solidAfter` pixels, what passes under it
+ * blurs away, a little at first and more towards the top, so there is no line between the bar and the page. Give it the
+ * `dark` class while it sits on a dark hero.
  */
 function SiteHeader({
   className,
@@ -53,13 +66,23 @@ function SiteHeader({
       data-slot="site-header"
       data-solid={solid || undefined}
       className={cn(
-        "group/site-header z-40 h-18 border-b border-transparent text-foreground transition-[background-color,border-color] duration-quick [--nav-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)] data-solid:border-border data-solid:bg-background data-solid:[--nav-fill:var(--muted)]",
+        "group/site-header z-40 h-18 text-foreground [--nav-fill:color-mix(in_oklab,var(--foreground)_10%,transparent)]",
         position === "fixed" && "fixed inset-x-0 top-0",
         position === "sticky" && "sticky top-0",
         className
       )}
       {...props}
     >
+      <div aria-hidden data-slot="site-header-veil" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28">
+        {veil.map(([blur, reach]) => (
+          <span
+            key={blur}
+            className={cn("veil-blur", veilLayer)}
+            style={{ "--veil-blur": blur, "--veil-reach": reach } as React.CSSProperties}
+          />
+        ))}
+        <span className={cn("veil-ground", veilLayer)} />
+      </div>
       <div className="h-full px-(--site-gutter)">
         <div className="mx-auto ends h-full w-full max-w-site gap-4 lg:px-6">
           {logo}

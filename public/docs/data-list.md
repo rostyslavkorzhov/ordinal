@@ -22,7 +22,7 @@ import { DataList, DataListRow } from "ordinalui/data-list"
 ## Parts
 
 - `DataList`: The same records as a DataTable, one under the other: for phones, narrow panels and lists that read like an inbox. In a long list the browser skips the rows that are out of view, so a few thousand of them are fine. Takes everything `<div>` takes.
-- `DataListRow`: One record on its own ground: a mark, the title with a quiet line below it, and up to two values at the end. With `density="compact"` everything stands in one line of 36px, and the pills at the end go in as children. Takes everything `<div>` takes.
+- `DataListRow`: One record: a mark, the title with a quiet line below it, and up to two values at the end. With `density="compact"` everything stands in one line of 36px, and the pills at the end go in as children. Takes everything `<div>` takes.
 
 ### DataList
 
@@ -50,7 +50,7 @@ import { DataList, DataListRow } from "ordinalui/data-list"
 | `value` | `React.ReactNode` |  |  |
 | `note` | `React.ReactNode` |  |  |
 | `unread` | `boolean` | `false` | A dot and a stronger title. |
-| `current` | `boolean` | `false` | The row whose record is open. It is a little darker. |
+| `current` | `boolean` | `false` | The row whose record is open. It has a grey ground. |
 | `selected` | `boolean` | `false` | A row that is ticked. It is blue. |
 | `onOpen` | `() => void` |  | Runs on a click and on Enter. |
 

@@ -23,15 +23,19 @@ import { Display } from "@/components/ui/typography"
 import { AgentCard } from "@/gallery/agents"
 import { Mark, name, repository } from "@/gallery/brand"
 import { Install } from "@/gallery/install"
+import { GitHubButton } from "@/gallery/marks"
 
 import { Film } from "./film"
 import { Live } from "./live"
 
-const links = [
+const pages = [
   ["Docs", "/docs"],
   ["Components", "/docs/components"],
-  ["GitHub", repository],
+  ["Examples", "/docs/examples"],
 ]
+
+/** For the phone and the foot of the page. The bar shows the last one as an icon. */
+const links = [...pages, ["GitHub", repository]]
 
 const logo = (
   <a href="/" className="hstack gap-2 rounded-sm text-base font-semibold focus-glow">
@@ -119,7 +123,7 @@ export function Landing() {
         solidAfter={120}
         nav={
           <SiteNav>
-            {links.map(([label, href]) => (
+            {pages.map(([label, href]) => (
               <SiteNavLink key={label} href={href}>
                 {label}
               </SiteNavLink>
@@ -128,7 +132,10 @@ export function Landing() {
         }
         actions={
           <>
-            <ThemeButton />
+            <div className="hstack gap-0.5">
+              <GitHubButton className="max-[22rem]:hidden" />
+              <ThemeButton />
+            </div>
             <Button variant="secondary" size="sm" render={<a href="/docs" />}>
               Get started
             </Button>

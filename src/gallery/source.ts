@@ -38,9 +38,17 @@ export interface PageInfo {
   demos: Demo[]
   guide?: Guide
 }
-/** A text from docs/, in pieces: prose as HTML, code as it is. */
+/** Prose as HTML, code as it is, steps that follow each other, or ways of which people choose one. */
+export type Piece = { html: string } | { code: string; language: string } | { steps: Part[] } | { ways: Part[] }
+/** A step or a way, with everything below its heading. */
+export interface Part {
+  id: string
+  title: string
+  pieces: Piece[]
+}
+/** A text from docs/, in pieces. */
 export interface Guide {
-  pieces: ({ html: string } | { code: string; language: string })[]
+  pieces: Piece[]
   headings: { id: string; title: string }[]
 }
 

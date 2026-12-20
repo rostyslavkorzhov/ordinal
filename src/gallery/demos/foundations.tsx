@@ -230,7 +230,7 @@ export function Typography_Sizes() {
       {textSizes.map(([name, size, line, tracking, note]) => (
         <div
           key={name}
-          className="grid grid-cols-[2.5rem_3.5rem_minmax(0,1fr)] items-baseline gap-4 row-ground px-3 py-2 [--row-hover:var(--row)] sm:grid-cols-[2.5rem_3.5rem_4.5rem_minmax(0,1fr)]"
+          className="grid grid-cols-[2.5rem_3.5rem_minmax(0,1fr)] items-baseline gap-4 row-ground px-3 py-2 sm:grid-cols-[2.5rem_3.5rem_4.5rem_minmax(0,1fr)]"
         >
           <span className="font-mono text-xs">{name}</span>
           <span className="text-xs text-muted-foreground">{line ? `${size} / ${line}` : size}</span>

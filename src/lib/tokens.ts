@@ -184,8 +184,8 @@ export const colours: { group: string; tokens: ColourToken[] }[] = [
     group: "Rows",
     tokens: [
       {
-        name: "row",
-        note: "The ground of a row. See-through, so it works on any surface.",
+        name: "band",
+        note: "The heading of a group of rows, a lane or a weekend in a plan.",
         light: {
           source: "{foreground}/3",
           value: "#17171708",
@@ -197,14 +197,14 @@ export const colours: { group: string; tokens: ColourToken[] }[] = [
       },
       {
         name: "row-hover",
-        note: "A row under the pointer.",
+        note: "A row under the pointer. At rest it has no ground.",
         light: {
-          source: "{foreground}/5",
-          value: "#1717170d",
+          source: "{foreground}/4",
+          value: "#1717170a",
         },
         dark: {
-          source: "{foreground}/6",
-          value: "#ededed0f",
+          source: "{foreground}/5",
+          value: "#ededed0d",
         },
       },
       {
@@ -237,30 +237,6 @@ export const colours: { group: string; tokens: ColourToken[] }[] = [
         light: {
           source: "{foreground}/9",
           value: "#17171717",
-        },
-        dark: {
-          source: "{foreground}/13",
-          value: "#ededed21",
-        },
-      },
-      {
-        name: "row-pill",
-        note: "A pill on a row.",
-        light: {
-          source: "{background}",
-          value: "#ffffff",
-        },
-        dark: {
-          source: "{foreground}/8",
-          value: "#ededed14",
-        },
-      },
-      {
-        name: "row-pill-hover",
-        note: "The same under the pointer.",
-        light: {
-          source: "neutral-200",
-          value: "#ececec",
         },
         dark: {
           source: "{foreground}/13",

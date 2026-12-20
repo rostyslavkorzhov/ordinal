@@ -1,6 +1,6 @@
 # Ordinal
 
-The design system for complex systems. Minimal and opinionated: 152 React components and 111 colour tokens for software
+The design system for complex systems. Minimal and opinionated: 152 React components and 109 colour tokens for software
 that people work in all day, in light and dark, from left to right and from right to left. Built on
 [Base UI](https://base-ui.com), with Tailwind CSS 4, Inter and [Hugeicons](https://hugeicons.com).
 
@@ -28,13 +28,14 @@ import { Button } from "ordinalui/button"
 ```
 
 The stylesheet is finished, so a project does not need Tailwind. [Install](docs/install.md) has the details, also for
-projects with Tailwind and for Next.js.
+projects with Tailwind, and [Next.js](docs/nextjs.md) has the whole layout.
 
 ## Read about it
 
 | Guide                                  | What it answers                                                                         |
 | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | [Install](docs/install.md)             | How it gets into a project                                                              |
+| [Next.js](docs/nextjs.md)              | The layout, dark mode, and dates that come from a server                                |
 | [Principles](docs/principles.md)       | What to do when two solutions are equally good                                          |
 | [Tokens](docs/tokens.md)               | Which colour, which grey, how to change a value                                         |
 | [Accessibility](docs/accessibility.md) | What the parts do, what is left for you, and the colours below the recommended contrast |

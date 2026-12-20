@@ -131,23 +131,23 @@
     },
     "rows": {
       "$type": "color",
-      "row": {
+      "band": {
         "$value": {
           "colorSpace": "srgb",
           "components": [0.9294, 0.9294, 0.9294],
           "alpha": 0.035,
           "hex": "#ededed"
         },
-        "$description": "The ground of a row. See-through, so it works on any surface."
+        "$description": "The heading of a group of rows, a lane or a weekend in a plan."
       },
       "row-hover": {
         "$value": {
           "colorSpace": "srgb",
           "components": [0.9294, 0.9294, 0.9294],
-          "alpha": 0.06,
+          "alpha": 0.05,
           "hex": "#ededed"
         },
-        "$description": "A row under the pointer."
+        "$description": "A row under the pointer. At rest it has no ground."
       },
       "row-current": {
         "$value": {
@@ -175,24 +175,6 @@
           "hex": "#ededed"
         },
         "$description": "The same under the pointer, or with its menu open."
-      },
-      "row-pill": {
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [0.9294, 0.9294, 0.9294],
-          "alpha": 0.08,
-          "hex": "#ededed"
-        },
-        "$description": "A pill on a row."
-      },
-      "row-pill-hover": {
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [0.9294, 0.9294, 0.9294],
-          "alpha": 0.13,
-          "hex": "#ededed"
-        },
-        "$description": "The same under the pointer."
       }
     },
     "text": {

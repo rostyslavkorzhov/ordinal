@@ -121,7 +121,7 @@ function TableOfContents({
                 "text-muted-foreground",
                 follows
                   ? [
-                      "flex rounded-md py-1 pe-2 text-xs/5 focus-glow transition-colors duration-quick hover:bg-row hover:text-foreground aria-[current=location]:bg-row-current aria-[current=location]:text-foreground",
+                      "flex rounded-md py-1 pe-2 text-xs/5 focus-glow transition-colors duration-quick hover:bg-row-hover hover:text-foreground aria-[current=location]:bg-row-current aria-[current=location]:text-foreground",
                       { 1: "ps-2", 2: "ps-5", 3: "ps-8" }[entry.level ?? 1],
                     ]
                   : [

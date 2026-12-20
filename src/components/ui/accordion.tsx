@@ -7,23 +7,9 @@ import { Icon } from "@/components/ui/icon"
 import { linksInside } from "@/lib/styles"
 import { cn } from "@/lib/utils"
 
-/** Questions below each other. Each is a row with a ground of its own, and its answer opens inside it. */
-function Accordion({
-  variant = "default",
-  className,
-  ...props
-}: Base.Root.Props & {
-  /** `ghost` has no ground until the pointer is on a question, for a card or a panel that has edges of its own. */
-  variant?: "default" | "ghost"
-}) {
-  return (
-    <Base.Root
-      data-slot="accordion"
-      data-variant={variant}
-      className={cn("rows w-full", variant === "ghost" && "[--row:transparent]", className)}
-      {...props}
-    />
-  )
+/** Questions below each other. Each is a plain row. The open one has a pale ground that holds its answer, too. */
+function Accordion({ className, ...props }: Base.Root.Props) {
+  return <Base.Root data-slot="accordion" className={cn("rows w-full", className)} {...props} />
 }
 
 /** The ground answers to the pointer on the question, not on the answer: only the question can be clicked. */
@@ -32,8 +18,8 @@ function AccordionItem({ className, ...props }: Base.Item.Props) {
     <Base.Item
       data-slot="accordion-item"
       className={cn(
-        "row-ground transition-colors duration-quick data-disabled:cursor-not-allowed",
-        "not-has-[[data-slot=accordion-trigger]:not([aria-disabled=true]):hover]:[--on:var(--row)]",
+        "row-ground transition-colors duration-quick data-disabled:cursor-not-allowed data-open:[--row:var(--band)]",
+        "not-has-[[data-slot=accordion-trigger]:not([aria-disabled=true]):hover]:[--on:var(--row,transparent)]",
         className
       )}
       {...props}

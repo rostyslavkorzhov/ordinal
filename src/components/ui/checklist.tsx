@@ -86,7 +86,7 @@ function ChecklistTile({
 }) {
   const classes = cn(
     "vstack take-rest rounded-lg border p-1.5 text-start",
-    state === "done" ? "border-transparent bg-row text-muted-foreground" : "bg-card",
+    state === "done" ? "border-transparent bg-band text-muted-foreground" : "bg-card",
     onClick && "cursor-pointer focus-glow transition-colors hover:bg-muted",
     className
   )

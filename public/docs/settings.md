@@ -30,8 +30,8 @@ import {
 - `SettingsPage`: A 672px column with the title of the page, for pages made of choices. Takes everything `<div>` takes.
 - `SettingsSection`: Takes everything `<section>` takes.
 - `SettingsToolbar`: Views on the left, search and the main action on the right. Takes everything `<div>` takes.
-- `SettingsGroup`: Rows that belong together. They stand 1px apart, like the rows of a table. Takes everything `<div>` takes.
-- `SettingsRow`: A label and its explanation on the left, one control on the right, on a ground of its own. Takes everything `<div>` takes.
+- `SettingsGroup`: Rows that belong together. Their words start where the title starts, and the ground under the pointer reaches further. Takes everything `<div>` takes.
+- `SettingsRow`: A label and its explanation on the left, one control on the right. Under the pointer a pale ground ties them together. Takes everything `<div>` takes.
 
 ### SettingsPage
 

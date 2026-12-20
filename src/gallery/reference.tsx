@@ -94,7 +94,7 @@ function Fields({ fields, label, defaults = true }: { fields: FieldDocs[]; label
   return (
     <Table
       aria-label={label}
-      className="table-fixed @max-2xl:block @max-2xl:[&_:is(tr,td)]:block @max-2xl:[&_tbody]:rows @max-2xl:[&_td]:h-auto @max-2xl:[&_td]:rounded-none! @max-2xl:[&_td]:bg-transparent! @max-2xl:[&_td]:p-0! @max-2xl:[&_td:empty]:hidden @max-2xl:[&_tr]:rounded-lg @max-2xl:[&_tr]:bg-row @max-2xl:[&_tr]:px-3.5 @max-2xl:[&_tr]:py-2.5"
+      className="table-fixed @max-2xl:block @max-2xl:[&_:is(tr,td)]:block @max-2xl:[&_tbody]:rows @max-2xl:[&_td]:h-auto @max-2xl:[&_td]:rounded-none! @max-2xl:[&_td]:bg-transparent! @max-2xl:[&_td]:p-0! @max-2xl:[&_td:empty]:hidden @max-2xl:[&_tr]:py-2.5"
     >
       <TableHeader className="@max-2xl:sr-only">
         <TableRow>

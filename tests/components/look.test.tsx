@@ -314,7 +314,7 @@ describe("what belongs together is on one line", () => {
   })
 })
 
-test("rows of a table stand 1px apart on a ground of their own, without lines", async () => {
+test("rows of a table stand 1px apart and are plain, without lines and without a ground", async () => {
   const { container } = await show(
     <Table>
       <TableBody>
@@ -332,6 +332,7 @@ test("rows of a table stand 1px apart on a ground of their own, without lines", 
   for (const cell of container.querySelectorAll("[data-slot=table-cell]")) {
     expect(getComputedStyle(cell).borderBottomWidth).toBe("0px")
     expect(getComputedStyle(cell).borderTopWidth).toBe("0px")
+    expect(getComputedStyle(cell).backgroundColor).toBe("rgba(0, 0, 0, 0)")
   }
 })
 

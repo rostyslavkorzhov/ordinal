@@ -12,7 +12,7 @@ import { Separator } from "ordinalui/separator"
 
 ## Avoid
 
-- Lines between rows. Rows have a ground and stand one pixel apart.
+- Lines between rows. Their distance keeps them apart, and the one under the pointer gets a ground.
 
 ## Parts
 

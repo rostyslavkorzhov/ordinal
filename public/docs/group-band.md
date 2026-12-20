@@ -24,7 +24,7 @@ import { GroupBand } from "ordinalui/group-band"
 
 ## Parts
 
-- `GroupBand`: The heading of a group of rows, cards or fields, 32px high. It has no ground, because the rows under it have one. With `onOpenChange` the title folds the group, and an `icon` gives its place to the arrow while the pointer is on it. Takes everything `<div>` takes.
+- `GroupBand`: The heading of a group of rows, cards or fields, 32px high. Above rows it has a pale ground, the only one in a list at rest. With `onOpenChange` the title folds the group, and an `icon` gives its place to the arrow while the pointer is on it. Takes everything `<div>` takes.
 
 ### GroupBand
 
@@ -34,7 +34,7 @@ import { GroupBand } from "ordinalui/group-band"
 | `title` (required) | `React.ReactNode` |  |  |
 | `meta` | `React.ReactNode` |  | The count or the sum of the group. |
 | `actions` | `React.ReactNode` |  |  |
-| `variant` | `"default" \| "plain"` | `"default"` | `default` lines up with the words in the rows under it, `plain` with the edge of the page. |
+| `variant` | `"default" \| "plain"` | `"default"` | `default` stands above rows, has a pale ground and lines up with their words. `plain` is for cards and fields. |
 | `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | The level of the heading, for the outline of the page. |
 | `open` | `boolean` | `true` |  |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
