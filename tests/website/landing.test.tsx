@@ -52,11 +52,10 @@ test("the pages below it are the real thing and come when they are needed", asyn
   await open()
   const shown = (slot: string) => document.querySelector(`[data-slot=${slot}]`) !== null
   expect(shown("app-shell")).toBe(false)
-  const views = page.getByRole("radiogroup", { name: "Page" })
-  views.element().scrollIntoView({ behavior: "instant" })
+  page.getByRole("heading", { name: "An app built with Ordinal." }).element().scrollIntoView({ behavior: "instant" })
   await expect.poll(() => shown("app-shell")).toBe(true)
-  await views.getByRole("radio", { name: "Calendar" }).click()
-  await expect.poll(() => shown("event-calendar")).toBe(true)
+  await page.getByRole("radio", { name: "Board" }).click()
+  await expect.poll(() => shown("kanban-column")).toBe(true)
 })
 
 test("the prompt is copied, and every app gets the same one", async () => {

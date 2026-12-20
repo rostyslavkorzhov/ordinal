@@ -107,17 +107,9 @@ function Window({ onReset }: { onReset: () => void }) {
  * Fernhill Cycles, a workshop that does not exist, with everything in it working: five pages on the same orders. What one
  * page changes shows on all the others.
  */
-export default function Workshop({
-  page,
-  onPageChange,
-  onReset,
-}: {
-  page: PageName
-  onPageChange: (page: PageName) => void
-  onReset: () => void
-}) {
+export default function Workshop({ onReset }: { onReset: () => void }) {
   return (
-    <Shop page={page} onPageChange={onPageChange}>
+    <Shop>
       <Window onReset={onReset} />
     </Shop>
   )

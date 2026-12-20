@@ -38,7 +38,6 @@ export function OrdersHeader() {
             aria-label="Show as"
             value={page}
             onValueChange={(next) => go(next as PageName)}
-            className="max-md:hidden"
           >
             <SegmentItem value="orders" aria-label="List">
               <Icon icon={LeftToRightListDashIcon} />

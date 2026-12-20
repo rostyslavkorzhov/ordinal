@@ -121,18 +121,18 @@ function Hero() {
 const facts: { icon: IconSvgElement; title: string; text: string }[] = [
   {
     icon: SlidersHorizontalIcon,
-    title: "Decided for you",
-    text: "One blue, pure greys, soft corners. What can be changed is a pill, and rows need no lines. You think about your product instead.",
+    title: "Consistent by default",
+    text: "One accent colour, one set of sizes, one way to do each thing. Screens match, even when different people build them.",
   },
   {
     icon: CheckListIcon,
-    title: "Finished to the last state",
-    text: "Light and dark, keyboard and screen reader, desk and phone, left to right and right to left. Loading, empty and wrong, too.",
+    title: "Every state included",
+    text: "Loading, empty and error. Dark mode, phones, keyboards, screen readers and right-to-left. You don’t add them later.",
   },
   {
     icon: SparklesIcon,
-    title: "Made to be read by agents",
-    text: "Rules, props and samples come inside the package. Your agent reads the version you have, not what it remembers.",
+    title: "Ready for coding agents",
+    text: "The documentation ships inside the package, so your agent reads the rules for the exact version you have installed.",
   },
 ]
 
@@ -173,9 +173,9 @@ export function Landing() {
         <SiteSection spacing="top" className="overflow-x-clip">
           <SiteSectionHeader
             className="mb-10"
-            title="Dense, and still calm."
-            muted="Try it."
-            description="A small workshop with five pages and one set of orders. What you change in one place shows in all the others."
+            title={<span className="sm:whitespace-nowrap">An app built with Ordinal.</span>}
+            muted={<span className="whitespace-nowrap">Go ahead, use it.</span>}
+            description="It runs an invented bike workshop. Move an order in the calendar, reply to a customer, or ask the assistant who is free."
           />
           <Live />
         </SiteSection>
@@ -192,9 +192,9 @@ export function Landing() {
         </SiteSection>
         <SiteSection spacing="both">
           <div className="-mx-3 vstack items-center rounded-4xl bg-desk px-4 py-16 text-center sm:py-24 lg:mx-0">
-            <Display size="40">Start with one prompt</Display>
+            <Display size="40">Set it up with one prompt</Display>
             <p className="mt-4 max-w-md text-base/6 text-pretty text-strong-foreground">
-              Your agent installs the package, reads how it works, and shows you the first button.
+              Your coding agent installs Ordinal, reads the documentation and shows you a first page.
             </p>
             <AgentCard className="mt-10 w-full max-w-2xl" />
             <p className="mt-10 text-sm text-muted-foreground">Or do it yourself</p>

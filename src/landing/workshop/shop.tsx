@@ -58,7 +58,8 @@ const replaced = (all: Job[], some: Job[]) => all.map((job) => some.find(({ id }
  * Everything the pages of the workshop share. An order that one page changes is another one on all of them, and whatever
  * changes is written into its history.
  */
-function useWorkshop(page: PageName, setPage: (page: PageName) => void) {
+function useWorkshop() {
+  const [page, setPage] = React.useState<PageName>("orders")
   const isMobile = useIsMobile()
   const [jobs, setJobs] = React.useState(firstJobs)
   const [talks, setTalks] = React.useState(firstTalks)
@@ -87,7 +88,7 @@ function useWorkshop(page: PageName, setPage: (page: PageName) => void) {
   const seen = React.useRef({ page, talk })
   React.useEffect(() => void (seen.current = { page, talk }), [page, talk])
 
-  // Above the frame somebody can choose another page at any time. The window of the last one closes.
+  // A message can lead to another page at any time. The window of the last one closes.
   const [last, setLast] = React.useState(page)
   if (page !== last) {
     setLast(page)
@@ -324,16 +325,8 @@ function useWorkshop(page: PageName, setPage: (page: PageName) => void) {
 
 const ShopContext = React.createContext<ReturnType<typeof useWorkshop> | null>(null)
 
-export function Shop({
-  page,
-  onPageChange,
-  children,
-}: {
-  page: PageName
-  onPageChange: (page: PageName) => void
-  children: React.ReactNode
-}) {
-  return <ShopContext value={useWorkshop(page, onPageChange)}>{children}</ShopContext>
+export function Shop({ children }: { children: React.ReactNode }) {
+  return <ShopContext value={useWorkshop()}>{children}</ShopContext>
 }
 
 export function useShop() {
