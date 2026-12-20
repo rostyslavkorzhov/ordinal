@@ -857,7 +857,7 @@ export function Examples_Assistant() {
   const [text, setText] = React.useState("")
   const order = orders[0]
   return (
-    <AppShell shortcut={null} sidebar={null} className="h-160 rounded-3xl border">
+    <AppShell framed shortcut={null} sidebar={null} className="h-160 rounded-3xl border">
       <Page>
         <PageHeader
           actions={

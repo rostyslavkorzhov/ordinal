@@ -3,6 +3,7 @@
 import * as React from "react"
 import { PreviewCard as Base } from "@base-ui/react/preview-card"
 
+import { useFrame } from "@/hooks/use-frame"
 import { popupMotion } from "@/lib/motion"
 import { popupSurface } from "@/lib/styles"
 import { cn } from "@/lib/utils"
@@ -26,7 +27,7 @@ function HoverCardContent({
   ...props
 }: Base.Popup.Props & Pick<Base.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset">) {
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Positioner {...{ side, align, sideOffset, alignOffset }} collisionPadding={8} className="z-50">
         <Base.Popup
           data-slot="hover-card-content"

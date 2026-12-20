@@ -53,6 +53,7 @@ export function Finder() {
       title="Search the workshop"
       description="Search for a page, an order or an action"
       size="lg"
+      className="top-(--window-top)"
       filter={rank}
       open={finding}
       onOpenChange={setFinding}

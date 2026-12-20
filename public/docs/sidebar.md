@@ -77,6 +77,7 @@ import {
 | `open` | `boolean` |  |  |
 | `defaultOpen` | `boolean` | `true` | Whether it starts open. |
 | `onOpenChange` | `(open: boolean) => void` |  |  |
+| `framed` | `boolean` | `false` | For an app in a frame on a page. The sidebar, menus and dialogs stay in the frame, and the page can still scroll. |
 | `shortcut` | `string \| null` | `"b"` | The letter that opens and closes it together with ⌘ or Ctrl. `null` turns it off. |
 | `width` | `string` | `"13.5rem"` | Any CSS length. |
 | `iconWidth` | `string` | `"3.375rem"` | The width when only the icons are left. With 54px they stay exactly where they are. |
@@ -576,19 +577,17 @@ const menu = (
 
 export function SidebarFloatingExample() {
   return (
-    <div className="h-96 transform-gpu overflow-hidden rounded-3xl border">
-      <SidebarProvider shortcut={null} className="h-full min-h-0">
-        <Sidebar variant="floating" collapsible="icon" label="Floating example" className="h-full">
-          {menu}
-        </Sidebar>
-        <SidebarInset>
-          <PageHeader>
-            <SidebarTrigger />
-            <PageHeaderTitle>Orders</PageHeaderTitle>
-          </PageHeader>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider framed shortcut={null} className="h-96 rounded-3xl border">
+      <Sidebar variant="floating" collapsible="icon" label="Floating example">
+        {menu}
+      </Sidebar>
+      <SidebarInset>
+        <PageHeader>
+          <SidebarTrigger />
+          <PageHeaderTitle>Orders</PageHeaderTitle>
+        </PageHeader>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 ```
@@ -663,19 +662,17 @@ const menu = (
 
 export function SidebarInsetExample() {
   return (
-    <div className="h-96 transform-gpu overflow-hidden rounded-3xl border">
-      <SidebarProvider shortcut={null} className="h-full min-h-0">
-        <Sidebar variant="inset" label="Inset example" className="h-full">
-          {menu}
-        </Sidebar>
-        <SidebarInset>
-          <PageHeader>
-            <SidebarTrigger />
-            <PageHeaderTitle>Orders</PageHeaderTitle>
-          </PageHeader>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider framed shortcut={null} className="h-96 rounded-3xl border">
+      <Sidebar variant="inset" label="Inset example">
+        {menu}
+      </Sidebar>
+      <SidebarInset>
+        <PageHeader>
+          <SidebarTrigger />
+          <PageHeaderTitle>Orders</PageHeaderTitle>
+        </PageHeader>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 ```

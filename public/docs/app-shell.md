@@ -9,7 +9,8 @@ import { AppShell, AppShellAside, AppShellCorner } from "ordinalui/app-shell"
 ## Do
 
 - Build every screen from it: the sidebar, one `Page`, and an `AppShellAside` for the record that is open.
-- Let it fill the window. It is that high by itself; only the samples stand in a frame.
+- Let it fill the window. It is that high by itself.
+- Set `framed` when it stands in a frame on a page, like the samples here. The sidebar, menus and dialogs then open in the frame, and the page around it can still scroll.
 - Begin every `PageHeader` with a `SidebarTrigger`. On a phone it is the only way to the sidebar.
 - Keep the panel for everything people work in. `layout="page"` is for screens they mostly read, such as a report or the settings.
 
@@ -38,6 +39,7 @@ import { AppShell, AppShellAside, AppShellCorner } from "ordinalui/app-shell"
 
 | Prop | Type | Default |  |
 | --- | --- | --- | --- |
+| `framed` | `boolean` | `false` | For an app in a frame on a page. The sidebar, menus and dialogs stay in the frame, and the page can still scroll. |
 | `layout` | `"panel" \| "page"` | `"panel"` | `page` has no panel. The page reaches the edges of the window, for screens people mostly read. |
 | `sidebar` (required) | `React.ReactNode` |  | A `Sidebar`, or `null` for a screen without one. |
 
@@ -94,7 +96,7 @@ import { OrderRecord } from "ordinalui/samples/order-record"
 import { WorkshopSidebar } from "ordinalui/samples/workshop-sidebar"
 import { cn } from "ordinalui/lib/utils"
 
-const frame = "transform-gpu rounded-3xl border"
+const frame = "rounded-3xl border"
 
 const tools = (
   <>
@@ -131,11 +133,7 @@ export function AppShellAsideExample() {
   const [selected, setSelected] = React.useState<Set<string>>(new Set(["WO-1041"]))
   const [folded, setFolded] = React.useState<Set<string>>(new Set())
   return (
-    <AppShell
-      shortcut={null}
-      className={cn(frame, "h-165")}
-      sidebar={<WorkshopSidebar collapsible="icon" className="h-full" />}
-    >
+    <AppShell framed shortcut={null} className={cn(frame, "h-165")} sidebar={<WorkshopSidebar collapsible="icon" />}>
       <Page>
         <PageHeader actions={tools}>
           <PageHeaderTitle>Orders</PageHeaderTitle>
@@ -276,7 +274,7 @@ import { orderColumns, useOrders } from "ordinalui/samples/order-columns"
 import { WorkshopSidebar } from "ordinalui/samples/workshop-sidebar"
 import { cn } from "ordinalui/lib/utils"
 
-const frame = "transform-gpu rounded-3xl border"
+const frame = "rounded-3xl border"
 
 const tools = (
   <>
@@ -312,6 +310,7 @@ export function AppShellRecordsExample() {
   const columns = React.useMemo(() => orderColumns(change), [change])
   return (
     <AppShell
+      framed
       shortcut={null}
       className={cn(frame, "h-144")}
       sidebar={<WorkshopSidebar collapsible="none" className="max-md:hidden" />}
@@ -386,7 +385,7 @@ import { CustomerPill, DuePill, StagePill } from "ordinalui/samples/order-pills"
 import { WorkshopSidebar } from "ordinalui/samples/workshop-sidebar"
 import { cn } from "ordinalui/lib/utils"
 
-const frame = "transform-gpu rounded-3xl border"
+const frame = "rounded-3xl border"
 
 const tools = (
   <>
@@ -419,6 +418,7 @@ export function AppShellPageExample() {
   const [rows, change] = useOrders(7)
   return (
     <AppShell
+      framed
       layout="page"
       shortcut={null}
       className={cn(frame, "h-120")}

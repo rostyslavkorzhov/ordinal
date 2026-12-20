@@ -88,7 +88,7 @@ import { WorkshopSidebar } from "@/components/samples/workshop-sidebar"
 import { cn } from "@/lib/utils"
 
 /** The frame of a window in the samples below. */
-const frame = "transform-gpu rounded-3xl border"
+const frame = "rounded-3xl border"
 
 /** What stands at the end of a page header: quiet tools, then the one thing people do here. */
 const tools = (
@@ -131,11 +131,7 @@ export function AppShell_Aside() {
   const [selected, setSelected] = React.useState<Set<string>>(new Set(["WO-1041"]))
   const [folded, setFolded] = React.useState<Set<string>>(new Set())
   return (
-    <AppShell
-      shortcut={null}
-      className={cn(frame, "h-165")}
-      sidebar={<WorkshopSidebar collapsible="icon" className="h-full" />}
-    >
+    <AppShell framed shortcut={null} className={cn(frame, "h-165")} sidebar={<WorkshopSidebar collapsible="icon" />}>
       <Page>
         <PageHeader actions={tools}>
           <PageHeaderTitle>Orders</PageHeaderTitle>
@@ -251,6 +247,7 @@ export function AppShell_Records() {
   const columns = React.useMemo(() => orderColumns(change), [change])
   return (
     <AppShell
+      framed
       shortcut={null}
       className={cn(frame, "h-144")}
       sidebar={<WorkshopSidebar collapsible="none" className="max-md:hidden" />}
@@ -299,6 +296,7 @@ export function AppShell_Page() {
   const [rows, change] = useOrders(7)
   return (
     <AppShell
+      framed
       layout="page"
       shortcut={null}
       className={cn(frame, "h-120")}

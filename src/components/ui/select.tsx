@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { Icon } from "@/components/ui/icon"
 import { TruncatedText } from "@/components/ui/tooltip"
+import { useFrame } from "@/hooks/use-frame"
 import { popupMotion } from "@/lib/motion"
 import {
   actionSurface,
@@ -239,7 +240,7 @@ function SelectContent({
     aside?: React.ReactNode
   }) {
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Positioner
         {...{ side, sideOffset, align, alignOffset, alignItemWithTrigger }}
         collisionPadding={8}

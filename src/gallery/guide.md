@@ -110,7 +110,8 @@ Component names in backticks become links.
 ## app-shell
 
 - Do: Build every screen from it: the sidebar, one `Page`, and an `AppShellAside` for the record that is open.
-- Do: Let it fill the window. It is that high by itself; only the samples stand in a frame.
+- Do: Let it fill the window. It is that high by itself.
+- Do: Set `framed` when it stands in a frame on a page, like the samples here. The sidebar, menus and dialogs then open in the frame, and the page around it can still scroll.
 - Do: Begin every `PageHeader` with a `SidebarTrigger`. On a phone it is the only way to the sidebar.
 - Do: Keep the panel for everything people work in. `layout="page"` is for screens they mostly read, such as a report or the settings.
 - Avoid: A third panel next to the aside. Open the record on its own page.

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Drawer as Base } from "@base-ui/react/drawer"
 
+import { useFrame, useModal } from "@/hooks/use-frame"
 import { formInside } from "@/lib/styles"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +27,7 @@ function Drawer({
   const settings = React.useMemo(() => ({ grip, scrim, snaps, upright }), [grip, scrim, snaps, upright])
   return (
     <Settings value={settings}>
-      <Base.Root modal={modal} snapPoints={snapPoints} swipeDirection={swipeDirection} {...props} />
+      <Base.Root modal={useModal(modal)} snapPoints={snapPoints} swipeDirection={swipeDirection} {...props} />
     </Settings>
   )
 }
@@ -43,7 +44,7 @@ function DrawerClose(props: Base.Close.Props) {
 function DrawerContent({ className, children, ...props }: Base.Popup.Props) {
   const { grip, scrim, snaps, upright } = React.use(Settings)
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       {scrim && (
         <Base.Backdrop
           data-slot="drawer-overlay"

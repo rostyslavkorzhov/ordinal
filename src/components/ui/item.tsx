@@ -21,10 +21,7 @@ function ItemGroup({ role = "list", className, ...props }: Div) {
       <div
         role={role}
         data-slot="item-group"
-        className={cn(
-          "grid w-full grid-cols-[minmax(0,1fr)] gap-px has-data-[variant=outline]:gap-2",
-          className
-        )}
+        className={cn("grid w-full grid-cols-[minmax(0,1fr)] gap-px has-data-[variant=outline]:gap-2", className)}
         {...props}
       />
     </InList>

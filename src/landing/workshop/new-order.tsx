@@ -19,7 +19,7 @@ export function NewOrder() {
   const shown = useLast(draft)
   return (
     <Dialog open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
-      <DialogContent size="lg" placement="top" presentation="responsive">
+      <DialogContent size="lg" placement="top" className="top-(--window-top)">
         {shown && <Fields start={shown} />}
       </DialogContent>
     </Dialog>
@@ -67,7 +67,6 @@ function Fields({ start }: { start: Draft }) {
         <DialogTitle className="text-sm font-medium text-muted-foreground">New order</DialogTitle>
       </DialogHeader>
       <input
-        autoFocus
         aria-label="Title"
         placeholder="What does the bike need?"
         value={order.title}

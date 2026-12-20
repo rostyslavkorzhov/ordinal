@@ -18,7 +18,7 @@ function AccordionItem({ className, ...props }: Base.Item.Props) {
     <Base.Item
       data-slot="accordion-item"
       className={cn(
-        "row-ground transition-colors duration-quick data-disabled:cursor-not-allowed data-open:[--row:var(--band)]",
+        "row-ground transition-colors duration-quick data-open:[--row:var(--band)] data-disabled:cursor-not-allowed",
         "not-has-[[data-slot=accordion-trigger]:not([aria-disabled=true]):hover]:[--on:var(--row,transparent)]",
         className
       )}

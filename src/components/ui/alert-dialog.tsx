@@ -4,6 +4,7 @@ import * as React from "react"
 import { AlertDialog as Base } from "@base-ui/react/alert-dialog"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
+import { useFrame } from "@/hooks/use-frame"
 import { useIsDrawer } from "@/hooks/use-mobile"
 import { dialogMotion, drawerMotion, overlayMotion } from "@/lib/motion"
 import { formInside, layer, linksInside, scrim } from "@/lib/styles"
@@ -39,7 +40,7 @@ function AlertDialogContent({
 }) {
   const drawer = useIsDrawer(presentation)
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Backdrop data-slot="alert-dialog-overlay" className={cn(scrim, overlayMotion)} />
       <Base.Popup
         data-slot="alert-dialog-content"

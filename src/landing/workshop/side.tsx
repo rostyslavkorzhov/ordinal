@@ -76,7 +76,7 @@ export function Side({ onReset }: { onReset: () => void }) {
   }
 
   return (
-    <Sidebar label="Workshop" collapsible="icon" className="h-full">
+    <Sidebar label="Workshop" collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

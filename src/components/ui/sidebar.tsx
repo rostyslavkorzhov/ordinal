@@ -10,6 +10,7 @@ import { CollapsibleContent } from "@/components/ui/collapsible"
 import { Icon } from "@/components/ui/icon"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger, TruncatedText, TruncationTooltip } from "@/components/ui/tooltip"
+import { FrameContext, useFrame } from "@/hooks/use-frame"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { usePart, type PartProps } from "@/hooks/use-part"
 import { shorten } from "@/lib/shorten"
@@ -60,16 +61,20 @@ function SidebarProvider({
   open: given,
   defaultOpen = true,
   onOpenChange,
+  framed = false,
   shortcut = "b",
   width = "13.5rem",
   iconWidth = "3.375rem",
   className,
   style,
+  children,
   ...props
 }: Div & {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** For an app in a frame on a page. The sidebar, menus and dialogs stay in the frame, and the page can still scroll. */
+  framed?: boolean
   /** The letter that opens and closes it together with ⌘ or Ctrl. `null` turns it off. */
   shortcut?: string | null
   /** Any CSS length. */
@@ -81,6 +86,8 @@ function SidebarProvider({
   const [own, setOwn] = React.useState(defaultOpen)
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [folded, setFolded] = React.useState(false)
+  const [layer, setLayer] = React.useState<HTMLElement | null>(null)
+  const around = useFrame()
   const wanted = given ?? own
 
   const state = React.useMemo<SidebarState>(() => {
@@ -105,15 +112,22 @@ function SidebarProvider({
 
   return (
     <SidebarContext value={state}>
-      <div
-        data-slot="sidebar-wrapper"
-        className={cn(
-          "flex min-h-svh w-full [--shell-top:0px] has-[>[data-slot=sidebar][data-variant=inset]]:bg-sidebar",
-          className
-        )}
-        style={{ "--sidebar-width": width, "--sidebar-width-icon": iconWidth, ...style } as React.CSSProperties}
-        {...props}
-      />
+      <FrameContext value={framed ? layer : around}>
+        <div
+          data-slot="sidebar-wrapper"
+          className={cn(
+            "flex w-full [--shell-top:0px] has-[>[data-slot=sidebar][data-variant=inset]]:bg-sidebar",
+            // What is fixed inside of something with a transform is fixed to that, and no longer to the window.
+            framed ? "h-full transform-gpu overflow-clip" : "min-h-svh",
+            className
+          )}
+          style={{ "--sidebar-width": width, "--sidebar-width-icon": iconWidth, ...style } as React.CSSProperties}
+          {...props}
+        >
+          {children}
+          {framed && <div ref={setLayer} data-slot="sidebar-layer" />}
+        </div>
+      </FrameContext>
     </SidebarContext>
   )
 }
@@ -151,6 +165,7 @@ function Sidebar({
   label?: string
 }) {
   const sidebar = React.use(SidebarContext)
+  const framed = useFrame() !== undefined
   const { edge, out } = sides[side]
 
   if (!sidebar || collapsible === "none")
@@ -215,7 +230,8 @@ function Sidebar({
         data-slot="sidebar-container"
         inert={gone}
         className={cn(
-          "fixed inset-y-0 z-10 flex h-svh overflow-hidden transition-[translate,width]",
+          "fixed inset-y-0 z-10 flex overflow-hidden transition-[translate,width]",
+          framed ? "h-full" : "h-svh",
           slide,
           edge,
           gone && out,

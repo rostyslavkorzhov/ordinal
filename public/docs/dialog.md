@@ -49,6 +49,12 @@ import {
 - `DialogDescription`: Takes everything `Base UI Dialog.Description` takes.
 - `DialogFooter`: The buttons, the main one last. On a phone they stand one below the other, and the main one comes first. Takes everything `<footer>` takes.
 
+### Dialog
+
+| Prop | Type | Default |  |
+| --- | --- | --- | --- |
+| `modal` | `boolean \| "trap-focus"` |  | Whether the page behind it can be used while it is open. |
+
 ### DialogContent
 
 | Prop | Type | Default |  |
@@ -58,7 +64,6 @@ import {
 | `presentation` | `"dialog" \| "drawer" \| "responsive"` | `"dialog"` | `responsive` is a drawer on phones. |
 | `showCloseButton` | `boolean` | `true` | The cross in the corner. Escape and a click outside close the dialog in any case. |
 | `closeLabel` | `string` | `"Close"` | The name of the cross. |
-| `container` | `Dialog.Portal.Props["container"]` |  | Where it is put in the page, for dialogs inside a frame. |
 
 ## Samples
 

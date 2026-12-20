@@ -1,7 +1,10 @@
+"use client"
+
 import { NavigationMenu as Base } from "@base-ui/react/navigation-menu"
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
 
 import { Icon } from "@/components/ui/icon"
+import { useFrame } from "@/hooks/use-frame"
 import { cn } from "@/lib/utils"
 
 /** The bar. All panels open in one surface under it, which moves and changes its size from one to the next. */
@@ -14,7 +17,7 @@ function NavigationMenu({
   return (
     <Base.Root data-slot="navigation-menu" className={cn("relative flex w-fit", className)} {...props}>
       {children}
-      <Base.Portal>
+      <Base.Portal container={useFrame()}>
         <Base.Positioner
           align={align}
           sideOffset={8}

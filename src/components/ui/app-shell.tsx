@@ -23,11 +23,14 @@ const layouts = {
  */
 function AppShell({
   className,
+  framed = false,
   layout = "panel",
   sidebar,
   children,
   ...props
 }: React.ComponentProps<typeof SidebarProvider> & {
+  /** For an app in a frame on a page. The sidebar, menus and dialogs stay in the frame, and the page can still scroll. */
+  framed?: boolean
   /** `page` has no panel. The page reaches the edges of the window, for screens people mostly read. */
   layout?: "panel" | "page"
   /** A `Sidebar`, or `null` for a screen without one. */
@@ -37,7 +40,8 @@ function AppShell({
     <SidebarProvider
       data-slot="app-shell"
       data-layout={layout}
-      className={cn("h-svh min-h-0 overflow-hidden bg-desk", layouts[layout], className)}
+      framed={framed}
+      className={cn("bg-desk", !framed && "h-svh min-h-0 overflow-hidden", layouts[layout], className)}
       {...props}
     >
       {sidebar}

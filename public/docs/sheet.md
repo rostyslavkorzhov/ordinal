@@ -47,6 +47,12 @@ import {
 - `SheetBody`: Scrolls between the header and the footer, from edge to edge. Takes everything `<div>` takes.
 - `SheetFooter`: The buttons, always at the far end. Takes everything `<footer>` takes.
 
+### Sheet
+
+| Prop | Type | Default |  |
+| --- | --- | --- | --- |
+| `modal` | `boolean \| "trap-focus"` |  | Whether the page behind it can be used while it is open. |
+
 ### SheetContent
 
 | Prop | Type | Default |  |

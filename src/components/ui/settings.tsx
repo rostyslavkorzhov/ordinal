@@ -77,11 +77,7 @@ function SettingsRow({
   const Title = htmlFor ? "label" : "div"
   const id = useDescribes(undefined, Boolean(description))
   return (
-    <div
-      data-slot="settings-row"
-      className={cn("ends min-h-12 gap-4 row-ground px-3 py-2.5", className)}
-      {...props}
-    >
+    <div data-slot="settings-row" className={cn("ends min-h-12 gap-4 row-ground px-3 py-2.5", className)} {...props}>
       <div className="min-w-0">
         <Title htmlFor={htmlFor} className="block text-sm font-medium">
           {title}

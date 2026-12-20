@@ -6,6 +6,7 @@ import { ArrowLeft01Icon, Cancel01Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
+import { useFrame } from "@/hooks/use-frame"
 import { useIsDrawer } from "@/hooks/use-mobile"
 import { drawerMotion, overlayMotion, popupMotion } from "@/lib/motion"
 import {
@@ -70,7 +71,7 @@ function PopoverContent({
   const drawer = useIsDrawer(presentation)
   const opener = React.use(OpenerContext)
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       {(backdrop || drawer) && <Base.Backdrop className={cn(scrim, overlayMotion)} />}
       <Base.Positioner
         {...{ side, sideOffset, align, alignOffset, anchor }}

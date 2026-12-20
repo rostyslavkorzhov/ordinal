@@ -6,6 +6,7 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
+import { useFrame, useModal } from "@/hooks/use-frame"
 import { useKeyboardScroll } from "@/hooks/use-keyboard-scroll"
 import { sheetMotion, sheetOverlayMotion } from "@/lib/motion"
 import { formInside, layer, scrim } from "@/lib/styles"
@@ -14,8 +15,8 @@ import { cn } from "@/lib/utils"
 type Div = React.ComponentProps<"div">
 
 /** A dialog at the edge of the window, for more than fits into the middle. */
-function Sheet(props: Base.Root.Props) {
-  return <Base.Root {...props} />
+function Sheet({ modal, ...props }: Base.Root.Props) {
+  return <Base.Root modal={useModal(modal)} {...props} />
 }
 
 function SheetTrigger(props: Base.Trigger.Props) {
@@ -58,7 +59,7 @@ function SheetContent({
   closeLabel?: string
 }) {
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Backdrop data-slot="sheet-overlay" className={cn(scrim, sheetOverlayMotion)} />
       <Base.Popup
         data-slot="sheet-content"

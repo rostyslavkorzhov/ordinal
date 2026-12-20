@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Tooltip as Base } from "@base-ui/react/tooltip"
 
+import { useFrame } from "@/hooks/use-frame"
 import { tooltipMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,7 @@ function TooltipContent({
     arrow?: boolean
   }) {
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Positioner {...{ side, sideOffset, align, alignOffset, anchor }} collisionPadding={8} className="z-50">
         <Base.Popup
           data-slot="tooltip-content"

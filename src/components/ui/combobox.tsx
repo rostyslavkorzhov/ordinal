@@ -11,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { MenuEmpty, MenuSearchRow, MenuStatus, menuSearchInput } from "@/components/ui/menu-parts"
 import { selectTriggerVariants } from "@/components/ui/select"
 import { TruncatedText } from "@/components/ui/tooltip"
+import { useFrame } from "@/hooks/use-frame"
 import { RowActions, useRowActions } from "@/hooks/use-row-actions"
 import { useScrollEdges } from "@/hooks/use-scroll-edges"
 import { popupMotion } from "@/lib/motion"
@@ -177,7 +178,7 @@ function ComboboxContent({
   }) {
   const opener = React.use(OpenerContext)
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       <Base.Positioner {...{ side, sideOffset, align, alignOffset, anchor }} collisionPadding={8} className="z-50">
         <Base.Popup
           // With the search inside, the popup is a dialog, and a dialog needs a name.

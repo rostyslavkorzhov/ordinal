@@ -87,6 +87,14 @@ function useWorkshop(page: PageName, setPage: (page: PageName) => void) {
   const seen = React.useRef({ page, talk })
   React.useEffect(() => void (seen.current = { page, talk }), [page, talk])
 
+  // Above the frame somebody can choose another page at any time. The window of the last one closes.
+  const [last, setLast] = React.useState(page)
+  if (page !== last) {
+    setLast(page)
+    setDraft(null)
+    setFinding(false)
+  }
+
   const go = (next: PageName, to: { order?: string; customer?: string; view?: string } = {}) => {
     setPage(next)
     if (to.order) setBeside((all) => ({ ...all, [next]: to.order }))

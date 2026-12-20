@@ -327,7 +327,6 @@ export function NumberField_Units() {
   )
 }
 
-
 /** In a frame. For a table that stands alone, such as a list of prices. The rows keep 4px to it. */
 export function Table_Frame() {
   const rows = [
@@ -778,38 +777,34 @@ const menu = (
 /** Floating. The sidebar is a card on the page. Folded, it leaves a rail of icons with their names as tooltips. */
 export function Sidebar_Floating() {
   return (
-    <div className="h-96 transform-gpu overflow-hidden rounded-3xl border">
-      <SidebarProvider shortcut={null} className="h-full min-h-0">
-        <Sidebar variant="floating" collapsible="icon" label="Floating example" className="h-full">
-          {menu}
-        </Sidebar>
-        <SidebarInset>
-          <PageHeader>
-            <SidebarTrigger />
-            <PageHeaderTitle>Orders</PageHeaderTitle>
-          </PageHeader>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider framed shortcut={null} className="h-96 rounded-3xl border">
+      <Sidebar variant="floating" collapsible="icon" label="Floating example">
+        {menu}
+      </Sidebar>
+      <SidebarInset>
+        <PageHeader>
+          <SidebarTrigger />
+          <PageHeaderTitle>Orders</PageHeaderTitle>
+        </PageHeader>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 
 /** Inset. The page is the card, and the sidebar is the ground it lies on. */
 export function Sidebar_Inset() {
   return (
-    <div className="h-96 transform-gpu overflow-hidden rounded-3xl border">
-      <SidebarProvider shortcut={null} className="h-full min-h-0">
-        <Sidebar variant="inset" label="Inset example" className="h-full">
-          {menu}
-        </Sidebar>
-        <SidebarInset>
-          <PageHeader>
-            <SidebarTrigger />
-            <PageHeaderTitle>Orders</PageHeaderTitle>
-          </PageHeader>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider framed shortcut={null} className="h-96 rounded-3xl border">
+      <Sidebar variant="inset" label="Inset example">
+        {menu}
+      </Sidebar>
+      <SidebarInset>
+        <PageHeader>
+          <SidebarTrigger />
+          <PageHeaderTitle>Orders</PageHeaderTitle>
+        </PageHeader>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 

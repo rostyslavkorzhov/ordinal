@@ -6,14 +6,15 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
+import { useFrame, useModal } from "@/hooks/use-frame"
 import { useIsDrawer } from "@/hooks/use-mobile"
 import { dialogMotion, drawerMotion, overlayMotion } from "@/lib/motion"
 import { formInside, layer, linksInside, scrim } from "@/lib/styles"
 import { cn } from "@/lib/utils"
 
 /** A task on top of the page. Until it is done or left, the page behind it waits. */
-function Dialog(props: Base.Root.Props) {
-  return <Base.Root {...props} />
+function Dialog({ modal, ...props }: Base.Root.Props) {
+  return <Base.Root modal={useModal(modal)} {...props} />
 }
 
 function DialogTrigger(props: Base.Trigger.Props) {
@@ -52,7 +53,6 @@ function DialogContent({
   presentation = "dialog",
   showCloseButton = true,
   closeLabel = "Close",
-  container,
   className,
   children,
   ...props
@@ -64,13 +64,11 @@ function DialogContent({
   showCloseButton?: boolean
   /** The name of the cross. */
   closeLabel?: string
-  /** Where it is put in the page, for dialogs inside a frame. */
-  container?: Base.Portal.Props["container"]
 }) {
   const drawer = useIsDrawer(presentation)
   const floats = !drawer && size !== "full"
   return (
-    <Base.Portal container={container}>
+    <Base.Portal container={useFrame()}>
       <Base.Backdrop data-slot="dialog-overlay" className={cn(scrim, overlayMotion)} />
       <Base.Popup
         data-slot="dialog-content"

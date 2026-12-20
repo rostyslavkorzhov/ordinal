@@ -5,6 +5,7 @@ import { Menu as Base } from "@base-ui/react/menu"
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 
 import { Icon } from "@/components/ui/icon"
+import { useFrame } from "@/hooks/use-frame"
 import { useIsDrawer } from "@/hooks/use-mobile"
 import { drawerMotion, overlayMotion, popupMotion } from "@/lib/motion"
 import {
@@ -145,7 +146,7 @@ function DropdownMenuContent({
   const inDrawer = React.use(DrawerContext)
   const drawer = useIsDrawer(presentation) || inDrawer
   return (
-    <Base.Portal>
+    <Base.Portal container={useFrame()}>
       {drawer && !inDrawer && <Base.Backdrop className={cn(scrim, overlayMotion)} />}
       <Base.Positioner
         {...{ side, sideOffset, align, alignOffset, anchor }}
