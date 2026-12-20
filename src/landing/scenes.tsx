@@ -53,12 +53,17 @@ const Ground = ({ className, ...props }: React.ComponentProps<"div">) => (
 
 export type Point = [x: number, y: number]
 
+/** When something happens: so many seconds after the scene has begun. */
+const after = (seconds: number, more?: Record<string, string | number>) =>
+  ({ "--after": seconds, ...more }) as React.CSSProperties
+
 /** Something that floats above the ground at this place. It really is closer to the camera. */
 const Raised = ({
   className,
   at: [left, top],
   phone: [nearLeft, nearTop] = [left, top],
   height,
+  style,
   ...props
 }: React.ComponentProps<"div"> & {
   at: Point
@@ -74,14 +79,73 @@ const Raised = ({
         "--top": top,
         "--near-left": nearLeft,
         "--near-top": nearTop,
-        transform: `translateZ(${height}px)`,
+        "--height": height,
+        ...style,
       } as React.CSSProperties
     }
     {...props}
   />
 )
 
-/** Orders in a list, two of them ticked, and the bar that says what can be done with them. */
+/** The arrow of a mouse. */
+const Pointer = ({ className, ...props }: React.ComponentProps<"svg">) => (
+  <svg viewBox="0 0 16 16" className={cn("size-5 fill-foreground stroke-background", className)} {...props}>
+    <path d="M3 2v11l3-2.8 1.9 4.2 2.1-1-1.9-4.1H12z" strokeLinejoin="round" />
+  </svg>
+)
+
+/** When something sets off to its new place, and when it is put down there. */
+const [leaves, lands] = [0.7, 2.7]
+
+/** Something that somebody carries to its place and puts down there. `from` is how far away it is at first. */
+const Carried = ({
+  className,
+  at,
+  from: [x, y],
+  children,
+}: Pick<React.ComponentProps<"div">, "className" | "children"> & { at: Point; from: Point }) => (
+  <Raised at={at} height={80} className="film-land" style={after(lands)}>
+    <div className={cn("film-carry relative", className)} style={after(leaves, { "--dx": x, "--dy": y })}>
+      <span className="film-out absolute inset-0 rounded-inherit shadow-floating" style={after(lands)} />
+      {children}
+      <Pointer className="absolute end-10 bottom-6" />
+    </div>
+  </Raised>
+)
+
+/** One line of the list. */
+const Line = ({
+  order,
+  ticked = false,
+  ...props
+}: Pick<React.ComponentProps<"div">, "className" | "style"> & { order: Order; ticked?: boolean }) => (
+  <DataListRow
+    density="compact"
+    selected={ticked}
+    title={order.title}
+    media={
+      <>
+        <Checkbox size="sm" checked={ticked} readOnly />
+        <span className="w-18 small-print whitespace-nowrap">{order.id}</span>
+      </>
+    }
+    {...props}
+  >
+    <span className="flex w-32">
+      <Chip>{order.customer}</Chip>
+    </span>
+    <span className="flex w-26">
+      <DueChip order={order} />
+    </span>
+    <span className="w-10 text-end text-xs text-strong-foreground">{money(order.total)}</span>
+    <Face person={order.person} />
+  </DataListRow>
+)
+
+/** When the two orders are ticked. */
+const ticks = [0.8, 1.9]
+
+/** Orders in a list. Two of them are ticked, and a bar says what can be done with them. */
 export const Orders = () => (
   <>
     <Ground className="w-210">
@@ -110,38 +174,33 @@ export const Orders = () => (
               <span className="font-normal text-muted-foreground">{inStage(stage).length}</span>
             </div>
             <div className="rows">
-              {inStage(stage).map((order) => (
-                <DataListRow
-                  key={order.id}
-                  density="compact"
-                  selected={stage === "review"}
-                  title={order.title}
-                  media={
-                    <>
-                      <Checkbox size="sm" checked={stage === "review"} readOnly />
-                      <span className="w-18 small-print whitespace-nowrap">{order.id}</span>
-                    </>
-                  }
-                >
-                  <span className="flex w-32">
-                    <Chip>{order.customer}</Chip>
-                  </span>
-                  <span className="flex w-26">
-                    <DueChip order={order} />
-                  </span>
-                  <span className="w-10 text-end text-xs text-strong-foreground">{money(order.total)}</span>
-                  <Face person={order.person} />
-                </DataListRow>
+              {inStage(stage).map((order, index) => (
+                <div key={order.id} className="grid grid-cols-1 *:[grid-area:1/1]">
+                  <Line order={order} />
+                  {/* The same line once more, ticked. Its blue ground covers the plain one. */}
+                  {stage === "review" && (
+                    <Line ticked order={order} className="film-in" style={after(ticks[index], { "--quick": 20 })} />
+                  )}
+                </div>
               ))}
             </div>
           </div>
         ))}
       </div>
     </Ground>
-    <Raised at={[400, 372]} phone={[136, 372]} height={70}>
-      <div className="hstack gap-0.5 rounded-2xl ground-popover p-1 text-sm whitespace-nowrap shadow-raised ring-1 ring-popover-border">
-        <span className="px-2.5">
-          <b className="font-medium">2</b> <span className="text-muted-foreground">selected</span>
+    <Raised at={[400, 372]} phone={[166, 372]} height={70}>
+      <div
+        className="film-in hstack gap-0.5 rounded-2xl ground-popover p-1 text-sm whitespace-nowrap shadow-raised ring-1 ring-popover-border"
+        style={after(ticks[0] + 0.2)}
+      >
+        <span className="hstack gap-1 px-2.5">
+          <b className="h-lh overflow-clip font-medium">
+            <span className="film-roll block" style={after(ticks[1], { "--to": 1 })}>
+              <span className="block">1</span>
+              <span className="block">2</span>
+            </span>
+          </b>
+          <span className="text-muted-foreground">selected</span>
         </span>
         <Button variant="ghost" size="icon">
           <Icon icon={Cancel01Icon} />
@@ -156,10 +215,6 @@ export const Orders = () => (
     </Raised>
   </>
 )
-
-/** When something happens: so many seconds after the scene has begun. */
-const after = (seconds: number, more?: Record<string, string | number>) =>
-  ({ "--after": seconds, ...more }) as React.CSSProperties
 
 /** An assistant at work. A question, what it looks up, and a decision that somebody makes. */
 export const Assistant = () => {
@@ -222,9 +277,7 @@ export const Assistant = () => {
         </Button>
       </Raised>
       <Raised at={[434, 372]} phone={[262, 372]} height={101}>
-        <svg viewBox="0 0 16 16" className="film-point size-5 fill-foreground stroke-background" style={after(2.9)}>
-          <path d="M3 2v11l3-2.8 1.9 4.2 2.1-1-1.9-4.1H12z" strokeLinejoin="round" />
-        </svg>
+        <Pointer className="film-point" style={after(2.9)} />
       </Raised>
     </>
   )
@@ -358,8 +411,8 @@ export const Figures = () => (
   </>
 )
 
-const Card = ({ order, className }: { order: Order; className?: string }) => (
-  <KanbanCard className={className}>
+const Card = ({ order, ...props }: Pick<React.ComponentProps<"div">, "className" | "style"> & { order: Order }) => (
+  <KanbanCard {...props}>
     <KanbanCardHeader reference={order.id}>
       <Face person={order.person} />
     </KanbanCardHeader>
@@ -373,30 +426,60 @@ const Card = ({ order, className }: { order: Order; className?: string }) => (
   </KanbanCard>
 )
 
-/** A board, and a card on its way to the next column. */
-export const Board = () => (
-  <>
-    <Ground className="flex gap-3 p-4">
-      {steps.map((stage) => (
-        <KanbanColumn key={stage}>
-          <KanbanColumnHeader
-            icon={<StageMark stage={stage} />}
-            name={stages[stage].label}
-            count={inStage(stage).length}
-          />
-          <KanbanColumnContent>
-            {inStage(stage).map((order) => (
-              <Card key={order.id} order={order} />
-            ))}
-          </KanbanColumnContent>
-        </KanbanColumn>
-      ))}
-    </Ground>
-    <Raised at={[496, 150]} height={80} className="w-68">
-      <Card order={orders[1]} className="-rotate-2 border-popover-border shadow-floating" />
-    </Raised>
-  </>
-)
+/** The second order that waits for its test ride. On the board it is still on its way there. */
+const [, moved] = inStage("review")
+
+/** A board, and a card that somebody carries to the next column. */
+export const Board = () => {
+  const landed = after(lands + 0.4, { "--quick": 20 })
+  return (
+    <>
+      <Ground className="flex gap-3 p-4">
+        {steps.map((stage) => {
+          const cards = inStage(stage).filter((order) => order !== moved)
+          const next = stage === moved.stage
+          const header = { icon: <StageMark stage={stage} />, name: stages[stage].label }
+          return (
+            // The next column has room for one more from the beginning.
+            <KanbanColumn key={stage} className={next ? "relative h-95.5" : undefined}>
+              <KanbanColumnHeader {...header} count={cards.length} />
+              <KanbanColumnContent>
+                {cards.map((order) => (
+                  <Card key={order.id} order={order} />
+                ))}
+              </KanbanColumnContent>
+              {next && (
+                <>
+                  {/* While the card is over it, it says where it will land, like every board. */}
+                  <span className="film-out absolute inset-0" style={after(lands)}>
+                    <span
+                      className="film-in absolute inset-0 rounded-3xl ring-2 ring-interactive/40 ring-inset"
+                      style={after(1.4)}
+                    >
+                      <span className="absolute inset-x-2 top-51.5 h-0.5 rounded-full bg-interactive" />
+                    </span>
+                  </span>
+                  {/* Then it has one more. */}
+                  <KanbanColumnHeader
+                    {...header}
+                    count={cards.length + 1}
+                    className="film-in absolute inset-x-0 bg-subtle"
+                    style={landed}
+                  />
+                </>
+              )}
+            </KanbanColumn>
+          )
+        })}
+      </Ground>
+      <Carried at={[624, 227]} from={[-240, -117]} className="w-68 rounded-xl">
+        <Card order={{ ...moved, stage: "progress" }} className="border-popover-border" />
+        {/* The same card once more, in its new stage. It covers the one that has been carried. */}
+        <Card order={moved} className="film-in absolute inset-0" style={landed} />
+      </Carried>
+    </>
+  )
+}
 
 const hour = (day: number, time: number) => new Date(2026, 8, 14 + day, Math.floor(time), (time % 1) * 60)
 const appointment = (
@@ -427,7 +510,7 @@ const week: [number, CalendarEvent][] = [
 ]
 const [dayWidth, hourHeight] = [168, 72]
 
-/** A week, and an appointment that is being moved. */
+/** A week, and an appointment that somebody moves to the next day. Wednesday had two at once, and Thursday has room. */
 export const Week = () => (
   <>
     <Ground className="w-228 p-4 ps-16">
@@ -471,10 +554,8 @@ export const Week = () => (
         })}
       </div>
     </Ground>
-    <Raised at={[500, 196]} height={80}>
-      <div className="h-39 w-40 rounded-md bg-background shadow-floating">
-        <EventItem event={appointment("Full service", 2, 10, 12.25, "teal", 1)} appearance="block" locale="en-GB" />
-      </div>
-    </Raised>
+    <Carried at={[571, 203]} from={[-dayWidth, 0]} className="h-39 w-40.5 rounded-sm">
+      <EventItem event={appointment("Full service", 3, 10, 12.25, "teal", 1)} appearance="block" locale="en-GB" />
+    </Carried>
   </>
 )

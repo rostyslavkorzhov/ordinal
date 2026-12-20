@@ -12,7 +12,7 @@ const scenes: { Scene: () => React.ReactNode; look: Point; phone: Point; from: s
   {
     Scene: Board,
     look: [630, 230],
-    phone: [655, 230],
+    phone: [655, 265],
     from: "translate3d(80px, 40px, -40px) rotateX(26deg) rotateY(-10deg) rotateZ(7deg)",
     to: "translate3d(-40px, 0px, 10px) rotateX(23deg) rotateY(-7deg) rotateZ(6deg)",
   },
