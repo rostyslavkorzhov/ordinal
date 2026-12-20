@@ -110,8 +110,8 @@ function Hero() {
       }
     >
       <SiteButton render={<a href="/docs" />}>Get started</SiteButton>
-      <SiteButton variant="secondary" render={<a href="/docs/components" />}>
-        Browse components
+      <SiteButton variant="secondary" render={<a href="/docs/examples" />}>
+        See examples
       </SiteButton>
       <Credit className="mt-3 w-full" />
     </SiteHero>
