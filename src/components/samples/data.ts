@@ -141,8 +141,12 @@ export const orders: Order[] = [
 
 export const money = (value: number) =>
   value.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })
-export const day = (value: string) =>
-  new Date(`${value}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"]
+/** `17 Sept`. Written by hand: Safari shortens September to "Sep", and then the page does not match the one of a server. */
+export const day = (value: string) => {
+  const [, month, date] = value.split("-").map(Number)
+  return `${date} ${months[month - 1]}`
+}
 
 /** Today in the workshop is Thursday, 17 September. Near dates are words, and late is the only one with a colour. */
 export function due(order: Pick<Order, "due" | "stage">) {

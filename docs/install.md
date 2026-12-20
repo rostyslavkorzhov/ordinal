@@ -151,6 +151,8 @@ A few things are good to know:
 - Make dates that mean a whole day in a client component. A midnight that comes from a server can be the evening before.
 - `Intl.NumberFormat` with `notation: "compact"` and a currency needs `minimumFractionDigits: 0`. Otherwise the server
   writes €8.0k and the browser €8k.
+- Short names of months differ, too: in British English a server writes 17 Sept, and Safari writes 17 Sep. Take
+  `month: "long"`, or names of your own.
 
 ## What is in the package
 

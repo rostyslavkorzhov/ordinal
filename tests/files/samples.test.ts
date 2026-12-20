@@ -13,6 +13,15 @@ test("every sample has a title and says what it shows", () => {
   expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
 })
 
+// Safari and a server shorten September differently. React then throws the page of the server away and starts again.
+test("no sample lets the browser shorten the name of a month", () => {
+  const files = ["src/components/samples", "src/gallery/demos", "src/landing"].flatMap((folder) =>
+    readdirSync(folder).map((file) => `${folder}/${file}`)
+  )
+  expect(files.length).toBeGreaterThan(20)
+  expect(files.filter((file) => /month: "short"/.test(read(file)))).toEqual([])
+})
+
 // What the samples and the guides offer to copy has to work in a file of its own.
 test("copied code compiles", () => {
   const root = process.cwd()

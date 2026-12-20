@@ -38,11 +38,21 @@ export function useFold(
       setShown((now) => (now.join() === next.join() ? now : next))
     }
     update()
-    const observer = new ResizeObserver(update)
+    let frame = 0
+    const observer = new ResizeObserver((changes) => {
+      cancelAnimationFrame(frame)
+      // The words changed, or their font has arrived. Then the row gets another width, and the browser reports a mistake
+      // when that happens while it is still telling everybody about the last one.
+      if (changes.some(({ target }) => target === copy.firstElementChild)) frame = requestAnimationFrame(update)
+      else update()
+    })
     observer.observe(row)
     if (copy.firstElementChild) observer.observe(copy.firstElementChild)
     if (row.parentElement) observer.observe(row.parentElement)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
   }, [count, active, limit, hug])
   return { measure, shown }
 }
