@@ -117,9 +117,8 @@ const special: Record<string, { title?: string; text?: string }> = {
     title: "More widgets",
     text: "Twenty-six more cards, made only of parts that are already here. Copy one and change the words.",
   },
-  Screens: {
-    title: "Sample screens",
-    text: "Nine pages of a real system, put together from the parts. Nothing here is a component of its own.",
+  Examples: {
+    text: "Small pieces from many kinds of work, then nine whole screens. Use them here, and take the code of the one you need.",
   },
   FieldStates: {
     title: "States and sizes",

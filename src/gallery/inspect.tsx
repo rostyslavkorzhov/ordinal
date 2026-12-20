@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { colours } from "@/lib/tokens"
+import { cn } from "@/lib/utils"
 
 /* Point at anything in a demo to read its size, spacing, type and colours from the browser itself. */
 
@@ -80,8 +81,19 @@ function measure(element: Element) {
   return { box, style, rows, slot: element.getAttribute("data-slot") ?? element.tagName.toLowerCase() }
 }
 
+const stretch = "grid min-w-0 grid-cols-[minmax(0,1fr)]"
+
 /** Covers the children while `on`, so pointing at a button measures it instead of pressing it. */
-export function Inspect({ on, children }: { on: boolean; children: React.ReactNode }) {
+export function Inspect({
+  on,
+  fill = false,
+  children,
+}: {
+  on: boolean
+  /** The children get the height of the place they are in. */
+  fill?: boolean
+  children: React.ReactNode
+}) {
   const [found, setFound] = React.useState<ReturnType<typeof measure> | null>(null)
   const content = React.useRef<HTMLDivElement>(null)
 
@@ -107,8 +119,10 @@ export function Inspect({ on, children }: { on: boolean; children: React.ReactNo
   const below = box && box.bottom + 190 < window.innerHeight
   // The wrappers are always there, so switching does not restart the demo and lose what was typed.
   return (
-    <div className="relative">
-      <div ref={content}>{children}</div>
+    <div className={cn("relative", fill && stretch)}>
+      <div ref={content} className={fill ? stretch : undefined}>
+        {children}
+      </div>
       {on && (
         <div
           className="absolute inset-0 z-50 cursor-crosshair"

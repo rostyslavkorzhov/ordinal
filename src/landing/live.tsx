@@ -12,7 +12,7 @@ const views: { name: string; Sample: React.ComponentType }[] = [
   },
   {
     name: "Board",
-    Sample: React.lazy(() => import("@/gallery/demos/screens").then((all) => ({ default: all.Screens_Board }))),
+    Sample: React.lazy(() => import("@/gallery/demos/screens").then((all) => ({ default: all.Examples_Board }))),
   },
   {
     name: "Calendar",
@@ -20,7 +20,7 @@ const views: { name: string; Sample: React.ComponentType }[] = [
   },
   {
     name: "Assistant",
-    Sample: React.lazy(() => import("@/gallery/demos/screens").then((all) => ({ default: all.Screens_Assistant }))),
+    Sample: React.lazy(() => import("@/gallery/demos/screens").then((all) => ({ default: all.Examples_Assistant }))),
   },
 ]
 

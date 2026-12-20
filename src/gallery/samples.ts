@@ -19,6 +19,7 @@ export const sampleFiles = [
   "planning",
   "feedback",
   "patterns",
+  "tiles",
   "screens",
   "widgets",
   "examples",
@@ -131,7 +132,8 @@ const isForBrowser = (code: string) =>
   [...code.matchAll(ownFunction)].some(([, a, b]) => new RegExp(`(?:=\\{|: )${a ?? b}\\b(?!\\()`).test(code))
 
 // `Card_Section` would otherwise be called like the part it shows.
-const asComponent = (code: string) => code.replace(/\b([A-Z]\w*)_([A-Z]\w*)\b/g, "$1$2Example")
+const asComponent = (code: string) =>
+  code.replace(/\b([A-Z]\w*)_([A-Z]\w*)\b/g, (_, page, name) => `${page === "Examples" ? "" : page}${name}Example`)
 
 /** The file a sample goes into when another sample needs it. */
 export const fileName = (name: string) => kebab(asComponent(name))

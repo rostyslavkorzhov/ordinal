@@ -30,7 +30,7 @@ export const system: Record<string, Record<string, IconSvgElement>> = {
     Install: Download01Icon,
     Components: DashboardSquare01Icon,
     Principles: BookOpen01Icon,
-    Screens: AppWindowIcon,
+    Examples: AppWindowIcon,
   },
   Foundations: {
     Tokens: Tag01Icon,

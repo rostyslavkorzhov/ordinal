@@ -129,7 +129,7 @@ function Path({ items, children }: { items: string[]; children?: React.ReactNode
                 {index === items.length - 1 ? (
                   <BreadcrumbPage>{item}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink href="#Screens">{item}</BreadcrumbLink>
+                  <BreadcrumbLink href="#Examples">{item}</BreadcrumbLink>
                 )}
               </BreadcrumbItem>
             </React.Fragment>
@@ -150,7 +150,7 @@ function Face({ person, alone, size = "xs" }: { person: Person; alone?: boolean;
 }
 
 /** Form builder. People write the form where others will fill it in. Settings open beside a question. */
-export function Screens_FormBuilder() {
+export function Examples_FormBuilder() {
   const [selected, setSelected] = React.useState<string | null>("brake")
   const [required, setRequired] = React.useState<Record<string, boolean>>({ bike: true })
   const [hidden, setHidden] = React.useState<string[]>([])
@@ -256,7 +256,7 @@ export function Screens_FormBuilder() {
 }
 
 /** Board with fields. Every value on a card can be changed there. Cards move by drag, with the keyboard or the menu. */
-export function Screens_Board() {
+export function Examples_Board() {
   const [cards, setCards] = React.useState(orders.slice(0, 6))
   const change = (id: string, part: Partial<Order>) =>
     setCards((cards) => cards.map((card) => (card.id === id ? { ...card, ...part } : card)))
@@ -329,7 +329,7 @@ const months = [
 const thousand = (value: number) => (value ? `€${value}k` : "€0")
 
 /** Report. Two figures that belong together, what they are made of, and the records behind them. */
-export function Screens_Report() {
+export function Examples_Report() {
   const [period, setPeriod] = React.useState("half")
   const columns = React.useMemo<DataTableColumn<Order>[]>(
     () => [
@@ -435,7 +435,7 @@ const rights = ["See", "Create", "Change", "Delete", "Export"] as const
 const areas = ["Orders", "Customers", "Parts", "Invoices", "Reports"] as const
 
 /** Access rights. Areas down, rights across. A selection changes several areas at once. */
-export function Screens_Access() {
+export function Examples_Access() {
   const [granted, setGranted] = React.useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       areas.flatMap((area, row) =>
@@ -537,7 +537,7 @@ const fields: FieldRow[] = [
 ]
 
 /** Data model. What a record is made of. Fields of the system are there but cannot be changed. */
-export function Screens_DataModel() {
+export function Examples_DataModel() {
   const [rows, setRows] = React.useState(fields)
   const columns = React.useMemo<DataTableColumn<FieldRow>[]>(
     () => [
@@ -644,7 +644,7 @@ export function Screens_DataModel() {
 }
 
 /** Invoice editor. The sheet has the layout it prints with. Steppers and sliders at the side change it at once. */
-export function Screens_Invoice() {
+export function Examples_Invoice() {
   const [size, setSize] = React.useState(14)
   const [margin, setMargin] = React.useState(48)
   const [tax, setTax] = React.useState(true)
@@ -780,7 +780,7 @@ export function Screens_Invoice() {
 }
 
 /** Automation. The rule in words at the side and as steps on the canvas. Both show the same thing. */
-export function Screens_Automation() {
+export function Examples_Automation() {
   const [on, setOn] = React.useState(true)
   return (
     <Frame className="h-144">
@@ -851,7 +851,7 @@ export function Screens_Automation() {
 }
 
 /** Record with the assistant. The page stays open while people ask about it. The edge between them moves. */
-export function Screens_Assistant() {
+export function Examples_Assistant() {
   const isMobile = useIsMobile()
   const [open, setOpen] = React.useState(!isMobile)
   const [text, setText] = React.useState("")
@@ -971,7 +971,7 @@ export function Screens_Assistant() {
 }
 
 /** Inbox. A list, the message that is open, and what it is about. */
-export function Screens_Inbox() {
+export function Examples_Inbox() {
   const mails = [
     {
       id: "1",

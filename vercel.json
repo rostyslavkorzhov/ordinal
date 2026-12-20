@@ -5,7 +5,10 @@
   "outputDirectory": "dist-site",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [{ "source": "/docs/install", "destination": "/docs", "permanent": false }],
+  "redirects": [
+    { "source": "/docs/install", "destination": "/docs", "permanent": false },
+    { "source": "/docs/screens", "destination": "/docs/examples", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

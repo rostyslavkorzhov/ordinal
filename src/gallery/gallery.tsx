@@ -59,6 +59,7 @@ import { Heading, Text } from "@/components/ui/typography"
 import { All, groupHeadings } from "@/gallery/all"
 import { Mark, name } from "@/gallery/brand"
 import { Code } from "@/gallery/code"
+import { Examples, isTile } from "@/gallery/examples"
 import { Guide } from "@/gallery/guide"
 import { Inspect } from "@/gallery/inspect"
 import { GitHubButton } from "@/gallery/marks"
@@ -79,6 +80,7 @@ import {
   type Demo,
   type PageInfo,
 } from "@/gallery/source"
+import { cn } from "@/lib/utils"
 
 /** A sample on a page of its own, without the documentation around it. Only parts of a website have one. */
 const fullAddress = (page: PageInfo, demo: Demo) => `${page.address}/${kebab(demo.id)}`
@@ -381,6 +383,8 @@ function ComponentPage({
   const index = pages.indexOf(page)
   const [before, after] = [pages[index - 1], pages[index + 1]]
   const website = page.group === "Website"
+  // Small pieces in a grid of their own. They need the whole width.
+  const tiles = page.demos.filter(isTile)
   // The same page as text, for agents and for whoever likes that better.
   const markdown = (
     <Link variant="quiet" href={markdownOf(page)}>
@@ -388,7 +392,12 @@ function ComponentPage({
     </Link>
   )
   const article = (
-    <article className={website ? "flex w-full flex-col gap-12" : "flex w-full max-w-4xl min-w-0 flex-col gap-12"}>
+    <article
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-12",
+        !website && (tiles.length ? "max-w-7xl gap-8" : "max-w-4xl")
+      )}
+    >
       <header className="flex flex-col gap-1">
         <Heading as="h1" size="1">
           {page.title}
@@ -427,16 +436,31 @@ function ComponentPage({
       </header>
       {page.guide && <Guide pieces={page.guide.pieces} />}
       {page.id === list.id && <All />}
-      {page.demos.map((demo) => (
-        <Sample
-          key={demo.id}
-          id={demo.name}
-          demo={demo}
-          inspect={inspect}
-          plain={page.group === "Foundations"}
-          full={website ? fullAddress(page, demo) : undefined}
-        />
-      ))}
+      {tiles.length > 0 && (
+        <>
+          <Examples demos={tiles} inspect={inspect} />
+          <div className="-mb-2 pt-8">
+            <Heading as="h2" size="2">
+              Whole screens
+            </Heading>
+            <Text tone="muted" className="max-w-2xl text-pretty">
+              Nine pages of a real system, put together from the same parts.
+            </Text>
+          </div>
+        </>
+      )}
+      {page.demos
+        .filter((demo) => !isTile(demo))
+        .map((demo) => (
+          <Sample
+            key={demo.id}
+            id={demo.name}
+            demo={demo}
+            inspect={inspect}
+            plain={page.group === "Foundations"}
+            full={website ? fullAddress(page, demo) : undefined}
+          />
+        ))}
       {colour && <TokenUse id="Colour-use" />}
       {written && <Reference id={page.id} docs={written} />}
       {page.file && page.group !== "Foundations" && (
@@ -475,7 +499,7 @@ function ComponentPage({
   return (
     <div className="flex justify-center gap-8">
       {article}
-      {headings.length > 3 && (
+      {headings.length > 3 && !tiles.length && (
         <TableOfContents
           className="sticky top-0 hidden max-h-[calc(100dvh-8rem)] w-48 shrink-0 self-start overflow-y-auto @min-[70rem]:flex"
           entries={headings}
