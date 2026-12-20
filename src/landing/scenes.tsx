@@ -177,7 +177,7 @@ export const Assistant = () => {
             <ChainOfThoughtStep
               key={title}
               className="film-in"
-              style={after(1 + index * 0.5)}
+              style={after(0.8 + index * 0.4)}
               icon={<Icon icon={icon} />}
               title={title}
               detail={detail}
@@ -186,14 +186,14 @@ export const Assistant = () => {
         </ol>
       </Ground>
       <Raised at={[392, 52]} phone={[186, 52]} height={40}>
-        <Bubble className="film-in max-w-none" style={after(0.3)}>
+        <Bubble className="film-in max-w-none" style={after(0.25)}>
           <BubbleContent className="whitespace-nowrap">Tomasz is ill. Who can take over?</BubbleContent>
         </Bubble>
       </Raised>
       <Raised at={[322, 244]} phone={[150, 244]} height={100}>
         <div
           className="film-in w-78 rounded-3xl ground-popover p-4 text-sm shadow-floating ring-1 ring-popover-border"
-          style={after(2.6)}
+          style={after(2.1)}
         >
           <p className="font-medium">Hand two orders to Amara?</p>
           <ul className="mt-2.5 vstack gap-2">
@@ -216,13 +216,13 @@ export const Assistant = () => {
       </Raised>
       {/* What happens to the button lies above the card and not in it: so the card stays one sharp picture. */}
       <Raised at={[338, 354]} phone={[166, 354]} height={100}>
-        <Button className="film-in w-32" style={after(5, { "--quick": 20 })}>
+        <Button className="film-in w-32" style={after(4, { "--quick": 20 })}>
           <Icon data-icon="inline-start" icon={Tick02Icon} />
           Done
         </Button>
       </Raised>
       <Raised at={[434, 372]} phone={[262, 372]} height={101}>
-        <svg viewBox="0 0 16 16" className="film-point size-5 fill-foreground stroke-background" style={after(3.6)}>
+        <svg viewBox="0 0 16 16" className="film-point size-5 fill-foreground stroke-background" style={after(2.9)}>
           <path d="M3 2v11l3-2.8 1.9 4.2 2.1-1-1.9-4.1H12z" strokeLinejoin="round" />
         </svg>
       </Raised>
@@ -236,7 +236,7 @@ const Rolling = ({ children, from }: { children: string; from: number }) => (
     {[...children].map((letter, index) =>
       /\d/.test(letter) ? (
         <span key={index} className="h-lh">
-          <span className="film-roll block" style={after(from + index * 0.09, { "--to": letter })}>
+          <span className="film-roll block" style={after(from + index * 0.07, { "--to": letter })}>
             {Array.from({ length: 10 }, (_, digit) => (
               <span key={digit} className="block">
                 {digit}
@@ -269,9 +269,9 @@ export const Figures = () => (
         <p className="text-muted-foreground">Sales this year</p>
         <p className="mt-1 hstack items-baseline gap-2">
           <span className="text-4xl font-medium tracking-tight">
-            <Rolling from={0.4}>€48,260</Rolling>
+            <Rolling from={0.3}>€48,260</Rolling>
           </span>
-          <span className="film-in text-sm font-medium text-success-foreground" style={after(1.6)}>
+          <span className="film-in text-sm font-medium text-success-foreground" style={after(1.25)}>
             +18%
           </span>
         </p>
@@ -283,7 +283,7 @@ export const Figures = () => (
                 "film-rise grow rounded-md",
                 month === 8 ? "bg-interactive-solid" : month < 8 ? "bg-interactive-solid/30" : "bg-muted"
               )}
-              style={after(0.4 + month * 0.1, { height: `${height}%` })}
+              style={after(0.3 + month * 0.08, { height: `${height}%` })}
             />
           ))}
         </div>
@@ -292,7 +292,7 @@ export const Figures = () => (
     <Raised at={[556, 152]} phone={[386, 152]} height={110}>
       <div
         className="film-in rounded-2xl ground-popover px-3.5 py-2.5 text-sm whitespace-nowrap shadow-floating ring-1 ring-popover-border"
-        style={after(1.9)}
+        style={after(1.5)}
       >
         <p className="text-muted-foreground">September</p>
         <p className="hstack gap-2 font-medium">
@@ -314,9 +314,9 @@ export const Figures = () => (
             cy="18"
             r="15.9"
             pathLength="100"
-            strokeDasharray="82 100"
+            strokeDasharray="82 200"
             className="film-trace hue-emerald stroke-hue-solid"
-            style={after(1.1)}
+            style={after(0.85)}
           />
         </svg>
         <span className="absolute inset-0 vstack items-center justify-center">
@@ -330,7 +330,7 @@ export const Figures = () => (
         <p className="font-medium">Visitors</p>
         <div className="hue-orange mt-3 flex gap-1">
           {Array.from({ length: 11 }, (_, week) => (
-            <span key={week} className="film-in vstack gap-1" style={after(0.8 + week * 0.07)}>
+            <span key={week} className="film-in vstack gap-1" style={after(0.6 + week * 0.06)}>
               {[...visits.slice(week * 5, week * 5 + 5)].map((level, day) => (
                 <span
                   key={day}

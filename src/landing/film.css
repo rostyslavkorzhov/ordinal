@@ -3,8 +3,11 @@
  * it runs before any script does and stands still where people have asked for less motion.
  */
 .film {
-  /* How long one scene lasts. One of five is the first fifth of the round: that is the 20% in every movement below. */
-  --scene: 7s;
+  /*
+   * How long one scene lasts. One of five is the first fifth of the round: that is the 20% in every movement below.
+   * What happens inside a scene is timed in seconds, in `scenes.tsx`. Those times have to change with this one.
+   */
+  --scene: 5.5s;
   --scenes: 5;
   --cycle: calc(var(--scenes) * var(--scene));
   /* Where the camera looks, and how close it is. */
@@ -129,7 +132,7 @@
   transform: scaleY(var(--there, 1));
   transform-origin: bottom;
 }
-/* A line is drawn. Its `pathLength` is 100. */
+/* A line is drawn. Its `pathLength` is 100, and the gap after its dash is longer, or the next one shows too early. */
 .film-trace {
   stroke-dashoffset: calc((1 - var(--there, 1)) * 100);
 }
