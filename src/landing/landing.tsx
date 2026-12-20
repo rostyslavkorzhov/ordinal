@@ -18,13 +18,13 @@ import { SiteSection, SiteSectionHeader } from "@/components/site/section"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { Icon, type IconSvgElement } from "@/components/ui/icon"
-import { Link } from "@/components/ui/link"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Display } from "@/components/ui/typography"
 import { AgentCard } from "@/gallery/agents"
-import { author, Mark, name, repository } from "@/gallery/brand"
+import { author, AuthorMark, Mark, name, repository } from "@/gallery/brand"
 import { Install } from "@/gallery/install"
 import { GitHubButton } from "@/gallery/marks"
+import { cn } from "@/lib/utils"
 
 import { Film } from "./film"
 import { Live } from "./live"
@@ -45,15 +45,21 @@ const logo = (
   </a>
 )
 
-/** Who made it, in the first screen and at the foot of the page. */
-function Credit({ variant }: Pick<React.ComponentProps<typeof Link>, "variant">) {
+/** Who made it, in the first screen and at the foot of the page. The line is only under the name, not the icon. */
+function Credit({ className }: { className?: string }) {
   return (
-    <>
-      Designed and built by{" "}
-      <Link variant={variant} href={author.website} className="whitespace-nowrap">
-        {author.name}
-      </Link>
-    </>
+    <p className={cn("hstack flex-wrap gap-x-2 text-sm text-muted-foreground", className)}>
+      Designed and built by
+      <a
+        href={author.website}
+        className="group/credit inline-hstack gap-1.5 rounded-sm whitespace-nowrap text-foreground focus-glow"
+      >
+        <AuthorMark />
+        <span className="underline decoration-foreground/20 decoration-1 underline-offset-[5px] transition-colors group-hover/credit:decoration-foreground">
+          {author.name}
+        </span>
+      </a>
+    </p>
   )
 }
 
@@ -89,11 +95,7 @@ function Hero() {
       className="min-h-[clamp(40rem,100svh,68rem)] bg-background"
       media={<Film paused={stopped || away} />}
       title="The design system for complex systems"
-      description={
-        <>
-          Minimal and opinionated. 152 React components for software that people work in all day. <Credit />.
-        </>
-      }
+      description="Minimal and opinionated. 152 React components for software that people work in all day."
       control={
         <Button
           variant="outline"
@@ -110,6 +112,7 @@ function Hero() {
       <SiteButton variant="secondary" render={<a href="/docs/components" />}>
         Browse components
       </SiteButton>
+      <Credit className="mt-3 w-full" />
     </SiteHero>
   )
 }
@@ -205,9 +208,7 @@ export function Landing() {
         <div className="mx-auto hstack w-full max-w-site flex-wrap justify-between gap-x-6 gap-y-4 pb-10 text-sm text-muted-foreground lg:px-6">
           <div className="hstack flex-wrap gap-x-6 gap-y-2">
             {logo}
-            <p>
-              <Credit variant="muted" />
-            </p>
+            <Credit />
           </div>
           <nav aria-label="Footer" className="hstack gap-6">
             {links.map(([label, href]) => (
