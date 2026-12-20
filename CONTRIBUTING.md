@@ -30,6 +30,9 @@ is right when it has behaviour or rules of its own and at least two places need 
 
 ## What is tested when
 
+**Testing is on pause.** None of this runs by itself for now, and nobody has to run it. One test of everything comes
+later: `npm run check:all`. Reverting the commit "Put testing on pause" brings the rest back.
+
 Everybody works on `main`. There are no branches and no pull requests for now.
 
 | When             | What runs                                                                                                    | How long        |

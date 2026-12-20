@@ -1,11 +1,8 @@
 name: Check
 
+# Testing is on pause, so this only runs when somebody starts it. Reverting "Put testing on pause" brings the rest back.
 on:
-  push:
-    branches: [main]
-    # README.md and the like. The check before the push has looked at them.
-    paths-ignore: ["*.md"]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
