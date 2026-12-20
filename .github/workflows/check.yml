@@ -3,6 +3,8 @@ name: Check
 on:
   push:
     branches: [main]
+    # README.md and the like. The check before the push has looked at them.
+    paths-ignore: ["*.md"]
   pull_request:
 
 permissions:

@@ -2,5 +2,9 @@
 # Types, format and the tests of what is in the commits, in seconds. See scripts/check.mjs.
 # Some programs push without knowing where npm is. They may: GitHub checks everything in any case.
 command -v npm > /dev/null || exit 0
+# Git says what it is about to send: the commit here, and the one GitHub has. With nothing to send, or when GitHub has a
+# commit that is not here, git ends the push by itself.
+read -r _ _ _ there || exit 0
+case $there in *[!0]*) git cat-file -e "$there" 2> /dev/null || exit 0 ;; esac
 # The number of the push. The next one waits until it is through.
 GIT_PUSH=$PPID exec npm run --silent check

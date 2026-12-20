@@ -130,9 +130,10 @@ const run = (title, program, args, env) =>
   new Promise((done) => {
     const start = performance.now()
     let said = ""
-    const file = program === "npm" ? program : resolve("node_modules/.bin", program)
-    const child = spawn(file, args, { cwd: folder, env: { ...process.env, ...env } })
+    // npm knows where the programs are, also for a worktree, which borrows those of the folder it lies in.
+    const child = spawn(program, args, { cwd: folder, env: { ...process.env, ...env } })
     for (const stream of [child.stdout, child.stderr]) stream.on("data", (text) => (said += text))
+    child.on("error", () => (said += `There is no "${program}" here. Run \`npm install\` first.`))
     child.on("close", (status) => {
       console.log(`${status ? "✗" : "✓"} ${title}, ${((performance.now() - start) / 1000).toFixed(1)} s`)
       if (status) console.log(`${said.trim()}\n`)

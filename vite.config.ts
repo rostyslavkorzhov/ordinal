@@ -25,6 +25,6 @@ export default defineConfig({
     },
   },
   resolve: { alias: { "@": resolve(import.meta.dirname, "./src") } },
-  // The copy that scripts/check.mjs makes of a commit.
-  server: { watch: { ignored: ["**/.check/**"] } },
+  // The copy that scripts/check.mjs makes of a commit, and the ones some programs make for an agent.
+  server: { watch: { ignored: ["**/.check/**", resolve(import.meta.dirname, ".claude/worktrees/**")] } },
 })

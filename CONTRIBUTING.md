@@ -42,6 +42,7 @@ Everybody works on `main`. There are no branches and no pull requests for now.
   stopped by something another person has not finished. Two who push at the same time take turns.
 - A change that reaches many components, such as one in `src/styles`, is tested on eight pages that have a bit of
   everything. GitHub looks at the others.
+- `npm install` switches the check on. It also has `git pull` merge, which leaves unfinished files in the folder alone.
 - `git push --no-verify` leaves the check out, for the case that it is the check that is wrong.
 
 If a test file cannot even be loaded and the message is a `SyntaxError`, run it again. That is an [open

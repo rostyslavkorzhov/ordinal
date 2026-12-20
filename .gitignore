@@ -27,3 +27,4 @@ dist-site
 .vercel
 *.tgz
 .claude/settings.local.json
+.claude/worktrees
