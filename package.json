@@ -13,7 +13,7 @@
     "dark-mode",
     "rtl"
   ],
-  "homepage": "https://ordinalui.com",
+  "homepage": "https://ordinalui.vercel.app",
   "bugs": "https://github.com/rostyslavkorzhov/ordinal/issues",
   "repository": {
     "type": "git",

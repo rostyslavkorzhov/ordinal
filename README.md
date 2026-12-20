@@ -6,7 +6,7 @@ that people work in all day, in light and dark, from left to right and from righ
 
 ![The landing page of Ordinal](public/og.png)
 
-[Documentation](https://ordinalui.com/docs) · [All components](https://ordinalui.com/docs/components)
+[Documentation](https://ordinalui.vercel.app/docs) · [All components](https://ordinalui.vercel.app/docs/components)
 
 ## Install
 

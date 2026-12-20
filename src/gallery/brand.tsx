@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 
 export const name = "Ordinal"
-export const website = "https://ordinalui.com"
+export const website = "https://ordinalui.vercel.app"
 export const repository = "https://github.com/rostyslavkorzhov/ordinal"
 
 /** The sign behind a number that gives things their order, as in 1º. public/favicon.svg is the same drawing. */
