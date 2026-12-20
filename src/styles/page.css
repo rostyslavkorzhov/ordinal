@@ -1,0 +1,48 @@
+/*
+ * The page grid. Text keeps a readable width in the middle; anything with `page-bleed` runs to both edges
+ * without negative margins. Set --page-width for the column and --page-padding for the gutters.
+ */
+@utility page-grid {
+  --page-gutter: var(--page-padding, 1rem);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--page-gutter), 1fr)
+    [content-start] min(var(--page-width, 100%), 100% - var(--page-gutter) * 2)
+    [content-end] minmax(var(--page-gutter), 1fr) [full-end];
+  & > * {
+    grid-column: content;
+    min-width: 0;
+  }
+}
+@utility page-bleed {
+  grid-column: full !important;
+}
+
+@page {
+  margin: 14mm;
+}
+@media print {
+  html,
+  body {
+    background: white;
+  }
+  .page-grid {
+    display: block;
+  }
+  [data-slot="sidebar"],
+  [data-slot="action-bar"],
+  [data-slot="view-toolbar"],
+  [data-print="hide"] {
+    display: none !important;
+  }
+  [data-slot="card"],
+  [data-slot="table-row"],
+  figure {
+    break-inside: avoid;
+  }
+}
+
+/* A row that moves by itself follows the direction of the text. */
+[dir="rtl"] {
+  --marquee-direction: -1;
+}

@@ -1,0 +1,203 @@
+/*
+ * High contrast. Windows, and Firefox on request, replace every colour with a few of their own: fills turn into the page
+ * colour, shadows disappear, and with them everything that only a fill or a ring has told. Here those things are drawn
+ * again with the colours people have chosen. Nothing in this file has an effect for anybody else.
+ *
+ * The rules stand outside the layers on purpose, so that they win over classes.
+ */
+@media (forced-colors: active) {
+  /* Focus. Elsewhere it is a ring, and a ring is a shadow. */
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  :is(
+    [role="gridcell"],
+    [class~="focus-line"],
+    :where(div, main, section, aside, pre, ul, ol):not([class*="focus-"])
+  ):focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* An icon takes the colour of the words next to it. Pictures keep theirs, and some icons would be white on white. */
+  [data-glyph] {
+    color: inherit;
+  }
+
+  /* What floats has a shadow, and only that. Now it needs an edge. */
+  :is([class~="shadow-floating"], [class~="shadow-raised"], [data-slot="drawer-content"]):not(button) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  /* So do the surfaces that stand out by a fill or a thin ring. */
+  :is(
+    [data-slot="bubble"]:not([data-variant="ghost"]) > [data-slot="bubble-content"],
+    [data-slot="avatar"]:not([data-size="xs"]),
+    [data-slot="card"],
+    [data-slot="day-schedule"] li,
+    [data-slot="event-item"],
+    [data-slot="gantt-bar"],
+    [data-slot="gantt-marker"] > :first-child,
+    [data-slot="kanban-card"],
+    [data-slot="kanban-column"],
+    [data-slot="segment"],
+    [data-slot="sortable-slot"],
+    [data-slot="tabs-list"][data-variant="segmented"],
+    [data-slot="widget"]
+  ) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+
+    /* The focus takes the place of that line, as it is one, too. */
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* The tint over a highlighted row with a label would be a solid sheet here. */
+  [data-slot="combobox-item"]::before {
+    display: none;
+  }
+
+  /* A message without a bubble: its border is there for the size only. */
+  [data-slot="bubble"][data-variant="ghost"] > [data-slot="bubble-content"] {
+    border-color: Canvas;
+  }
+
+  /* What is chosen, and the line of a menu that Enter would take. */
+  :is(
+    [aria-current="page"]:is(button, a),
+    [data-highlighted]:is([role^="menuitem"], [role="option"], [role="gridcell"]),
+    [cmdk-item][data-selected="true"],
+    [data-slot="calendar"] button:is([data-place="single"], [data-place="start"], [data-place="end"]),
+    [data-slot="checkbox"]:is([data-checked], [data-indeterminate]),
+    [data-slot="segment-item"][data-checked],
+    [data-slot="sidebar-menu-button"][data-active="true"],
+    [data-slot="switch"][data-checked],
+    [role="tab"][data-active]:not([data-slot="site-switcher-tab"]),
+    [data-slot="toggle"][data-pressed],
+    [data-slot="toggle-group-item"][data-pressed],
+    [aria-current="step"] > [data-slot="step-mark"]
+  ) {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+
+    & :is(*, *::before) {
+      color: inherit;
+    }
+    & :is([data-slot="tabs-count"], [data-slot="sidebar-menu-badge"]) {
+      background: none;
+    }
+  }
+  [data-slot="checkbox"]:is([data-checked], [data-indeterminate]) {
+    border-color: SelectedItem;
+  }
+  [data-slot="segment-item"][data-checked] {
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+  [data-slot="switch"][data-checked] {
+    outline: 1px solid SelectedItemText;
+    outline-offset: -1px;
+  }
+
+  /* Whole rows and cards keep their own colours, so that links and signs in them stay readable. */
+  :is(
+    [aria-current="true"]:not([data-slot="data-table-row"]),
+    [aria-current="date"],
+    [aria-current="location"],
+    [aria-pressed="true"],
+    [data-slot="calendar"] button[data-place="middle"],
+    [data-slot="choice-card"]:has([data-checked], :checked),
+    [data-slot="data-list-row"][data-selected="true"],
+    [data-slot="site-switcher-tab"][data-active],
+    [data-slot="table-row"][data-state="selected"],
+    [role="treeitem"][aria-selected="true"],
+    [role="radio"][aria-checked="true"][data-value]
+  ) {
+    outline: 2px solid SelectedItem;
+    outline-offset: -2px;
+
+    /* The focus is a second line around it, or inside it where the neighbours are close. */
+    &:focus-visible {
+      outline: 6px double Highlight;
+    }
+    &[class~="focus-line"]:focus-visible {
+      outline-offset: -6px;
+    }
+  }
+  /* In the data table the cells that stay in place would cover an outline. */
+  [data-slot="data-table-row"]:is([aria-current="true"], [data-selected="true"])::after {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border: 2px solid SelectedItem;
+    pointer-events: none;
+    content: "";
+  }
+
+  /* Handles, dots and lines that are nothing but a fill. */
+  [data-slot="radio-group-indicator"],
+  [data-slot="questionnaire-choice-indicator-dot"],
+  [data-slot="slider-thumb"],
+  [data-slot="switch-thumb"],
+  [data-slot="calendar-now"] > span,
+  [data-slot="gantt-marker"] > :last-child,
+  [data-slot="grip"],
+  [data-slot="resizable-handle"],
+  [data-slot="run-edge"],
+  [data-slot="step-rail"],
+  [role="separator"]:not(:has(*)),
+  [class~="bg-current"],
+  [class~="bg-now"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  [class~="bg-now"] > * {
+    forced-color-adjust: auto;
+  }
+  [data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
+    background: SelectedItemText;
+  }
+
+  /* How far something is. */
+  :is(
+    [data-slot="capacity-track"],
+    [data-slot="meter-track"],
+    [data-slot="progress-track"],
+    [data-slot="slider-track"],
+    :is([data-slot="checklist"], [data-slot="time-track"]) [role="progressbar"]
+  ) {
+    outline: 1px solid CanvasText;
+  }
+  [data-slot="checklist"] [role="progressbar"] > *,
+  [data-slot="progress-indicator"],
+  [data-slot="slider-range"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  /* Where the colour itself is the information, it stays: charts, legends, levels, swatches. */
+  :is([data-slot="capacity-track"], [data-slot="level"], [data-slot="meter-track"]) > *,
+  [data-slot="range-scale"] > :first-child,
+  :is([data-slot="chart-tooltip"], [data-slot="chart-legend"]) [style*="color"],
+  [style*="background"],
+  [class*="bg-[linear-gradient"],
+  [class*="bg-chart-"],
+  [class~="bg-hue-solid"],
+  [class*="bg-hue-solid/"] {
+    forced-color-adjust: none;
+  }
+  :is([data-slot="chart-tooltip"], [data-slot="chart-legend"]) [class~="bg-current"] {
+    background: currentcolor;
+  }
+
+  /* Things that are still on their way. */
+  [data-slot="skeleton"] {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run site",
+  "outputDirectory": "dist-site",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [{ "source": "/docs/install", "destination": "/docs", "permanent": false }],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

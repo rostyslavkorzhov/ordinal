@@ -1,0 +1,29 @@
+name: Release
+
+# Publishes the package on npm when a release is made on GitHub. npm trusts this file, so no key is stored anywhere.
+# CONTRIBUTING.md says how to set that up.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # npm can do without a key from 11.5.1 on. That comes with Node 24.
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: The tag has to be the number in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci
+      # `prepack` builds the package first.
+      - run: npm publish

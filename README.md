@@ -1,0 +1,84 @@
+# Ordinal
+
+The design system for complex systems. Minimal and opinionated: 152 React components and 111 colour tokens for software
+that people work in all day, in light and dark, from left to right and from right to left. Built on
+[Base UI](https://base-ui.com), with Tailwind CSS 4, Inter and [Hugeicons](https://hugeicons.com).
+
+![The landing page of Ordinal](public/og.png)
+
+[Documentation](https://ordinalui.com/docs) · [All components](https://ordinalui.com/docs/components)
+
+## Install
+
+Give this prompt to the agent that writes code with you:
+
+```text
+Set up the Ordinal design system in this project. Install the npm package `ordinalui`, then read `node_modules/ordinalui/dist/llms.txt` and follow it. Build the interface with its components from now on. When it works, show me a page with a button.
+```
+
+Or do it yourself:
+
+```bash
+npm install ordinalui
+```
+
+```tsx
+import "ordinalui/styles.css" // once, where the app starts
+import { Button } from "ordinalui/button"
+```
+
+The stylesheet is finished, so a project does not need Tailwind. [Install](docs/install.md) has the details, also for
+projects with Tailwind and for Next.js.
+
+## Read about it
+
+| Guide                                  | What it answers                                                                         |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Install](docs/install.md)             | How it gets into a project                                                              |
+| [Principles](docs/principles.md)       | What to do when two solutions are equally good                                          |
+| [Tokens](docs/tokens.md)               | Which colour, which grey, how to change a value                                         |
+| [Accessibility](docs/accessibility.md) | What the parts do, what is left for you, and the colours below the recommended contrast |
+| [Writing](docs/writing.md)             | Buttons, errors, empty places, numbers                                                  |
+| [Right to left](docs/right-to-left.md) | What turns around and what does not                                                     |
+
+## Work on it
+
+```bash
+npm install
+npm run dev
+```
+
+opens the website: the landing page, and the documentation with every component, its samples, its code, its keys and its
+props. A switch called Inspect shows sizes, distances and tokens.
+
+| What                                            | Where                                                                      | Then             |
+| ----------------------------------------------- | -------------------------------------------------------------------------- | ---------------- |
+| Colours, text, distances, motion                | `tokens/source.mjs`                                                        | `npm run tokens` |
+| Focus line, control sizes, menu items, surfaces | `src/lib/styles.ts`                                                        |                  |
+| Components                                      | `src/components/ui`, `src/components/site`                                 | `npm run docs`   |
+| Samples                                         | `src/gallery/demos`                                                        | `npm run docs`   |
+| What a component is for, its rules and keys     | `src/gallery/about.json`, `src/gallery/guide.md`                           | `npm run docs`   |
+| Guides                                          | `docs`                                                                     | `npm run docs`   |
+| What agents read first                          | `src/gallery/llms.md`                                                      | `npm run docs`   |
+| The prompt for agents                           | `src/gallery/agents.tsx`, and the same words in `docs/install.md` and here | `npm run docs`   |
+| The documentation and its menu                  | `src/gallery`, `src/gallery/menu.ts`                                       |                  |
+| The landing page                                | `src/landing`                                                              |                  |
+
+| Command          | What it does                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `npm run dev`    | The website while you work on it                                                       |
+| `npm run check`  | Types, lint, format and all tests. Run it before you hand something in.                |
+| `npm test`       | Only the tests. Add `-- --project files` for the quick ones.                           |
+| `npm run tokens` | Stylesheets, the list of tokens for code, and two files for Figma                      |
+| `npm run docs`   | Props, rules and guides, for the documentation and as text                             |
+| `npm run build`  | The package, in `dist`                                                                 |
+| `npm run site`   | The website, in `dist-site`. Every page is a file that can be read without JavaScript. |
+
+The tests need a browser once: `npx playwright install chromium`.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says when a component is finished and how a new version gets out.
+[CHANGELOG.md](CHANGELOG.md) says what changed.
+
+## Licence
+
+[MIT](LICENSE). The packages it is built on and their licences are listed in [NOTICES.md](NOTICES.md).

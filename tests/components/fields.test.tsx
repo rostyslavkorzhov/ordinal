@@ -1,0 +1,304 @@
+import * as React from "react"
+import { describe, expect, test, vi } from "vitest"
+import { page, userEvent } from "vitest/browser"
+
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
+import { DropArea } from "@/components/ui/drop-area"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { NumberField } from "@/components/ui/number-field"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Segment, SegmentItem } from "@/components/ui/segment"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { TimePicker } from "@/components/ui/time-picker"
+import { Filter_Conditions } from "@/gallery/demos/data"
+import { Combobox_All, Combobox_Labels, Combobox_Sizes } from "@/gallery/demos/details"
+import { Combobox_Multiple, InputOtp_Code } from "@/gallery/demos/forms"
+import { ColorPicker_Free, Select_Extras, UnitInput_Length } from "@/gallery/demos/pickers"
+
+import { focusIsOn, press, settled, show, texts } from "../support/browser"
+
+describe("a field ties its texts to the control", () => {
+  const controls: Record<string, React.ReactNode> = {
+    Input: <Input id="it" />,
+    Textarea: <Textarea id="it" />,
+    NumberField: <NumberField id="it" />,
+    TimePicker: <TimePicker id="it" value="" onValueChange={() => {}} />,
+    Switch: <Switch id="it" />,
+    Select: (
+      <Select items={{ a: "A" }}>
+        <SelectTrigger id="it">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+    ),
+    Combobox: (
+      <Combobox items={["A"]}>
+        <ComboboxInput id="it" />
+        <ComboboxContent>
+          <ComboboxList>{(name: string) => <ComboboxItem value={name}>{name}</ComboboxItem>}</ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ),
+  }
+
+  test.each(Object.keys(controls))("%s", async (name) => {
+    const field = (error?: string) => (
+      <Field invalid={Boolean(error)}>
+        <FieldLabel htmlFor="it">Phone</FieldLabel>
+        {controls[name]}
+        {error ? <FieldError>{error}</FieldError> : <FieldDescription>Only for this order</FieldDescription>}
+      </Field>
+    )
+    const screen = await show(field())
+    const control = page.getByLabelText("Phone", { exact: true }).first()
+    await expect.element(control).toHaveAccessibleDescription("Only for this order")
+    await screen.rerender(field("Add the area code"))
+    await expect.element(control).toHaveAccessibleDescription("Add the area code")
+  })
+
+  test("a group of choices", async () => {
+    await show(
+      <Field>
+        <FieldLabel id="label">Pick-up</FieldLabel>
+        <RadioGroup aria-labelledby="label" defaultValue="shop">
+          <RadioGroupItem value="shop" aria-label="Shop" />
+          <RadioGroupItem value="home" aria-label="Home" />
+        </RadioGroup>
+        <FieldDescription>Home costs extra</FieldDescription>
+      </Field>
+    )
+    await expect.element(page.getByRole("radiogroup")).toHaveAccessibleDescription("Home costs extra")
+    await press("Tab", "ArrowDown")
+    await expect.element(page.getByRole("radio", { name: "Home" })).toBeChecked()
+  })
+})
+
+test("a number steps with the arrow keys, in large and small steps too, and stops at its limits", async () => {
+  await show(<NumberField aria-label="Hours" defaultValue={5} min={0} max={20} step={1} />)
+  const value = () => page.getByRole("textbox", { name: "Hours" }).element().getAttribute("value")
+  await press("Tab")
+  await press("ArrowUp")
+  await expect.poll(value).toBe("6")
+  await press("Shift+ArrowUp")
+  await expect.poll(value).toBe("16")
+  await press("ArrowDown", "End", "ArrowUp")
+  await expect.poll(value).toBe("20")
+  await press("Home")
+  await expect.poll(value).toBe("0")
+})
+
+test("a unit converts the number", async () => {
+  await show(<UnitInput_Length />)
+  const length = page.getByLabelText("Length of the cable", { exact: true })
+  await expect.element(length).toHaveValue("1250")
+  await userEvent.click(page.getByRole("button", { name: "Unit: mm" }))
+  await userEvent.click(page.getByRole("menuitemradio", { name: "cm" }))
+  await expect.element(length).toHaveValue("125")
+})
+
+describe("a time", () => {
+  function Time(props: Partial<React.ComponentProps<typeof TimePicker>>) {
+    const [value, setValue] = React.useState("")
+    return (
+      <>
+        <TimePicker aria-label="Start" value={value} onValueChange={setValue} {...props} />
+        <output>{value}</output>
+      </>
+    )
+  }
+  test.each([
+    ["8", "08:00"],
+    ["8.30", "08:30"],
+    ["8h30", "08:30"],
+    ["8 pm", "20:00"],
+    ["12 am", "00:00"],
+    ["25:00", ""],
+  ])("typed as %s", async (typed, expected) => {
+    await show(<Time />)
+    await userEvent.fill(page.getByRole("textbox", { name: "Start" }), typed)
+    await press("Tab")
+    await expect.poll(() => document.querySelector("output")!.textContent).toBe(expected)
+  })
+})
+
+test("a colour changes by value and with the arrow keys", async () => {
+  await show(<ColorPicker_Free />)
+  const value = page.getByRole("textbox").first()
+  await userEvent.fill(value, "#ff0000")
+  await press("Enter")
+  await expect.element(page.getByRole("button", { name: "#ff0000" })).toBeVisible()
+  const area = page.getByRole("slider").first()
+  area.element().focus()
+  await press("ArrowDown", "ArrowDown")
+  await expect.element(page.getByRole("button", { name: "#ff0000" })).not.toBeInTheDocument()
+})
+
+test("Backspace in an empty search removes the last choice", async () => {
+  await show(<Combobox_Multiple />)
+  const chips = () => texts("[data-slot=combobox-chip]")
+  expect(chips()).toEqual(["Ines Moreau", "Jonas Lind"])
+  await userEvent.click(page.getByRole("combobox", { name: "People" }))
+  await press("Backspace")
+  await expect.poll(chips).toEqual(["Ines Moreau"])
+})
+
+test("the strip above a list takes everything or nothing", async () => {
+  await show(<Combobox_All />)
+  const trigger = page.getByRole("combobox", { name: "Labels to show" })
+  await userEvent.click(trigger)
+  await settled()
+  const count = page.getByRole("status").first()
+  await userEvent.click(page.getByRole("button", { name: "All", exact: true }))
+  await expect.element(count).toMatchTextContent("5 of 5")
+  await expect.element(trigger).toMatchTextContent("All labels")
+  await userEvent.click(page.getByRole("button", { name: "None" }))
+  await expect.element(count).toMatchTextContent("0 of 5")
+  await expect.element(page.getByRole("button", { name: "None" })).toBeDisabled()
+  await expect.element(page.getByRole("listbox")).toBeVisible()
+})
+
+test.each(["light", "dark"])("a label stays readable while its row is highlighted, %s", async (look) => {
+  document.documentElement.classList.toggle("dark", look === "dark")
+  await show(<Combobox_Sizes />)
+  await userEvent.click(page.getByRole("combobox", { name: "Labels, default" }))
+  await settled()
+  await userEvent.hover(page.getByRole("option", { name: "School" }))
+  const tint = getComputedStyle(page.getByRole("option", { name: "School" }).element(), "::before")
+  await expect.poll(() => tint.mixBlendMode).toBe(look === "dark" ? "lighten" : "multiply")
+  document.documentElement.classList.remove("dark")
+})
+
+describe("a select that may be empty", () => {
+  const shop = () => page.getByRole("combobox", { name: "Shop", exact: true })
+  const cross = () => page.getByRole("button", { name: "Clear" })
+
+  test("has a cross while something is chosen", async () => {
+    await show(<Select_Extras />)
+    await expect.element(shop()).toMatchTextContent("Mill Lane")
+    await userEvent.click(cross())
+    await expect.element(shop()).toMatchTextContent("Any shop")
+    await focusIsOn(/^Shop/)
+    await expect.element(cross()).not.toBeInTheDocument()
+  })
+
+  test.each(["Backspace", "Delete"])("empties with %s", async (key) => {
+    await show(<Select_Extras />)
+    await press("Tab")
+    await focusIsOn(/^Shop/)
+    await press(key)
+    await expect.element(shop()).toMatchTextContent("Any shop")
+    await focusIsOn(/^Shop/)
+  })
+})
+
+test("a code can be pasted", async () => {
+  await show(<InputOtp_Code />)
+  const input = page.getByRole("textbox", { name: "Code" })
+  await userEvent.click(input)
+  await userEvent.keyboard("12a456")
+  await expect.element(input).toHaveValue("12a456")
+  expect(texts("[data-slot=input-otp-slot]")).toEqual(["1", "2", "a", "4", "5", "6"])
+})
+
+test("a segment is one stop for Tab, and an arrow key chooses", async () => {
+  const onChange = vi.fn()
+  await show(
+    <Segment defaultValue="day" onValueChange={onChange} aria-label="Range">
+      <SegmentItem value="day">Day</SegmentItem>
+      <SegmentItem value="week">Week</SegmentItem>
+      <SegmentItem value="month">Month</SegmentItem>
+    </Segment>
+  )
+  await press("Tab")
+  await focusIsOn("Day")
+  await press("ArrowRight")
+  await focusIsOn("Week")
+  await expect.poll(() => onChange.mock.lastCall?.[0]).toBe("week")
+  await press("ArrowLeft", "ArrowLeft")
+  await focusIsOn("Month")
+})
+
+test("a slider moves in steps, and in larger ones with Shift", async () => {
+  await show(<Slider aria-label="Volume" defaultValue={50} min={0} max={100} step={1} />)
+  const slider = page.getByRole("slider", { name: "Volume" })
+  const value = () => slider.element().getAttribute("aria-valuenow") ?? (slider.element() as HTMLInputElement).value
+  await press("Tab", "ArrowRight")
+  await expect.poll(value).toBe("51")
+  await press("Shift+ArrowRight")
+  await expect.poll(value).toBe("61")
+  await press("End")
+  await expect.poll(value).toBe("100")
+})
+
+describe("a drop area", () => {
+  const file = (name: string, type: string) => new File(["x"], name, { type })
+
+  test("takes the files it was asked for", async () => {
+    const onFiles = vi.fn()
+    await show(
+      <DropArea accept="image/*,.pdf" onFiles={onFiles}>
+        Drop files here
+      </DropArea>
+    )
+    const area = document.querySelector("[data-slot=drop-area]")!
+    const data = new DataTransfer()
+    data.items.add(file("scratch.jpg", "image/jpeg"))
+    data.items.add(file("offer.pdf", "application/pdf"))
+    data.items.add(file("virus.exe", "application/octet-stream"))
+    const send = (type: string) =>
+      area.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
+    send("dragenter")
+    send("dragover")
+    await expect.poll(() => area.hasAttribute("data-over") || area.outerHTML.includes("data-drag")).toBe(true)
+    send("drop")
+    await expect
+      .poll(() => onFiles.mock.lastCall?.[0].map((one: File) => one.name))
+      .toEqual(["scratch.jpg", "offer.pdf"])
+  })
+
+  test("opens the file picker when it is pressed", async () => {
+    const onFiles = vi.fn()
+    await show(<DropArea onFiles={onFiles}>Drop files here</DropArea>)
+    await userEvent.upload(document.querySelector("input[type=file]")!, file("scratch.jpg", "image/jpeg"))
+    await expect.poll(() => onFiles.mock.lastCall?.[0][0].name).toBe("scratch.jpg")
+  })
+})
+
+test("a filter is changed in place, removed and added again", async () => {
+  await show(<Filter_Conditions />)
+  await userEvent.click(page.getByRole("button", { name: "In progress" }))
+  await settled()
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Waiting" }))
+  await settled()
+  await expect.element(page.getByRole("button", { name: "Waiting" })).toBeVisible()
+  await userEvent.click(page.getByRole("button", { name: /^Remove/ }).first())
+  await expect.element(page.getByRole("button", { name: "Waiting" })).not.toBeInTheDocument()
+  await userEvent.click(page.getByRole("button", { name: "Filter", exact: true }))
+  await userEvent.click(page.getByRole("menuitem", { name: "Customer" }))
+  await expect.element(page.getByRole("button", { name: "Choose" })).toBeVisible()
+})
+
+test("a list with boxes fills the box of every answer, and a row has its own button", async () => {
+  await show(<Combobox_Labels />)
+  await userEvent.click(page.getByRole("combobox", { name: "Labels" }))
+  // A row with a button is a row of a grid, not an option of a list.
+  const label = (name: string) => page.getByRole("gridcell", { name, exact: true })
+  const box = (name: string) =>
+    getComputedStyle(label(name).element().querySelector("[data-slot=combobox-item-checkbox]")!).backgroundColor
+  await settled()
+  expect(box("Warranty")).not.toBe(box("Urgent"))
+  await userEvent.click(label("Urgent"))
+  await settled()
+  expect(box("Urgent")).toBe(box("Warranty"))
+  // The button comes with the pointer and can be pressed without choosing the row.
+  await userEvent.hover(label("School"))
+  await userEvent.click(page.getByRole("button", { name: "Change School" }))
+  await expect.element(label("School")).toHaveAttribute("aria-selected", "false")
+})

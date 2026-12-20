@@ -1,0 +1,707 @@
+/* Dark is for screens: what is printed is dark on white. A part with the class `light` stays light on a dark page, too. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *):not(:where(.dark .light, .dark .light *)) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  /* The ring of a field that is wrong, or right, while it has the focus. Classes: invalidRing and validRing in src/lib/styles.ts. */
+  :root,
+  .light {
+    --wrong-glow: --alpha(var(--destructive) / 20%);
+    --right-glow: --alpha(var(--success-foreground) / 20%);
+  }
+  .dark {
+    --wrong-glow: --alpha(var(--destructive) / 40%);
+    --right-glow: --alpha(var(--success-foreground) / 30%);
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    letter-spacing: var(--text-sm--letter-spacing);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--strong-border) transparent;
+    }
+  }
+  ::selection {
+    background-color: --alpha(var(--interactive) / 22%);
+  }
+  .dark ::selection {
+    background-color: --alpha(var(--interactive) / 45%);
+  }
+  /*
+   * The keyboard focus of everything that has no look of its own for it. A box takes the focus because it scrolls: there
+   * the line lies inside, where nothing cuts it off.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :where(div, main, section, aside, pre, ul, ol):focus-visible {
+    outline-offset: -2px;
+  }
+  :where(a, button, summary):focus-visible {
+    border-radius: var(--radius-xs);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /*
+   * Base UI hides the real input of a part with `position: fixed`, and a browser draws every fixed box on a layer of its
+   * own. A table with pills and checkboxes brings hundreds of them, until the memory for drawing runs out and parts of
+   * the page stay blank. These boxes are positioned, so in them the input can stay beside its part.
+   */
+  :is(
+      [data-slot="data-table-grid"],
+      [data-slot="table-container"],
+      [data-slot="data-list-row"],
+      [data-slot="kanban-card-frame"],
+      [data-slot="segment"]
+    )
+    input[aria-hidden="true"] {
+    position: absolute !important;
+    inset: auto !important;
+  }
+}
+
+/* Quiet buttons on a green or yellow surface get a hover that belongs to it. Set the attribute on the surface. */
+@layer components {
+  [data-status-surface="success"] {
+    --surface-hover: var(--success-hover);
+    --surface-active: var(--success-hover);
+    --surface-hover-foreground: var(--success-strong-foreground);
+  }
+  [data-status-surface="warning"] {
+    --surface-hover: var(--warning-hover);
+    --surface-active: var(--warning-hover);
+    --surface-hover-foreground: var(--warning-strong-foreground);
+  }
+}
+
+/*
+ * Icons are drawn at 2px on the 24px grid. Smaller icons get a thicker stroke so they keep the same weight.
+ * A container sets the size for everything inside it with icons-12, icons-14…; the closest container wins.
+ * A size class on the icon itself always has the last word.
+ */
+@layer base {
+  :where([data-glyph]) {
+    width: var(--icon-size, 1rem);
+    height: var(--icon-size, 1rem);
+    flex-shrink: 0;
+  }
+  :where([data-glyph][class*="size-"]) {
+    --icon-stroke: 2px;
+  }
+  :where([data-glyph].size-3\.5) {
+    --icon-stroke: 2.25px;
+  }
+  :where([data-glyph].size-3) {
+    --icon-stroke: 2.5px;
+  }
+  :where([data-glyph].size-2\.5, [data-glyph].size-2) {
+    --icon-stroke: 2.75px;
+  }
+  [data-glyph] [stroke-width] {
+    stroke-width: var(--icon-stroke, 2px);
+  }
+}
+
+/*
+ * How things stand next to each other. `hstack` is a line, centred on its height. `vstack` is a column. `centered` puts
+ * what is inside in the middle. A class for one property, such as `items-start` or `hidden`, wins over them.
+ */
+@utility hstack {
+  display: flex;
+  align-items: center;
+}
+
+@utility inline-hstack {
+  display: inline-flex;
+  align-items: center;
+}
+
+@utility vstack {
+  display: flex;
+  flex-direction: column;
+}
+
+@utility centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@utility inline-centered {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The two ends of a line: the first thing at its start, the last at its end. */
+@utility ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Takes the room that is left on a line, and gives way before it pushes anything out. */
+@utility take-rest {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Quiet 13px words: a hint, a time, a second line. */
+@utility small-print {
+  @apply text-xs text-muted-foreground;
+}
+
+/*
+ * The keyboard focus: a blue edge with a 3px glow. This is the one for things without a border, the edge lies just outside
+ * them. Things with a border have focusRing from src/lib/styles.ts, which colours that border.
+ */
+@utility focus-glow {
+  @apply outline-none focus-visible:ring-3 focus-visible:ring-ring/30;
+  /* Nearer than the general rule has it. A part can still say something else. */
+  :where(&) {
+    outline-offset: 0;
+  }
+  &:focus-visible {
+    outline: 1px solid var(--ring);
+  }
+}
+/* The same around the ground that lies on a layer of its own behind the words. */
+@utility focus-behind {
+  outline: none;
+  &:focus-visible::before {
+    outline: 1px solid var(--ring);
+    box-shadow: 0 0 0 3px --alpha(var(--ring) / 30%);
+  }
+}
+/* For rows, cells and boxes that scroll: a 2px line inside, because outside the neighbours or the edge would cover it. */
+@utility focus-line {
+  outline: none;
+  outline-offset: -2px;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+}
+/*
+ * The same line on a layer above what lies in the box, for content that would cover it. The box needs a position. Where a
+ * part inside it scrolls, named `…-viewport`, the line goes around the box and stays in its place.
+ */
+@utility focus-over {
+  outline: none;
+  & > [data-slot$="-viewport"] {
+    outline: none;
+  }
+  &:is(:focus-visible, :has(> [data-slot$="-viewport"]:focus-visible))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    border: 2px solid var(--ring);
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+  }
+}
+
+/* A field that shows nothing but its words, because the frame belongs to the part around it. */
+@utility bare-field {
+  @apply bg-transparent outline-none placeholder:text-subtle-foreground;
+}
+
+/* A ground that also says which colour it has, so that gaps and rings on it can match: `ring-ground`. */
+@utility ground-* {
+  --ground: --value(--color-*);
+  background-color: --value(--color-*);
+}
+
+/*
+ * Rows. A row has no line around it. It has a soft ground with round corners and stands 1px from the next one.
+ *
+ * `rows` is the list, `row-ground` one row in it. In a real table the ground belongs to the cells: `row-cells` goes on the
+ * row, and the first and the last cell carry the corners. In a narrow table a column with `data-fold` leaves, and its
+ * corners move to the cell that is at the edge then.
+ *
+ * --on is the ground, and everything that can happen to a row changes only this one. A pill on a row is white. Tall rows
+ * take rounder corners with --row-radius.
+ *
+ * On paper and in high contrast there are no grounds. There a line under the row does the same work.
+ */
+@utility rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  /* A row may stand in an element of its own, such as the one of a list. So the line belongs to what stands here. */
+  @media print, (forced-colors: active) {
+    & > :not(:last-child) {
+      border-block-end: 1px solid var(--border);
+    }
+  }
+}
+@utility row-state {
+  --on: var(--row);
+  --pill: var(--row-pill);
+  --pill-hover: var(--row-pill-hover);
+  @media (hover: hover) {
+    &:hover {
+      --on: var(--row-hover);
+    }
+  }
+  &:is([aria-current]:not([aria-current="false"]), [data-current]:not([data-current="false"])) {
+    --on: var(--row-current);
+  }
+  &:is([aria-selected="true"], [data-selected]:not([data-selected="false"]), [data-state="selected"]) {
+    --on: var(--interactive-soft);
+    @media (hover: hover) {
+      &:hover {
+        --on: var(--interactive-soft-hover);
+      }
+    }
+  }
+}
+@utility row-ground {
+  @apply row-state;
+  border-radius: var(--row-radius, var(--radius-lg));
+  background-color: var(--on);
+  @media print, (forced-colors: active) {
+    border-radius: 0;
+    &:not(:last-child) {
+      border-block-end: 1px solid var(--border);
+    }
+  }
+}
+@utility row-cells {
+  @apply row-state;
+  & > * {
+    background-color: var(--on);
+  }
+  &:not(:last-child) > * {
+    @media print, (forced-colors: active) {
+      border-block-end: 1px solid var(--border);
+    }
+  }
+  & > :first-child {
+    @apply row-first;
+  }
+  & > :last-child {
+    @apply row-last;
+  }
+  @container table (width < 24rem) {
+    & > :nth-child(1 of :not([data-fold])) {
+      @apply row-first;
+    }
+    & > :nth-last-child(1 of :not([data-fold])) {
+      @apply row-last;
+    }
+  }
+  @container table (width < 28rem) {
+    &
+      > :nth-child(
+        1 of :not(:is([data-fold="md"], [data-fold="lg"], [data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))
+      ) {
+      @apply row-first;
+    }
+    &
+      > :nth-last-child(
+        1 of :not(:is([data-fold="md"], [data-fold="lg"], [data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))
+      ) {
+      @apply row-last;
+    }
+  }
+  @container table (width < 32rem) {
+    & > :nth-child(1 of :not(:is([data-fold="lg"], [data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-first;
+    }
+    & > :nth-last-child(1 of :not(:is([data-fold="lg"], [data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-last;
+    }
+  }
+  @container table (width < 36rem) {
+    & > :nth-child(1 of :not(:is([data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-first;
+    }
+    & > :nth-last-child(1 of :not(:is([data-fold="xl"], [data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-last;
+    }
+  }
+  @container table (width < 42rem) {
+    & > :nth-child(1 of :not(:is([data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-first;
+    }
+    & > :nth-last-child(1 of :not(:is([data-fold="2xl"], [data-fold="3xl"]))) {
+      @apply row-last;
+    }
+  }
+  @container table (width < 48rem) {
+    & > :nth-child(1 of :not([data-fold="3xl"])) {
+      @apply row-first;
+    }
+    & > :nth-last-child(1 of :not([data-fold="3xl"])) {
+      @apply row-last;
+    }
+  }
+}
+@utility row-first {
+  @media screen and (forced-colors: none) {
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+}
+@utility row-last {
+  @media screen and (forced-colors: none) {
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+}
+
+/*
+ * The cell of a grid that the keys act on, or whose menu is open. Its ring lies inside and follows the round ends of the
+ * row. An outline and not a shadow, because the ground of a pinned cell would hide a shadow.
+ */
+@utility cell-focus {
+  outline: 0 solid var(--interactive);
+  outline-offset: -2px;
+  &:is(:focus-visible, [data-editing], :has([data-popup-open])) {
+    z-index: 10;
+    border-radius: var(--radius-sm);
+    outline-width: 2px;
+    &:first-child {
+      @apply row-first;
+    }
+    &:last-child {
+      @apply row-last;
+    }
+  }
+}
+
+/* One colour over another: --tint lies on the ground of the part. That way a see-through tint looks the same on every row. */
+@utility tinted {
+  background-image: linear-gradient(var(--tint) 0 0);
+}
+
+/* The groove of a bar that fills up. */
+@utility track {
+  display: flex;
+  overflow: hidden;
+  background-color: var(--track);
+}
+
+/*
+ * The button of a file field. It reaches over the padding of the field, 1px inside the border, so that the whole height
+ * of the field can be hit.
+ */
+@utility file-button {
+  &::file-selector-button {
+    height: calc(100% + 0.5rem);
+    margin-block: -0.25rem;
+    margin-inline: -0.625rem 0.625rem;
+    padding-inline: 1.25rem 0.75rem;
+    border: 0;
+    border-start-start-radius: calc(var(--radius-lg) - 1px);
+    border-end-start-radius: calc(var(--radius-lg) - 1px);
+    background: none;
+    color: var(--foreground);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+  }
+  &::file-selector-button:hover {
+    background: --alpha(var(--muted) / 80%);
+  }
+}
+
+@utility icons-10 {
+  --icon-size: 0.625rem;
+  --icon-stroke: 2.75px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+}
+@utility icons-12 {
+  --icon-size: 0.75rem;
+  --icon-stroke: 2.5px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+@utility icons-14 {
+  --icon-size: 0.875rem;
+  --icon-stroke: 2.25px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+@utility icons-16 {
+  --icon-size: 1rem;
+  --icon-stroke: 2px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+@utility icons-18 {
+  --icon-size: 1.125rem;
+  --icon-stroke: 2px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+@utility icons-20 {
+  --icon-size: 1.25rem;
+  --icon-stroke: 2px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+@utility icons-24 {
+  --icon-size: 1.5rem;
+  --icon-stroke: 2px;
+  /* Plain <svg> children follow too, so icons from any other set work. */
+  & > svg:not([data-slot], [class*="size-"]) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/*
+ * A field somebody else changed: a teammate, an import, an assistant. The hue on the field tints its control
+ * and the text in it. Chips and avatars keep their own colour.
+ */
+@layer components {
+  [data-slot="field"][data-highlight]
+    > :not([data-slot="field-label"], [data-slot="field-description"], [data-slot="field-error"]) {
+    position: relative;
+    isolation: isolate;
+    -webkit-text-fill-color: var(--hue-solid);
+  }
+  [data-slot="field"][data-highlight]
+    > :not([data-slot="field-label"], [data-slot="field-description"], [data-slot="field-error"])
+    :where([data-slot="chip"], [data-slot="chip"] *, [data-slot="badge"], [data-slot^="avatar"]) {
+    -webkit-text-fill-color: currentColor;
+  }
+  [data-slot="field"][data-highlight]
+    > :not([data-slot="field-label"], [data-slot="field-description"], [data-slot="field-error"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--hue-solid) 15%, transparent);
+  }
+  /* Inputs cannot have an ::after, so they carry the tint themselves. */
+  [data-slot="field"][data-highlight] > :is(input, textarea) {
+    background-image: linear-gradient(color-mix(in srgb, var(--hue-solid) 15%, transparent) 0 0);
+  }
+}
+
+/* Grows the tappable area of a small control without moving anything. */
+@utility hit-area-* {
+  position: relative;
+  touch-action: manipulation;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * --value(number) * -1);
+  }
+}
+
+/* A larger target for small switches and ticks: 8px above and below, 12px to the sides. */
+@utility hit-sides {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+  }
+}
+
+/* A grey plate on a website. On small screens it reaches 12px into the margin, so that its cards line up with the text. */
+@utility site-plate {
+  margin-inline: -0.75rem;
+  @variant lg {
+    margin-inline: 0;
+  }
+}
+
+/* A picture behind words: it fills the part and is cut to fit. */
+@utility picture-behind {
+  position: absolute;
+  z-index: -10;
+  inset: 0;
+  & > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Text with dir="auto" reads in its own direction and still lines up with the page around it. */
+@utility text-match-parent {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
+/*
+ * The colours inside a menu row. Icons and ticks are quieter than the words, and on the highlighted row the quiet words
+ * take the colour of the highlight. Faces, chips, marks and boxes keep their own, and so do the value at the end and the
+ * second line.
+ */
+@utility menu-row {
+  &
+    svg:not(
+      [class*="text-"],
+      :is([data-slot="avatar"], [data-slot$="chip"], [data-slot="menu-item-mark"], [data-slot$="checkbox"]) *
+    ) {
+    color: var(--muted-foreground);
+  }
+  &:is(:focus, [data-highlighted], [data-selected="true"]):not([data-variant="destructive"])
+    :is(.small-print, .text-muted-foreground, .text-subtle-foreground):not(
+      svg,
+      [data-slot$="-value"],
+      [data-slot$="-item-description"],
+      :is([data-slot="avatar"], [data-slot$="chip"]) *
+    ) {
+    color: var(--accent-foreground);
+  }
+}
+
+/* A highlight on top of the row instead of behind it, so that a chip of the same colour stays visible. */
+@utility highlight-over {
+  isolation: isolate;
+  background-color: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background-color: var(--accent);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  @variant dark {
+    &::before {
+      mix-blend-mode: lighten;
+    }
+  }
+}
+
+/*
+ * The icon of a sidebar row. It leaves while the arrow that folds the row is in its place. Only the row itself counts,
+ * not the rows inside it, and a sidebar that shows nothing but icons keeps them.
+ */
+@utility sidebar-glyph {
+  transition: opacity 150ms;
+  [data-slot="sidebar-menu-item"]:not([data-collapsible="icon"] *):has(> [data-slot="sidebar-menu-toggle"])
+    > [data-slot="sidebar-menu-button"]:is(
+      :hover,
+      :focus-visible,
+      :has(~ [data-slot="sidebar-menu-toggle"]:is(:hover, :focus-visible))
+    )
+    & {
+    opacity: 0;
+  }
+  @media (pointer: coarse) {
+    [data-slot="sidebar-menu-item"]:not([data-collapsible="icon"] *):has(> [data-slot="sidebar-menu-toggle"])
+      > [data-slot="sidebar-menu-button"]
+      & {
+      opacity: 0;
+    }
+  }
+}
+
+/* A dotted canvas for node editors. */
+@utility dot-grid {
+  background-image: radial-gradient(var(--dot-color, var(--strong-border)) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Lets the bottom of a picture or a widget disappear into the page. */
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, black var(--fade-bottom-stop, 55%), transparent);
+}
+
+/* The same towards the bottom and the end, for things that run out of a corner. */
+@utility fade-bottom-end {
+  mask-image:
+    linear-gradient(to bottom, black var(--fade-bottom-stop, 55%), transparent),
+    linear-gradient(to right, black var(--fade-end-stop, 55%), transparent);
+  mask-composite: intersect;
+  &:dir(rtl) {
+    mask-image:
+      linear-gradient(to bottom, black var(--fade-bottom-stop, 55%), transparent),
+      linear-gradient(to left, black var(--fade-end-stop, 55%), transparent);
+  }
+}
+
+/* See-through controls and labels on top of photos and video. */
+@utility surface-media {
+  background-color: var(--surface-media-fill, rgb(255 255 255 / 0.1));
+  border-color: var(--surface-media-border, rgb(255 255 255 / 0.15));
+  color: var(--surface-media-fg, white);
+  backdrop-filter: blur(var(--surface-media-blur, 12px));
+}
+
+/* A thin line under a header that fades in over the first 32px of scrolling, without any script. */
+@utility scroll-edge-line {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--scroll-edge-color, var(--border));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.04);
+  pointer-events: none;
+  opacity: 0;
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-edge-reveal 1ms cubic-bezier(0, 0, 0.4, 1) both;
+    animation-timeline: --page-scroll;
+    animation-range: 0 calc(var(--spacing) * 8);
+  }
+}
+@keyframes scroll-edge-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

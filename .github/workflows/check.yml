@@ -1,0 +1,27 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Now and then a browser cannot read a script that is fine (https://github.com/vitest-dev/vitest/issues/11560).
+      # A real mistake fails both times.
+      - run: npm run check || npm run check
+      - run: npm run build
+      - run: npm run site

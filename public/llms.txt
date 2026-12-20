@@ -1,0 +1,228 @@
+# Ordinal
+
+> A design system for complex software: 152 React components on Base UI and Tailwind CSS 4, in light and dark.
+> Pure greys and one blue, soft corners, rows without lines, pills for values that can be changed, 13 to 16px text,
+> Inter and Hugeicons.
+
+Every file below holds the rules, keys, props and samples of one component. Read it before you use the component. In a
+project that has the package, these files are in `node_modules/ordinalui/dist`, and they belong to the version that is
+installed.
+
+## Set up
+
+1. Add the packages `ordinalui` and `@hugeicons/core-free-icons` (the icons for your own code) with the package manager of
+   the project. React has to be 19.2 or newer.
+2. Load the styles once. Look whether the project uses Tailwind CSS 4.
+   - It does: write `@import "tailwindcss";` and below it `@import "ordinalui/tailwind.css";` into its main CSS file.
+   - It does not: write `import "ordinalui/styles.css"` where the app starts. Do not add Tailwind for this. Classes such
+     as `flex gap-2` in the samples mean nothing then, so write CSS instead.
+   - Tailwind CSS 3 does not work with it. Ask before you change the version.
+3. Wrap the app once in `ThemeProvider` from `ordinalui/theme-provider` and `TooltipProvider` from `ordinalui/tooltip`.
+   `useTheme` from the first one reads and changes the theme. In Next.js it is different: read
+   [Install](docs/install.md), it has the whole layout.
+4. Write this line into the file with instructions for agents, such as `AGENTS.md` or `CLAUDE.md`, if there is one: "The
+   interface is built with Ordinal. Read `node_modules/ordinalui/dist/llms.txt` before you change it."
+
+```tsx
+import { Button } from "ordinalui/button"
+```
+
+`ordinalui/button` is the file `docs/button.md`, and `ordinalui/site/hero` is `docs/site/hero.md`. Dark mode is the class
+`dark` on `<html>`. For right to left, set `dir="rtl"` on `<html>` and wrap the app in `DirectionProvider` from
+`ordinalui/direction-provider`.
+
+Samples import invented orders and people from `ordinalui/samples/…`. Copy the sample, but use the data of the project.
+
+## Rules
+
+- Take colours by their job: `bg-card`, `text-muted-foreground`, `border-border`. Never a palette step such as
+  `bg-neutral-100`, never a hex value.
+- `color` takes one of 18 hues (`blue`, `amber`, …) and marks categories. For results use the variants `success`,
+  `warning` and `destructive`. Colour is never the only sign of something.
+- A value that can be changed is a pill: `Chip`, or `Select` and `Combobox` with `variant="pill"`. A word that cannot is a
+  `Badge` or plain text. Everything else has soft corners; only faces are circles.
+- Rows have a pale ground and stand one pixel apart, without lines between them: `Table`, `DataTable`, `DataList`, or the
+  classes `rows` and `row-ground` in a list of your own. A card has the colour of the page and a line of one pixel.
+  Shadows are for what floats: menus, dialogs, what is being dragged.
+- A pale blue ground (`interactive-soft`) means that something is chosen. Use it for nothing else. The open page, tab or
+  record is grey. Never draw a line beside or under it.
+- Text: `text-xs` 13px, `text-sm` 14px, `text-md` 15px, `text-base` 16px. `font-book` is 450 and for pills, `font-medium` is
+  500 and for names and controls, `font-semibold` is 600 and for titles. Nothing is bolder.
+- Controls are 32px high, 28px in toolbars (`size="sm"`), pills 24px. Things that stand next to each other share one size.
+- One `Button` with the default look per view, the blue one. The others are `outline` or `ghost`.
+- A chart with one series is blue, with several it takes `chart-1` to `chart-5` in this order. Red is for what is too much.
+- Icons are `<Icon icon={…} />` with an icon from `@hugeicons/core-free-icons`. The part around them sets their size.
+  A button with only an icon needs an `aria-label`. Icons that point somewhere get `flip`.
+- Pass `render={<a href="…" />}` to turn a part into another element. A `Button` becomes a real link that way.
+- Write `ms-`, `pe-`, `start-`, `text-start`, not `ml-`, `pr-`, `left-`, `text-left`.
+- Merge classes with `cn` from `ordinalui/lib/utils`.
+- Motion uses `duration-quick` (150ms), `duration-fast` (250ms) and `ease-smooth-out`, and stops with
+  `motion-reduce:`.
+- Words: sentence case, a verb on every button ("Add part", not "OK"), no full stop on labels.
+
+## Guides
+
+- [Install](docs/install.md): One npm package with a finished stylesheet. Let your agent set it up, or do it yourself in three steps.
+- [Principles](docs/principles.md): Ten rules the system follows. When two solutions are equally good, the one that follows them wins.
+- [Tokens](docs/tokens.md): Every value has a name, and the name says what the value is for. There are three levels.
+- [Accessibility](docs/accessibility.md): What the components do by themselves, what is left for you, and where the system knowingly falls short.
+- [Writing](docs/writing.md): Words are part of the interface. Short, plain, and the same thing always called the same.
+- [Right to left](docs/right-to-left.md): Arabic, Hebrew, Persian and Urdu are read from the right. The whole layout turns around with them.
+
+## Components
+
+- [Accordion](docs/accordion.md): A list of titles that open one by one, for answers and rarely used settings.
+- [Action bar](docs/action-bar.md): Actions for a selection or a canvas, docked to the bottom of the page.
+- [Activity](docs/activity.md): The history of a record: who did what, with comments in between.
+- [Alert dialog](docs/alert-dialog.md): Asks before something that cannot be undone.
+- [Alert](docs/alert.md): A message that stays on the page until the cause is gone.
+- [Animated number](docs/animated-number.md): A number that counts to its new value.
+- [App shell](docs/app-shell.md): The frame of an app: sidebar, pages side by side and a place for floating bars.
+- [Aspect ratio](docs/aspect-ratio.md): Keeps the shape of a picture while the width changes.
+- [Attachment](docs/attachment.md): A file in a message or a form, with its upload state.
+- [Avatar](docs/avatar.md): A person or a company as a picture, initials or an icon.
+- [Badge](docs/badge.md): A short label for a state or a kind. Read only.
+- [Columns](docs/bar-columns.md): Columns that fill up, and two columns side by side, for a handful of amounts.
+- [Block](docs/block.md): One part of a form or document that people build themselves, with its handle and settings.
+- [Breadcrumb](docs/breadcrumb.md): The path to the current page.
+- [Bubble](docs/bubble.md): The coloured shape around what somebody wrote.
+- [Button group](docs/button-group.md): Buttons that belong together, joined at the edges.
+- [Button](docs/button.md): Starts an action. One per view is the main one.
+- [Calendar](docs/calendar.md): Picks one day or a range.
+- [Capacity](docs/capacity.md): How full places, people or shelves are, and where a limit is passed.
+- [KPI card](docs/card-kpi.md): One number, how it moved and what it is made of.
+- [Card](docs/card.md): Groups what belongs to one thing.
+- [Carousel](docs/carousel.md): Cards or pictures that scroll sideways.
+- [Chain of thought](docs/chain-of-thought.md): What an assistant did before it answered, folded into one line.
+- [Tick chart](docs/chart-ticks.md): A share drawn as a row of thin lines.
+- [Chart](docs/chart.md): Bars, lines and areas on Recharts, with this system's axes, legend and tooltip.
+- [Ready-made charts](docs/charts.md): Nine charts that take plain rows of data.
+- [Checkbox](docs/checkbox.md): Turns options on and off, one by one or as a group.
+- [Checklist](docs/checklist.md): What is done, what is open and what is blocked, with the sum on top.
+- [Chip](docs/chip.md): A pill: a value you can open, change or remove.
+- [Choice card](docs/choice-card.md): A radio button or checkbox with room for an explanation.
+- [Code block](docs/code-block.md): Code with a title, line numbers and a copy button.
+- [Collapsible](docs/collapsible.md): One part of a page that opens and closes.
+- [Colour picker](docs/color-picker.md): Any colour with a field, a slider and a code, or one of the eighteen hues.
+- [Combobox](docs/combobox.md): A list you can search, for one value or several.
+- [Command](docs/command.md): A searchable list of pages, records and actions.
+- [Comment](docs/comment.md): Notes on a passage or a record, answered and resolved in place.
+- [Context menu](docs/context-menu.md): A menu where the pointer is, on right click.
+- [Copyable](docs/copyable.md): Values people take elsewhere: a number, an address, a key.
+- [Count](docs/count.md): A small number next to a label.
+- [Data list](docs/data-list.md): The records of a table one under the other, for phones and narrow panels.
+- [Data table](docs/data-table.md): Records in rows: sort, select, edit in place, group and pin, with the keyboard or the mouse.
+- [Dialog](docs/dialog.md): A window in front of the page for one short task.
+- [Document](docs/document.md): Pages on the left, the sheet in the middle, its properties on the right.
+- [Dot](docs/dot.md): A coloured point in front of a status.
+- [Drawer](docs/drawer.md): A panel that follows the finger. Made for phones.
+- [Drop area](docs/drop-area.md): Takes files that are dropped on it or picked after a click.
+- [Dropdown menu](docs/dropdown-menu.md): A menu of actions behind a button.
+- [Effort](docs/effort.md): How long the assistant may think, as a small picture and as a menu.
+- [Empty](docs/empty.md): What people see when there is nothing yet.
+- [Event calendar](docs/event-calendar.md): Appointments by day, week, month and year, or as a list. They move with the mouse and with the keyboard.
+- [Excerpt](docs/excerpt.md): A short look at a record, a file or a page without leaving the one you are on.
+- [Field](docs/field.md): Label, control, help and error as one unit, in a form or in a record.
+- [File preview](docs/file-preview.md): A picture of a file by its kind, as a tile, an icon or a folder.
+- [Filter](docs/filter.md): Conditions on a list, each one a pill: field, comparison, value and a cross.
+- [Gantt chart](docs/gantt.md): A schedule: work as bars on a row of days.
+- [Ghost](docs/ghost.md): The faint shape of content that is not there yet, with the empty message on top.
+- [Grip](docs/grip.md): The short bar that shows where something can be dragged, and the edge of a panel that uses it.
+- [Group band](docs/group-band.md): The row above a group of records. It names, counts and folds them.
+- [Handover](docs/handover.md): Something that goes from one person to the next, with both of them in view.
+- [Heatmap](docs/heatmap.md): One square per day, darker where more happened.
+- [Hover card](docs/hover-card.md): A preview that opens when the pointer rests on a link.
+- [Icon picker](docs/icon-picker.md): A searchable grid of icons with a row of colours.
+- [Icon](docs/icon.md): Draws a Hugeicon at the size its container asks for.
+- [Input group](docs/input-group.md): An input with icons, units or buttons inside its border.
+- [One-time code](docs/input-otp.md): Six boxes that behave like one input.
+- [Input](docs/input.md): One line of text.
+- [Inspector](docs/inspector.md): The facts of one record in a side panel, with the labels in their own column.
+- [Item](docs/item.md): A row with media, text and actions.
+- [Board](docs/kanban.md): Columns of cards, one column per stage.
+- [Key](docs/kbd.md): A key or a shortcut.
+- [Label](docs/label.md): The name of a control.
+- [Legend](docs/legend.md): Which colour stands for what, next to a chart or under it.
+- [Level](docs/level.md): Low, medium or high as three short bars, always with the word.
+- [Link](docs/link.md): Goes somewhere. For an action, use a button.
+- [List](docs/list.md): Two-line rows with a mark, for the inside of a card.
+- [Marker](docs/marker.md): A line between messages: a day, a change, a person who joined.
+- [Mention](docs/mention.md): A person or a record inside a sentence.
+- [Menu parts](docs/menu-parts.md): Pieces shared by the menus: a second line, a value, a search row.
+- [Menubar](docs/menubar.md): Several menus in one row, as in a desktop app.
+- [Message scroller](docs/message-scroller.md): Keeps a conversation at its end while new text arrives, unless you scroll up.
+- [Message](docs/message.md): One entry of a conversation, from a person or an assistant.
+- [Meter](docs/meter.md): Parts of a whole in one bar, with a legend that lists every value.
+- [Native select](docs/native-select.md): The list of the operating system in the look of this one.
+- [Navigation menu](docs/navigation-menu.md): Links of a website, with panels that open below.
+- [Number field](docs/number-field.md): A number with steps, limits and a format.
+- [Page](docs/page.md): The area next to the sidebar: header, title and scrolling body.
+- [Pagination](docs/pagination.md): Moves through numbered pages.
+- [Popover](docs/popover.md): A small panel next to the thing it belongs to.
+- [Progress](docs/progress.md): How much is done.
+- [Prompt input](docs/prompt-input.md): The box for writing to an assistant, with files and tools.
+- [QR code](docs/qr-code.md): A code for phones, drawn as sharp shapes. It stays black on white.
+- [Questionnaire](docs/questionnaire.md): Asks one question at a time.
+- [Radio group](docs/radio-group.md): One answer out of a few.
+- [Range](docs/range-scale.md): A measured value and the range it should be in.
+- [Relay](docs/relay.md): A job that travels from one person to the next.
+- [Resizable](docs/resizable.md): Panels with a line between them that can be moved.
+- [Run](docs/run.md): An automation at work, step by step.
+- [Schedule](docs/schedule.md): A day in lanes, or weeks and months as bars, small enough for a card.
+- [Scroll area](docs/scroll-area.md): A part of the page that scrolls by itself and shows that there is more.
+- [Segment](docs/segment.md): One choice out of two to five, all visible.
+- [Select](docs/select.md): One choice from a list that opens.
+- [Separator](docs/separator.md): A thin line between things.
+- [Settings](docs/settings.md): A narrow column of titled groups, one control per row.
+- [Sheet](docs/sheet.md): A panel from the side of the window.
+- [Sidebar](docs/sidebar.md): The main navigation. It folds, shrinks to icons and becomes a sheet on phones.
+- [Signature](docs/signature.md): A signature that was given, and the field where people sign.
+- [Skeleton](docs/skeleton.md): The outline of what is still loading.
+- [Slider](docs/slider.md): A value, or two, on a line.
+- [Toast](docs/sonner.md): A short message that leaves by itself.
+- [Sortable](docs/sortable.md): A list people put in order by dragging, or with the keyboard.
+- [Sources](docs/sources.md): Where an answer comes from: a button that opens the list.
+- [Spinner](docs/spinner.md): Something is happening.
+- [Stage ring](docs/stage-ring.md): How far a piece of work has come: dotted, a ring that closes, then a tick.
+- [Statement](docs/statement.md): Lines of money or time with a total, like a small invoice.
+- [Status roll](docs/status-roll.md): A value that is read again and again; the latest reading is on top.
+- [Steps](docs/steps.md): Where people are in a process with a fixed order.
+- [Suggestion](docs/suggestion.md): Questions people can ask with one click.
+- [Switch](docs/switch.md): Turns one thing on or off, at once.
+- [Table of contents](docs/table-of-contents.md): The headings of a long page. The one in view is marked.
+- [Table](docs/table.md): A plain table for short lists. For records, use the data table.
+- [Tabs](docs/tabs.md): Changes what is shown below without leaving the page.
+- [Textarea](docs/textarea.md): Several lines of text.
+- [Thumbnail](docs/thumbnail.md): A file someone sent in a conversation: picture, name and where it came from.
+- [Time picker](docs/time-picker.md): A time from a list, or hours and minutes in two columns.
+- [Time track](docs/time-track.md): How much of a span has passed: a warranty, a shift, a certificate.
+- [Timeline](docs/timeline.md): Steps in order, with the current one in front.
+- [Toggle group](docs/toggle-group.md): Toggles side by side, one or several at a time.
+- [Toggle](docs/toggle.md): A button that stays pressed.
+- [Tooltip](docs/tooltip.md): The name of a control that has no words.
+- [Trace](docs/trace.md): One line per tool call.
+- [Tree](docs/tree.md): Things inside things, with the keys of a file browser.
+- [Typography](docs/typography.md): Headlines, headings, text and long documents.
+- [Unit input](docs/unit-input.md): A number with a unit. Changing the unit converts the number.
+- [Views](docs/view-menu.md): The saved views of a page as tabs, and what each of them shows.
+- [View toolbar](docs/view-toolbar.md): Views, search, filter and sort above a list.
+- [Widget](docs/widget.md): One live fact on a card of 320 pixels.
+- [Workflow](docs/workflow.md): Steps of an automation and the lines between them.
+
+## Website
+
+- [Page button](docs/site/button.md): The buttons of a website.
+- [Picture cards](docs/site/cards.md): Photo cards, the closing picture and tiles.
+- [Changelog](docs/site/changelog.md): Releases with a date that stays in view.
+- [Compare](docs/site/compare.md): Two pictures and a line to drag between them.
+- [Questions](docs/site/faq.md): Questions and answers in one column.
+- [Features](docs/site/features.md): Fields for what a product can do, the frame of cards and the quotes.
+- [Footer](docs/site/footer.md): Columns of links and the small print.
+- [Picture row](docs/site/gallery.md): Pictures that pass by slowly, edge to edge.
+- [Header](docs/site/header.md): The bar at the top, with menus and a sheet on phones.
+- [Hero](docs/site/hero.md): The first screen of a page, and the plate that shows the product.
+- [Logos](docs/site/logos.md): Who uses it, in one quiet row.
+- [People](docs/site/people.md): The team and the open positions.
+- [Section](docs/site/section.md): Every block of a page: its width, its space and its headline.
+- [Switcher](docs/site/switcher.md): A list of topics next to a large picture of each.
+- [Scrolling topics](docs/site/topics.md): A longer story. The text stays in view while its pictures change.

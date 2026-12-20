@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+dist/
+dist-site/
+package-lock.json
+# Written by scripts
+src/gallery/docs.json
+public/docs/
+public/llms.txt
+src/gallery/guides.json

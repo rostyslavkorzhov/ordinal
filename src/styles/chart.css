@@ -1,0 +1,29 @@
+/*
+ * Recharts draws with its own greys and white. Where a chart says nothing else, it gets the colours of the theme. The
+ * selectors look for exactly those defaults, so a colour set on a part stays.
+ */
+@layer base {
+  [data-slot="chart"] {
+    .recharts-surface {
+      direction: ltr;
+    }
+    /* The tooltip tells where the keys are. */
+    :is(.recharts-surface, .recharts-surface *) {
+      outline: none;
+    }
+    .recharts-text[fill="#666"],
+    .recharts-text[fill="#808080"] {
+      fill: var(--muted-foreground);
+    }
+    :is(.recharts-cartesian-grid line, .recharts-polar-grid *, .recharts-reference-line *)[stroke="#ccc"],
+    .recharts-curve.recharts-tooltip-cursor {
+      stroke: var(--border);
+    }
+    :is(.recharts-dot, .recharts-sector)[stroke="#fff"] {
+      stroke: transparent;
+    }
+    :is(.recharts-radial-bar-background-sector, .recharts-rectangle.recharts-tooltip-cursor) {
+      fill: var(--muted);
+    }
+  }
+}

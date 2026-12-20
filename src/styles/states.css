@@ -1,0 +1,56 @@
+/*
+ * States as variants: data-open:…, data-checked:… and so on. Base UI sets the attribute while the state is true, cmdk
+ * writes "true" and "false"; both count. Those that start with data- add no weight, so a class you pass from outside still wins.
+ */
+@custom-variant data-open (&:where([data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-closed]:not([data-closed="false"])));
+@custom-variant data-checked (&:where([data-checked]:not([data-checked="false"])));
+@custom-variant data-unchecked (&:where([data-unchecked]:not([data-unchecked="false"])));
+@custom-variant data-selected (&:where([data-selected]:not([data-selected="false"])));
+@custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-invalid (&:where([data-invalid]:not([data-invalid="false"])));
+@custom-variant data-active (&:where([data-active]:not([data-active="false"])));
+
+/* For a frame around one control, such as an input group: the control has the focus, is wrong, or is switched off. */
+@custom-variant control-focus (&:has([data-slot=input-group-control]:focus-visible));
+@custom-variant control-wrong (&:has([aria-invalid=true]));
+@custom-variant control-off (&:has([data-slot=input-group-control]:disabled));
+
+/* Inside a sidebar that is folded down to its icons. */
+@custom-variant rail (&:where([data-collapsible="icon"] *));
+
+/* Under the pointer, or its menu is open. A hover: or a state of the component goes before it. */
+@custom-variant lit {
+  &:where([aria-expanded="true"]) {
+    @slot;
+  }
+  @media (hover: hover) {
+    &:where(:hover) {
+      @slot;
+    }
+  }
+}
+
+/* Pressed, its menu is open, or it is the current one. This one has the weight of a hover, so that the pointer does not change it. */
+@custom-variant on (&:is(:active, [data-popup-open], [data-active]:not([data-active="false"])));
+
+/* Switched off itself, or the button right inside it is. */
+@custom-variant off (&:where(:disabled, :has(> :disabled)));
+
+/* Ticked, or ticked in part. */
+@custom-variant chosen (&:where([data-checked]:not([data-checked="false"]), [data-indeterminate]));
+
+/*
+ * A pill that can be pressed is under the pointer, or what it opens is open. The button is the pill itself, or it lies around
+ * the pill and has the class `group/chip-trigger`.
+ */
+@custom-variant pill-lit {
+  &:is([data-popup-open], :where(.group\/chip-trigger):is(:focus-visible, [data-popup-open]) *) {
+    @slot;
+  }
+  @media (hover: hover) {
+    &:is(:where(a, button):hover, :where(.group\/chip-trigger):hover *) {
+      @slot;
+    }
+  }
+}

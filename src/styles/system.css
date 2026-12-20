@@ -1,0 +1,19 @@
+/* Comes after `@import "tailwindcss"`. Says where the classes of the components are, then brings everything else. */
+@import "tw-animate-css";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/geist-mono";
+
+@import "./theme.css";
+@import "./tokens.css";
+@import "./states.css";
+@import "./base.css";
+@import "./effects.css";
+@import "./chart.css";
+@import "./drawer.css";
+@import "./page.css";
+@import "./longform.css";
+@import "./forced-colors.css";
+
+@source "../components";
+@source "../hooks";
+@source "../lib";

@@ -1,0 +1,463 @@
+/*
+ * Patterns, masks and targets. Each one is a single class; its knobs are CSS variables with a sensible default.
+ */
+
+/* Fine dots. --dot-space sets the distance, --dot-size the dot, --dot-color and --dot-ground the two colours. */
+@utility pattern-dots {
+  --dots-gap: calc(var(--dot-space, 1rem) - var(--dot-size, 1px));
+  background-color: var(--dot-color, var(--strong-border));
+  background-image:
+    linear-gradient(90deg, var(--dot-ground, var(--background)) var(--dots-gap), transparent 1%),
+    linear-gradient(var(--dot-ground, var(--background)) var(--dots-gap), transparent 1%);
+  background-size: var(--dot-space, 1rem) var(--dot-space, 1rem);
+}
+
+/* Squared paper. --grid-cell sets the square, --grid-line the colour, --grid-line-width the weight. */
+@utility pattern-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line, var(--border)) var(--grid-line-width, 1px), transparent 0),
+    linear-gradient(to bottom, var(--grid-line, var(--border)) var(--grid-line-width, 1px), transparent 0);
+  background-size: var(--grid-cell, 2rem) var(--grid-cell, 2rem);
+}
+
+/* The same with a finer grid inside every square. */
+@utility pattern-grid-fine {
+  --grid-sub: calc(var(--grid-cell, 2rem) / 4);
+  background-image:
+    linear-gradient(to right, var(--grid-line, var(--border)) var(--grid-line-width, 1px), transparent 0),
+    linear-gradient(to bottom, var(--grid-line, var(--border)) var(--grid-line-width, 1px), transparent 0),
+    linear-gradient(to right, var(--grid-sub-line, var(--subtle-border)) var(--grid-line-width, 1px), transparent 0),
+    linear-gradient(to bottom, var(--grid-sub-line, var(--subtle-border)) var(--grid-line-width, 1px), transparent 0);
+  background-size:
+    var(--grid-cell, 2rem) var(--grid-cell, 2rem),
+    var(--grid-cell, 2rem) var(--grid-cell, 2rem),
+    var(--grid-sub) var(--grid-sub),
+    var(--grid-sub) var(--grid-sub);
+}
+
+/* Dashed lines along an edge, with a dash length CSS borders cannot set. */
+@utility dash-x {
+  background-image: linear-gradient(to right, var(--dash-color, var(--strong-border)) 50%, transparent 0);
+  background-size: calc(var(--dash, 4px) * 2) 1px;
+  background-repeat: repeat-x;
+  background-position: var(--dash-position, bottom);
+}
+@utility dash-y {
+  background-image: linear-gradient(to bottom, var(--dash-color, var(--strong-border)) 50%, transparent 0);
+  background-size: 1px calc(var(--dash, 4px) * 2);
+  background-repeat: repeat-y;
+  background-position: var(--dash-position, left);
+}
+
+/* Transparency, behind pictures and in the colour picker. */
+@utility pattern-checker {
+  background-image: repeating-conic-gradient(
+    var(--checker-color, var(--strong-border)) 0 25%,
+    var(--checker-ground, var(--background)) 0 50%
+  );
+  background-size: calc(var(--checker-size, 8px) * 2) calc(var(--checker-size, 8px) * 2);
+}
+
+/* A quiet wash of small squares, for empty areas. */
+@utility pattern-empty {
+  --checker-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+  background-image: repeating-conic-gradient(var(--checker-color) 0 25%, transparent 0 50%);
+  background-size: 8px 8px;
+}
+
+/* Shows only what is near the pointer. Set --cursor-x and --cursor-y from a pointermove handler. */
+@utility spotlight {
+  mask-image: radial-gradient(
+    circle var(--spotlight-radius, 180px) at var(--cursor-x, -9999px) var(--cursor-y, -9999px),
+    black,
+    transparent
+  );
+}
+
+/* A soft light that follows the pointer. */
+@utility cursor-glow {
+  background-image: radial-gradient(
+    circle var(--glow-radius, 480px) at var(--cursor-x, -9999px) var(--cursor-y, -9999px),
+    var(--glow-color, white),
+    transparent 65%
+  );
+}
+
+/* The end of a panel that continues under something else. */
+@utility panel-fade-end {
+  mask-image: linear-gradient(to right, black calc(100% - var(--panel-fade-size, 72px)), transparent);
+  &:dir(rtl) {
+    mask-image: linear-gradient(to left, black calc(100% - var(--panel-fade-size, 72px)), transparent);
+  }
+}
+
+/*
+ * Round corners for a frame whose content scrolls underneath, where border-radius would clip sticky cells.
+ * Put one empty element in each corner: frame-corner-tl, -tr, -bl, -br.
+ */
+@utility frame-corner-tl {
+  position: absolute;
+  width: var(--frame-radius, var(--radius-lg));
+  height: var(--frame-radius, var(--radius-lg));
+  background: var(--frame-ground, var(--background));
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  mask-image: radial-gradient(circle at 100% 100%, transparent calc(100% / 1.4142 - 1px), black calc(100% / 1.4142));
+}
+@utility frame-corner-tr {
+  position: absolute;
+  width: var(--frame-radius, var(--radius-lg));
+  height: var(--frame-radius, var(--radius-lg));
+  background: var(--frame-ground, var(--background));
+  pointer-events: none;
+  top: 0;
+  right: 0;
+  mask-image: radial-gradient(circle at 0 100%, transparent calc(100% / 1.4142 - 1px), black calc(100% / 1.4142));
+}
+@utility frame-corner-bl {
+  position: absolute;
+  width: var(--frame-radius, var(--radius-lg));
+  height: var(--frame-radius, var(--radius-lg));
+  background: var(--frame-ground, var(--background));
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  mask-image: radial-gradient(circle at 100% 0, transparent calc(100% / 1.4142 - 1px), black calc(100% / 1.4142));
+}
+@utility frame-corner-br {
+  position: absolute;
+  width: var(--frame-radius, var(--radius-lg));
+  height: var(--frame-radius, var(--radius-lg));
+  background: var(--frame-ground, var(--background));
+  pointer-events: none;
+  right: 0;
+  bottom: 0;
+  mask-image: radial-gradient(circle at 0 0, transparent calc(100% / 1.4142 - 1px), black calc(100% / 1.4142));
+}
+
+/* Larger targets for fingers only, so a dense table stays dense for a mouse. touch-area-2 adds 8px on every side. */
+@utility touch-area-* {
+  position: relative;
+  touch-action: manipulation;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--spacing) * --value(number) * -1);
+    }
+  }
+}
+/* The same for a mouse only, for a thin line that should be easy to grab. */
+@utility pointer-area-* {
+  position: relative;
+  @media (pointer: fine) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--spacing) * --value(number) * -1);
+    }
+  }
+}
+
+/* Each avatar of a group ends 2px before the next one begins, whatever lies behind them. The radius is half an avatar
+   and those 2px, as a length: Chromium takes no sum of a percentage and a length here. */
+@utility avatar-clip {
+  --avatar-cut: 18px;
+  --avatar-next: calc(150% - var(--avatar-overlap));
+
+  &:has([data-slot="avatar"][data-size="xs"]) {
+    --avatar-cut: 11px;
+  }
+  &:has([data-slot="avatar"][data-size="sm"]) {
+    --avatar-cut: 14px;
+  }
+  &:has([data-slot="avatar"][data-size="lg"]) {
+    --avatar-cut: 22px;
+  }
+  &:has([data-slot="avatar"][data-size="xl"]) {
+    --avatar-cut: 26px;
+  }
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    --avatar-next: calc(-50% + var(--avatar-overlap));
+  }
+  & > :not(:last-child):not([data-slot="avatar-group-item"]),
+  & > [data-slot="avatar-group-item"]:not(:last-child) > * {
+    mask-image: radial-gradient(circle var(--avatar-cut) at var(--avatar-next) 50%, transparent 98%, #000 100%);
+  }
+}
+
+/* A row of marks that rise under the pointer: the one below it 4px, its neighbours not quite half of that. */
+@utility lift-row {
+  & > * > * {
+    transition:
+      translate var(--duration-quick) var(--ease-bounce-strong),
+      scale var(--duration-quick) var(--ease-bounce-strong);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    & > :is(:hover, :has(+ :hover)) > *,
+    & > :hover + * > * {
+      translate: 0 calc(var(--distance-micro) * -0.45);
+      transition-timing-function: var(--ease-smooth-out);
+    }
+    & > :hover > * {
+      translate: 0 calc(var(--distance-micro) * -1);
+      scale: 1.05;
+    }
+  }
+}
+
+/* Put this class on <html> while the theme changes and remove it a second later. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 850ms !important;
+    transition-timing-function: ease-in-out !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Scrolls without showing a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * The edges of a scrolling area fade out while there is more behind them. The browser does it from the scroll position,
+ * without a script; where it cannot, both edges are always soft. --fade-start and --fade-end are what is faded right now:
+ * set one to 0px to keep that edge hard. --fade-size is how far it goes.
+ */
+@property --fade-start {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-start-in {
+  to {
+    --fade-start: var(--fade-size, min(12%, 2.5rem));
+  }
+}
+@keyframes fade-end-out {
+  from {
+    --fade-end: var(--fade-size, min(12%, 2.5rem));
+  }
+}
+@utility edge-fade-y {
+  --fade-towards: to bottom;
+  --fade-scroll: scroll(self y);
+  @apply edge-fade;
+}
+@utility edge-fade-x {
+  --fade-towards: to right;
+  --fade-scroll: scroll(self inline);
+  &:dir(rtl) {
+    --fade-towards: to left;
+  }
+  @apply edge-fade;
+}
+@utility edge-fade {
+  mask-image: linear-gradient(
+    var(--fade-towards),
+    transparent,
+    black var(--fade-start) calc(100% - var(--fade-end)),
+    transparent
+  );
+  @supports not (animation-timeline: scroll()) {
+    --fade-start: var(--fade-size, min(12%, 2.5rem));
+    --fade-end: var(--fade-size, min(12%, 2.5rem));
+  }
+  @supports (animation-timeline: scroll()) {
+    animation:
+      fade-start-in 1ms ease-in-out both,
+      fade-end-out 1ms ease-in-out both;
+    animation-timeline: var(--fade-scroll);
+    animation-range:
+      0 6rem,
+      calc(100% - 6rem) 100%;
+  }
+}
+
+/*
+ * Text that is being worked on: a glint passes over the words, at the pace people read. --shimmer-glint is its colour. With
+ * less motion the words stand still.
+ */
+@keyframes shimmer {
+  from {
+    background-position-x: 100%;
+  }
+  to {
+    background-position-x: 0%;
+  }
+}
+@utility shimmer {
+  --shimmer-reach: calc(3ch + 2.5rem);
+  --glint: var(--shimmer-glint, color-mix(in oklch, currentcolor 20%, transparent));
+  @variant dark {
+    --glint: var(--shimmer-glint, oklch(from currentcolor max(0.8, l + 0.4) c h / calc(alpha + 0.4)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    background: linear-gradient(
+        110deg in oklch,
+        currentcolor calc(50% - var(--shimmer-reach)),
+        var(--glint),
+        currentcolor calc(50% + var(--shimmer-reach))
+      )
+      0 0 / calc(200% + 2 * var(--shimmer-reach)) 100% no-repeat text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+    &:dir(rtl) {
+      animation-direction: reverse;
+    }
+  }
+}
+
+/*
+ * A line of code. In a numbered block it lines its number up with the others, and neither the number nor the sign of a
+ * changed line is copied or read out.
+ */
+@utility code-line {
+  &::after {
+    content: var(--sign, none);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: --spacing(1);
+    user-select: none;
+  }
+  [data-numbered] & {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    column-gap: --spacing(3);
+    counter-increment: code;
+    &::before {
+      content: counter(code);
+      min-width: --spacing(6);
+      color: var(--muted-foreground);
+      text-align: end;
+      user-select: none;
+      @supports (content: "" / "") {
+        content: counter(code) / "";
+      }
+    }
+  }
+}
+
+/*
+ * Three tiles in a fan. `--side` says where a tile lies: -1, 0 or 1. `--spread` goes from 0 to 1 while the pointer or the
+ * focus is in the empty state, and draws the outer two further apart.
+ */
+@utility tile-fan {
+  position: relative;
+  width: round(calc(var(--tile-size) * 2.3), 1px);
+  height: var(--tile-size);
+  & > * {
+    --side: 0;
+    --spread: 0;
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--tile-size) / 2);
+    display: grid;
+    place-items: center;
+    width: var(--tile-size);
+    height: var(--tile-size);
+    translate: calc(var(--side) * (62% + 16% * var(--spread))) calc(6% - 4% * var(--spread));
+    rotate: calc(var(--side) * (12deg + 6deg * var(--spread)));
+    transition:
+      translate 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      rotate 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      color 200ms;
+  }
+  & > :first-child {
+    --side: -1;
+  }
+  & > :nth-child(2) {
+    z-index: 1;
+    translate: 0 calc(-4% - 10% * var(--spread));
+    color: var(--tile-center, var(--muted-foreground));
+  }
+  & > :last-child {
+    --side: 1;
+    animation-delay: 20ms;
+  }
+  .group\/empty:is(:hover, :focus-within) & {
+    & > :first-child {
+      color: var(--tile-left);
+    }
+    & > :last-child {
+      color: var(--tile-right);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & > * {
+        --spread: 1;
+        @apply animate-tile-pulse;
+      }
+    }
+  }
+}
+
+/* A pill that grows in behind a word, with a small overshoot, while the pointer, the focus or an open menu is on it. */
+@utility pill-behind {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: var(--pill, var(--muted));
+    opacity: 0;
+    scale: 0.9;
+    transition:
+      opacity var(--duration-fast) var(--ease-bounce-strong),
+      scale var(--duration-fast) var(--ease-bounce-strong);
+  }
+  &:is(:hover, :focus-visible, [data-popup-open])::before {
+    opacity: 1;
+    scale: 1;
+  }
+  &:hover::before {
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-smooth-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+/* A tick that draws itself when it appears. For strokes of up to 24 units. */
+@utility draw-in {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--duration-fast) var(--ease-smooth-out) var(--duration-quick);
+  @starting-style {
+    stroke-dashoffset: -24;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Words with a thin line to both sides of them. */
+@utility between-lines {
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--border);
+  }
+}

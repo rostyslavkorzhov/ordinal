@@ -1,0 +1,461 @@
+/*
+ * Rendered Markdown, articles and chat answers: every element HTML can hold, without a single class on it.
+ * Everything is relative, so three values retune all of it: the size of the text, the distance between its
+ * lines and the distance between its blocks. Put `not-longform` on a component inside to keep it out.
+ */
+@layer components {
+  .longform {
+    --longform-size: 1em;
+    --longform-leading: 1.6;
+    --longform-flow: 1em;
+    font-size: calc(var(--longform-size) * 1.125);
+    line-height: var(--longform-leading);
+    color: var(--foreground);
+    overflow-wrap: break-word;
+
+    /* Phones are read from further away than they look: the text is 12% larger there. */
+    @media (width >= 48rem), print {
+      font-size: var(--longform-size);
+    }
+  }
+  .longform-document {
+    --longform-size: var(--text-md);
+  }
+  .longform-compact {
+    --longform-size: var(--text-sm);
+    --longform-leading: var(--text-sm--line-height);
+    --longform-flow: 0.75em;
+  }
+  .longform-spacious {
+    --longform-size: var(--text-lg);
+  }
+
+  .longform :not(:where(.not-longform, .not-longform *)) {
+    &:where(p, ul, ol, dl, blockquote, table, figure, details, img, video) {
+      margin-block: var(--longform-flow) 0;
+    }
+
+    /* Headings */
+    &:where(h1, h2, h3, h4, h5, h6) {
+      margin-block-end: 0;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+    &:where(h1) {
+      margin-block-start: var(--longform-flow);
+      font-size: 2em;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    &:where(h2) {
+      margin-block-start: calc(var(--longform-flow) * 1.4);
+      font-size: 1.25em;
+      line-height: 1.4;
+      letter-spacing: -0.015em;
+    }
+    &:where(h3) {
+      margin-block-start: var(--longform-flow);
+      font-size: 1.125em;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+    &:where(h4) {
+      margin-block-start: var(--longform-flow);
+      font-size: 1em;
+      line-height: 1.5;
+      letter-spacing: -0.005em;
+    }
+    &:where(h5, h6) {
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--muted-foreground);
+    }
+    &:where(h5) {
+      margin-block-start: calc(var(--longform-flow) / 0.875);
+      font-size: 0.875em;
+    }
+    &:where(h6) {
+      margin-block-start: calc(var(--longform-flow) / 0.8125);
+      font-size: 0.8125em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    &:where([id]) {
+      scroll-margin-block-start: var(--longform-flow);
+    }
+    &:where(h1, h2, h3, h4, h5, h6) + :where(*) {
+      margin-block-start: 1em;
+    }
+
+    /* Inside a line */
+    &:where(a) {
+      color: var(--interactive-foreground);
+      text-decoration: underline;
+      text-decoration-color: --alpha(currentColor / 35%);
+      text-underline-offset: 0.2em;
+    }
+    &:where(a:hover) {
+      color: var(--interactive-hover-foreground);
+      text-decoration-color: currentColor;
+    }
+    &:where(a:focus-visible) {
+      outline: 1px solid var(--ring);
+      outline-offset: 0;
+      box-shadow: 0 0 0 3px --alpha(var(--ring) / 30%);
+      border-radius: var(--radius-xs);
+    }
+    &:where(:is(h1, h2, h3, h4, h5, h6) a) {
+      color: inherit;
+      font-weight: inherit;
+      text-decoration: none;
+    }
+    &:where(:is(h1, h2, h3, h4, h5, h6) a:hover) {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+    &:where(strong, b) {
+      font-weight: 600;
+    }
+    &:where(mark) {
+      padding: 0.05em 0.15em;
+      border-radius: var(--radius-xs);
+      background: var(--highlight);
+      color: inherit;
+    }
+    &:where(abbr[title]) {
+      cursor: help;
+      text-decoration: underline dotted;
+      text-underline-offset: 0.2em;
+    }
+    &:where(del, s) {
+      color: var(--muted-foreground);
+      text-decoration: line-through;
+    }
+    &:where(sup, sub) {
+      position: relative;
+      font-size: 0.75em;
+      line-height: 0;
+      vertical-align: baseline;
+    }
+    &:where(sup) {
+      top: -0.5em;
+    }
+    &:where(sub) {
+      bottom: -0.25em;
+    }
+    &:where(sup a) {
+      text-decoration: none;
+    }
+    &:where(kbd) {
+      padding: 0.1em 0.4em;
+      border-radius: var(--radius-xs);
+      background: var(--muted);
+      color: var(--muted-foreground);
+      font-family: inherit;
+      font-size: 0.85em;
+      font-weight: 500;
+    }
+
+    /* Lists */
+    &:where(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+    &:where(ul) {
+      list-style-type: disc;
+    }
+    &:where(ul ul) {
+      list-style-type: circle;
+    }
+    &:where(ul ul ul) {
+      list-style-type: square;
+    }
+    &:where(ol) {
+      list-style-type: decimal;
+    }
+    &:where(ol ol) {
+      list-style-type: lower-alpha;
+    }
+    &:where(ol ol ol) {
+      list-style-type: lower-roman;
+    }
+    &:where(li) {
+      margin-block-start: 0.5em;
+      padding-inline-start: 0.4em;
+    }
+    &:where(li)::marker {
+      color: var(--muted-foreground);
+    }
+    &:where(li > p, li > ul, li > ol, li > blockquote, li > figure) {
+      margin-block-start: 0.5em;
+    }
+    &:where(li > pre, li > table) {
+      margin-block-start: 0.571429em;
+    }
+
+    /* Task lists, as Markdown writes them and as editors built on ProseMirror do. */
+    &:where(ul.contains-task-list, ul[data-type="taskList"]) {
+      padding-inline-start: 0;
+      list-style-type: none;
+    }
+    &:where(li.task-list-item:has(> input[type="checkbox"])) {
+      position: relative;
+      padding-inline-start: 1.5em;
+    }
+    &:where(li.task-list-item > input[type="checkbox"]) {
+      position: absolute;
+      inset-block-start: calc(0.5lh - 0.5em);
+      inset-inline-start: 0;
+    }
+    &:where(li[data-type="taskItem"]) {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5em;
+      padding-inline-start: 0;
+    }
+    &:where(li[data-type="taskItem"] > label) {
+      display: flex;
+      flex: none;
+      align-items: center;
+      min-block-size: 1lh;
+    }
+    &:where(li[data-type="taskItem"] > div) {
+      flex: auto;
+      min-inline-size: 0;
+    }
+    &:where(li.task-list-item p, li[data-type="taskItem"] p) {
+      margin-block-start: 0;
+    }
+    &:where(li:is(.task-list-item, [data-type="taskItem"]) input[type="checkbox"]) {
+      flex: none;
+      block-size: 1em;
+      inline-size: 1em;
+      margin: 0;
+      border: 1px solid var(--input);
+      border-radius: var(--radius-xs);
+      corner-shape: squircle;
+      appearance: none;
+      background: var(--background) center / 100% no-repeat;
+      cursor: pointer;
+      forced-color-adjust: none;
+    }
+    &:where(li:is(.task-list-item, [data-type="taskItem"]) input[type="checkbox"]:disabled) {
+      cursor: default;
+    }
+    &:where(li:is(.task-list-item, [data-type="taskItem"]) input[type="checkbox"]:checked) {
+      border-color: var(--interactive-solid);
+      background-color: var(--interactive-solid);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E");
+    }
+    &:where(li:is(.task-list-item, [data-type="taskItem"]) input[type="checkbox"]:focus-visible) {
+      outline: 1px solid var(--ring);
+      outline-offset: 0;
+      box-shadow: 0 0 0 3px --alpha(var(--ring) / 30%);
+    }
+    &:where(dt) {
+      margin-block-start: 1em;
+      font-weight: 500;
+    }
+    &:where(dt + dt) {
+      margin-block-start: 0.25em;
+    }
+    &:where(dd) {
+      margin-block-start: 0.25em;
+      padding-inline-start: 1em;
+      color: var(--muted-foreground);
+    }
+    &:where(summary) {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    &:where(summary)::marker {
+      color: var(--muted-foreground);
+    }
+
+    /* Code */
+    &:where(:not(pre) > code) {
+      padding: 0.125em 0.3em;
+      border-radius: var(--radius-xs);
+      background: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+    }
+    &:where(:is(h1, h2, h3, h4) code) {
+      font-size: 0.9em;
+    }
+    &:where(pre) {
+      margin-block: calc(var(--longform-flow) / 0.875) 0;
+      padding: 0.75em 1em;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      background: var(--card);
+      color: var(--foreground);
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      line-height: 1.5;
+      tab-size: 2;
+      overflow-x: auto;
+    }
+    &:where(pre.code-wrap) {
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    /* Blocks */
+    &:where(blockquote) {
+      padding-inline-start: 1em;
+      border-inline-start: 2px solid var(--strong-border);
+    }
+    &:where(hr) {
+      margin-block: calc(var(--longform-flow) * 2.4) 0;
+      border: 0;
+      border-block-start: 1px solid var(--border);
+    }
+    &:where(hr) + :where(h1, h2, h3, h4) {
+      margin-block-start: var(--longform-flow);
+    }
+    &:where(img, video) {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+    }
+    &:where(p img) {
+      margin-block-start: 0;
+    }
+    &:where(figcaption, caption) {
+      margin-block-start: 0.857143em;
+      color: var(--muted-foreground);
+      font-size: 0.875em;
+      text-align: center;
+    }
+    &:where(caption) {
+      caption-side: bottom;
+      font-size: 1em;
+    }
+    &:where(math[display="block"]) {
+      margin-block: var(--longform-flow) 0;
+      padding-block: 0.25em;
+      overflow: auto hidden;
+    }
+    &:where(.footnotes, [data-footnotes]) {
+      margin-block-start: calc(var(--longform-flow) * 2);
+      padding-block-start: var(--longform-flow);
+      border-block-start: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 0.875em;
+    }
+
+    /* Tables. Rows like in every other table: a soft ground with round corners, 1px apart. Wrap a wide one in `.longform-scroll`. */
+    &:where(table) {
+      width: 100%;
+      margin-block-start: calc(var(--longform-flow) / 0.875);
+      border-collapse: separate;
+      border-spacing: 0 1px;
+      font-size: 0.875em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+    &:where(th, td) {
+      padding: 0.625em 0.75em;
+      text-align: start;
+      vertical-align: top;
+    }
+    &:where(th) {
+      font-weight: 500;
+    }
+    &:where(tbody > tr > *) {
+      background: var(--row);
+    }
+    &:where(tbody > tr > :first-child) {
+      border-start-start-radius: var(--radius-lg);
+      border-end-start-radius: var(--radius-lg);
+    }
+    &:where(tbody > tr > :last-child) {
+      border-start-end-radius: var(--radius-lg);
+      border-end-end-radius: var(--radius-lg);
+    }
+    /* The names of the columns. Editors that know no table head make the first row of the body one. */
+    &:where(thead th, tbody:first-child > tr:first-child:not(:has(> td)) > th) {
+      /* 13px words in a table of 14px, at the same distance from the edge. */
+      padding: 0.4em 0.8077em;
+      background: none;
+      color: var(--muted-foreground);
+      font-size: 0.9286em;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    /* On paper and in high contrast there are no grounds. There a line under the row does the same work. */
+    @media print, (forced-colors: active) {
+      &:where(thead th, tbody > tr:not(:last-child) > *) {
+        border-block-end: 1px solid var(--border);
+      }
+      &:where(tbody > tr > *) {
+        border-radius: 0;
+      }
+    }
+    &:where(th, td):where([align="center"]) {
+      text-align: center;
+    }
+    &:where(th, td):where([align="right"]) {
+      text-align: end;
+    }
+    /* A table that goes on to the side fades there, like every other one. */
+    &:where(.longform-scroll) {
+      margin-block-start: var(--longform-flow);
+      overflow-x: auto;
+      @supports (animation-timeline: scroll()) {
+        @apply edge-fade-x;
+      }
+      @media print {
+        mask-image: none;
+      }
+    }
+    /* As wide as its words, until they fill the column of a text. From there on they break into lines. */
+    &:where(.longform-scroll table) {
+      width: max-content;
+      max-width: max(100%, 42rem);
+    }
+
+    /* The first thing in any box starts at its edge. */
+    &:where(.longform > :first-child, .longform-scroll > *),
+    &:where(li, blockquote, td, th, dd, figure) > :where(:first-child) {
+      margin-block-start: 0;
+    }
+    &:where(li > :is(ul, ol):first-child) {
+      margin-block-start: 0.5em;
+    }
+
+    @media print {
+      &:where(pre, table, blockquote, figure) {
+        break-inside: avoid;
+      }
+      &:where(h1, h2, h3, h4) {
+        break-after: avoid;
+      }
+    }
+    @media (forced-colors: active) {
+      &:where(:not(pre) > code, kbd, mark) {
+        border: 1px solid;
+      }
+    }
+  }
+}
+
+/* The caret after an answer that is still arriving: after the last word, or alone before the first. */
+[data-slot="response"][data-streaming]
+  > *:last-child:is(p, h1, h2, h3, h4, h5, h6):not(:has(> :is(p, ul, ol, blockquote, div):last-child))::after,
+[data-slot="response"][data-streaming]
+  > *:last-child
+  :is(li, p):last-child:not(:has(> :is(p, ul, ol):last-child))::after,
+[data-slot="response"][data-streaming]:empty::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-inline-start: 2px;
+  translate: 0 2px;
+  border-radius: 9999px;
+  corner-shape: round;
+  background-color: var(--foreground);
+  animation: var(--animate-caret-in);
+}

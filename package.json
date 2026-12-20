@@ -1,0 +1,124 @@
+{
+  "name": "ordinalui",
+  "version": "0.1.0",
+  "description": "The design system for complex systems: minimal and opinionated React components on Base UI and Tailwind CSS 4",
+  "keywords": [
+    "design-system",
+    "react",
+    "components",
+    "ui",
+    "base-ui",
+    "tailwindcss",
+    "accessible",
+    "dark-mode",
+    "rtl"
+  ],
+  "homepage": "https://ordinalui.com",
+  "bugs": "https://github.com/rostyslavkorzhov/ordinal/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rostyslavkorzhov/ordinal.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./styles.css": "./dist/styles.css",
+    "./tailwind.css": "./dist/styles/system.css",
+    "./theme-provider": "./dist/components/theme-provider.js",
+    "./direction-provider": "./dist/components/direction-provider.js",
+    "./site/*": "./dist/components/site/*.js",
+    "./samples/*": "./dist/components/samples/*.js",
+    "./lib/*": "./dist/lib/*.js",
+    "./hooks/*": "./dist/hooks/*.js",
+    "./package.json": "./package.json",
+    "./*": "./dist/components/ui/*.js"
+  },
+  "files": [
+    "dist",
+    "tokens/figma",
+    "CHANGELOG.md",
+    "NOTICES.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18",
+      "onFail": "warn"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "tokens": "node scripts/build-tokens.mjs",
+    "docs": "node scripts/build-docs.mjs",
+    "build": "tsc -b && node scripts/build-package.mjs",
+    "prepack": "npm run build",
+    "site": "tsc -b && node scripts/build-site.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && prettier --check . && npm test"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "embla-carousel-react": "^8.6.0",
+    "input-otp": "^1.5.0",
+    "react-day-picker": "^10.0.3",
+    "react-resizable-panels": "^4.27.5",
+    "recharts": "^3.8.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0",
+    "uqr": "^0.1.3"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.18"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "@vitest/browser-playwright": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "eslint": "^10",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17",
+    "marked": "^18.4.2",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8",
+    "vite": "^8",
+    "vitest": "^5.1.2",
+    "vitest-browser-react": "^2.3.0"
+  }
+}

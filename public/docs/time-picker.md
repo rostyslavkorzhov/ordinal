@@ -1,0 +1,111 @@
+# Time picker
+
+A time from a list, or hours and minutes in two columns.
+
+```tsx
+import { TimePicker } from "ordinalui/time-picker"
+```
+
+## Do
+
+- Let people type. "8:30", "8.30" and "8" all work.
+- Use `min`, `max` and `step` for opening hours.
+
+## Keyboard
+
+| Keys | What they do |
+| --- | --- |
+| `Enter` | Takes over what was typed. |
+| `↓` | Opens the list. |
+| `↑` `↓` `Home` `End` | Moves in the list. |
+
+## Parts
+
+- `TimePicker`: A time people type or pick. Values are "09:30" whatever the display. `appearance="list"` offers every `step` minutes, `columns` splits hours and minutes. Takes everything `InputGroupInput` takes.
+
+### TimePicker
+
+| Prop | Type | Default |  |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `hourCycle === 24 ? "09:00" : "9:00 AM"` |  |
+| `valid` | `boolean` |  | Marks a checked, correct value with the success border. |
+| `value` (required) | `string` |  |  |
+| `onValueChange` (required) | `(value: string) => void` |  |  |
+| `step` | `number` | `30` |  |
+| `hourCycle` | `12 \| 24` | `24` | 12 writes 2:05 PM, 24 writes 14:05. |
+| `appearance` | `"list" \| "columns"` | `"list"` |  |
+| `min` | `string` | `"00:00"` |  |
+| `max` | `string` | `"23:59"` |  |
+| `openAt` | `string` | `"08:00"` | Where the list opens while the field is empty. |
+| `browseLabel` | `string` | `"Show times"` | The name of the button with the clock. |
+| `hourLabel` | `string` | `"Hour"` | The name of the first column. |
+| `minuteLabel` | `string` | `"Minute"` | The name of the second column. |
+| `footer` | `React.ReactNode` |  |  |
+
+## Samples
+
+### As a list
+
+Type a time in any common way or take one from the list.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Field, FieldLabel } from "ordinalui/field"
+import { TimePicker } from "ordinalui/time-picker"
+
+export function TimePickerListExample() {
+  const [start, setStart] = React.useState("08:30")
+  const [end, setEnd] = React.useState("")
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Field className="w-40">
+        <FieldLabel htmlFor="time-start">Start</FieldLabel>
+        <TimePicker id="time-start" value={start} onValueChange={setStart} />
+      </Field>
+      <Field className="w-40">
+        <FieldLabel htmlFor="time-end">End</FieldLabel>
+        <TimePicker id="time-end" value={end} onValueChange={setEnd} min={start} openAt={start} step={15} />
+      </Field>
+    </div>
+  )
+}
+```
+
+### In columns
+
+For exact minutes. With twelve hours it adds a column for the half of the day.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { TimePicker } from "ordinalui/time-picker"
+
+export function TimePickerColumnsExample() {
+  const [time, setTime] = React.useState("14:05")
+  return (
+    <div className="flex flex-wrap gap-4">
+      <TimePicker
+        className="w-40"
+        aria-label="Pick-up, 24 hours"
+        appearance="columns"
+        step={5}
+        value={time}
+        onValueChange={setTime}
+      />
+      <TimePicker
+        className="w-40"
+        aria-label="Pick-up, 12 hours"
+        appearance="columns"
+        hourCycle={12}
+        step={5}
+        value={time}
+        onValueChange={setTime}
+      />
+      <TimePicker className="w-40" aria-label="Pick-up, fixed" value={time} onValueChange={setTime} disabled />
+    </div>
+  )
+}
+```

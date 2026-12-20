@@ -1,0 +1,157 @@
+/*
+ * The picture behind the headline. A camera passes slowly over four scenes made of live components. All of it is CSS, so
+ * it runs before any script does and stands still where people have asked for less motion.
+ */
+.film {
+  /* How long one scene lasts. */
+  --scene: 7s;
+  --scenes: 4;
+  /* Where the camera looks, and how close it is. */
+  --at-x: 50%;
+  --at-y: 34%;
+  --zoom: 1.15;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1100px;
+  perspective-origin: var(--at-x) var(--at-y);
+  @media (width >= 40rem) {
+    --at-x: 60%;
+    --at-y: 38%;
+    --zoom: 1.5;
+    &:dir(rtl) {
+      --at-x: 40%;
+    }
+  }
+  @media (width >= 64rem) {
+    --zoom: 1.85;
+    perspective: 1700px;
+  }
+  @media (width >= 100rem) {
+    --zoom: 2.2;
+    perspective: 2100px;
+  }
+}
+
+/* One scene at a time. `--nr` is its place in the row, `--from` and `--to` are where the camera starts and ends. */
+.film-scene {
+  --cycle: calc(var(--scenes) * var(--scene));
+  position: absolute;
+  top: var(--at-y);
+  left: var(--at-x);
+  width: 0;
+  height: 0;
+  transform: var(--from);
+  transform-style: preserve-3d;
+  visibility: hidden;
+  animation:
+    film-show var(--cycle) step-end infinite,
+    film-move var(--cycle) linear infinite;
+  animation-delay: calc((var(--nr) - var(--scenes)) * var(--scene));
+}
+@keyframes film-show {
+  0% {
+    visibility: visible;
+  }
+  25%,
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes film-move {
+  0% {
+    transform: var(--from);
+  }
+  25%,
+  100% {
+    transform: var(--to);
+  }
+}
+
+/*
+ * The ground of a scene, and what floats above it. `--x` and `--y` are the point of the ground that the camera looks at.
+ * They are laid out large and not scaled up, so the letters are as sharp as anywhere else. Each is a world of its own,
+ * else Safari draws the pills of the ground over what floats above them.
+ */
+.film-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  isolation: isolate;
+  margin: calc(var(--near-y) * -1px) 0 0 calc(var(--near-x) * -1px);
+  zoom: var(--zoom);
+  @media (width >= 40rem) {
+    margin: calc(var(--y) * -1px) 0 0 calc(var(--x) * -1px);
+  }
+}
+.film-raised {
+  top: calc(var(--near-top) * 1px);
+  left: calc(var(--near-left) * 1px);
+  @media (width >= 40rem) {
+    top: calc(var(--top) * 1px);
+    left: calc(var(--left) * 1px);
+  }
+}
+
+/* Between two scenes the picture sinks into the page and comes back. */
+.film-dip {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  opacity: 0;
+  animation: film-dip var(--scene) linear infinite;
+}
+@keyframes film-dip {
+  0% {
+    opacity: 1;
+  }
+  8%,
+  94% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* What is not in focus. Each layer blurs what the one before has blurred already. */
+.film-lens {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  --shape: radial-gradient(56% 60% at var(--at-x) var(--at-y), transparent var(--sharp), black var(--soft));
+  -webkit-mask-image: var(--shape);
+  mask-image: var(--shape);
+}
+
+/* A quiet ground for the words, which begin at the bottom, and for the line at the top. */
+.film-ground {
+  --words: linear-gradient(to top, var(--background) 42%, transparent 72%);
+  position: absolute;
+  inset: 0;
+  background: var(--words), linear-gradient(var(--background) 3.5rem, transparent 9rem);
+  @media (width >= 64rem) {
+    --words: radial-gradient(78% 86% at var(--corner, 4%) 100%, var(--background) 56%, transparent 100%);
+    &:dir(rtl) {
+      --corner: 96%;
+    }
+  }
+}
+
+.film[data-paused] :is(.film-scene, .film-dip) {
+  animation-play-state: paused;
+}
+.film[data-paused] .film-dip {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-scene,
+  .film-dip {
+    animation: none;
+  }
+  .film-scene:first-child {
+    visibility: visible;
+  }
+}

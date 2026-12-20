@@ -1,0 +1,3 @@
+/* The finished stylesheet, `dist/styles.css`: Tailwind, both fonts, all tokens, and the classes the components use. */
+@import "tailwindcss" source(none);
+@import "../src/styles/system.css";

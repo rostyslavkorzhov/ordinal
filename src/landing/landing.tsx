@@ -1,0 +1,194 @@
+"use client"
+
+import * as React from "react"
+import {
+  CheckListIcon,
+  Moon02Icon,
+  PauseIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  Sun03Icon,
+} from "@hugeicons/core-free-icons"
+
+import { SiteAction, SiteButton } from "@/components/site/button"
+import { SiteHeader, SiteNav, SiteNavLink } from "@/components/site/header"
+import { SiteHero } from "@/components/site/hero"
+import { SiteSection, SiteSectionHeader } from "@/components/site/section"
+import { useTheme } from "@/components/theme-provider"
+import { Button } from "@/components/ui/button"
+import { Icon, type IconSvgElement } from "@/components/ui/icon"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { Display } from "@/components/ui/typography"
+import { AgentCard } from "@/gallery/agents"
+import { Mark, name, repository } from "@/gallery/brand"
+import { Install } from "@/gallery/install"
+
+import { Film } from "./film"
+import { Live } from "./live"
+
+const links = [
+  ["Docs", "/docs"],
+  ["Components", "/docs/components"],
+  ["GitHub", repository],
+]
+
+const logo = (
+  <a href="/" className="hstack gap-2 rounded-sm text-base font-semibold focus-glow">
+    <Mark className="size-6" />
+    {name}
+  </a>
+)
+
+/** Changes between light and dark. Both icons are there, so the server does not have to know which one it is. */
+function ThemeButton() {
+  const { resolved, setTheme } = useTheme()
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Change between light and dark"
+      onClick={() => setTheme(resolved === "dark" ? "light" : "dark")}
+    >
+      <Icon icon={Moon02Icon} className="dark:hidden" />
+      <Icon icon={Sun03Icon} className="hidden dark:block" />
+    </Button>
+  )
+}
+
+/** Runs while it can be seen and nobody has stopped it. */
+function Hero() {
+  const [stopped, setStopped] = React.useState(false)
+  const [away, setAway] = React.useState(false)
+  const hero = React.useRef<HTMLElement>(null)
+  React.useEffect(() => {
+    const observer = new IntersectionObserver((changes) => setAway(!changes.at(-1)!.isIntersecting))
+    observer.observe(hero.current!)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <SiteHero
+      ref={hero}
+      className="min-h-[clamp(40rem,100svh,68rem)] bg-background"
+      media={<Film paused={stopped || away} />}
+      title="The design system for complex systems"
+      description="Minimal and opinionated. 152 React components for software that people work in all day."
+      control={
+        <Button
+          variant="outline"
+          size="icon"
+          className="motion-reduce:hidden"
+          aria-label={stopped ? "Play the film" : "Stop the film"}
+          onClick={() => setStopped((now) => !now)}
+        >
+          <Icon icon={stopped ? PlayIcon : PauseIcon} />
+        </Button>
+      }
+    >
+      <SiteButton render={<a href="/docs" />}>Get started</SiteButton>
+      <SiteButton variant="secondary" render={<a href="/docs/components" />}>
+        Browse components
+      </SiteButton>
+    </SiteHero>
+  )
+}
+
+const facts: { icon: IconSvgElement; title: string; text: string }[] = [
+  {
+    icon: SlidersHorizontalIcon,
+    title: "Decided for you",
+    text: "One blue, pure greys, soft corners. What can be changed is a pill, and rows need no lines. You think about your product instead.",
+  },
+  {
+    icon: CheckListIcon,
+    title: "Finished to the last state",
+    text: "Light and dark, keyboard and screen reader, desk and phone, left to right and right to left. Loading, empty and wrong, too.",
+  },
+  {
+    icon: SparklesIcon,
+    title: "Made to be read by agents",
+    text: "Rules, props and samples come inside the package. Your agent reads the version you have, not what it remembers.",
+  },
+]
+
+export function Landing() {
+  return (
+    <TooltipProvider>
+      <SiteHeader
+        logo={logo}
+        solidAfter={120}
+        nav={
+          <SiteNav>
+            {links.map(([label, href]) => (
+              <SiteNavLink key={label} href={href}>
+                {label}
+              </SiteNavLink>
+            ))}
+          </SiteNav>
+        }
+        actions={
+          <>
+            <ThemeButton />
+            <Button variant="secondary" size="sm" render={<a href="/docs" />}>
+              Get started
+            </Button>
+          </>
+        }
+        menu={links.map(([label, href]) => (
+          <a key={label} href={href} className="rounded-lg px-2 py-2 focus-glow hover:bg-muted">
+            {label}
+          </a>
+        ))}
+      />
+      <main>
+        <Hero />
+        <SiteSection spacing="top" className="overflow-x-clip">
+          <SiteSectionHeader
+            className="mb-10"
+            title="Dense, and still calm."
+            muted="Try it."
+            description="Lists, boards, calendars and conversations that belong together. This is the real thing: open an order, drag a card, draw an appointment."
+          />
+          <Live />
+        </SiteSection>
+        <SiteSection spacing="top">
+          <div className="grid gap-x-10 gap-y-10 md:grid-cols-3 lg:px-6">
+            {facts.map(({ icon, title, text }) => (
+              <div key={title} className="vstack icons-20 items-start">
+                <Icon icon={icon} />
+                <h3 className="mt-4 text-base/6 font-medium">{title}</h3>
+                <p className="mt-1 max-w-sm text-base/6 text-pretty text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+        </SiteSection>
+        <SiteSection spacing="both">
+          <div className="-mx-3 vstack items-center rounded-4xl bg-desk px-4 py-16 text-center sm:py-24 lg:mx-0">
+            <Display size="40">Start with one prompt</Display>
+            <p className="mt-4 max-w-md text-base/6 text-pretty text-strong-foreground">
+              Your agent installs the package, reads how it works, and shows you the first button.
+            </p>
+            <AgentCard className="mt-10 w-full max-w-2xl" />
+            <p className="mt-10 text-sm text-muted-foreground">Or do it yourself</p>
+            <Install packages="ordinalui" className="mt-3 max-w-2xl text-start" />
+            <SiteAction variant="ghost" className="mt-6" render={<a href="/docs" />}>
+              Read the documentation
+            </SiteAction>
+          </div>
+        </SiteSection>
+      </main>
+      <footer className="px-(--site-gutter)">
+        <div className="mx-auto hstack w-full max-w-site flex-wrap justify-between gap-x-6 gap-y-4 pb-10 text-sm text-muted-foreground lg:px-6">
+          {logo}
+          <nav aria-label="Footer" className="hstack gap-6">
+            {links.map(([label, href]) => (
+              <a key={label} href={href} className="rounded-sm focus-glow hover:text-foreground">
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </footer>
+    </TooltipProvider>
+  )
+}
