@@ -41,6 +41,8 @@ function MessageAvatar({ className, ...props }: Div) {
       data-slot="message-avatar"
       className={cn(
         "grid min-w-8 shrink-0 place-items-center self-end overflow-hidden rounded-full bg-muted group-has-data-[slot=message-footer]/message:-translate-y-8",
+        // An avatar has a shape of its own.
+        "has-data-[slot=avatar]:overflow-visible has-data-[slot=avatar]:rounded-none has-data-[slot=avatar]:bg-transparent",
         className
       )}
       {...props}

@@ -59,9 +59,10 @@ function Pick<Value extends string>({
 
 type Props = { order: Order; onChange?: (patch: Partial<Order>) => void }
 
-export const StagePill = ({ order, onChange }: Props) => (
+export const StagePill = ({ order, onChange, compact }: Props & { compact?: boolean }) => (
   <Pick
     name="Stage"
+    compact={compact}
     value={order.stage}
     color={(stage) => stages[stage].color}
     options={steps}

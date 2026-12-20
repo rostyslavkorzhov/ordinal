@@ -155,7 +155,8 @@ function DataListRow({
       data-current={current || undefined}
       data-selected={selected || undefined}
       className={cn(
-        "group/list-row relative hstack min-w-0 gap-2.5 row-ground",
+        // What lies above the button stays inside the row, and below the heading that stays in view.
+        "group/list-row relative isolate hstack min-w-0 gap-2.5 row-ground",
         line ? "h-9 ps-2.5 pe-3" : "min-h-11 px-3 py-2",
         // Only a row that opens something answers to the pointer.
         !onOpen && "[--row-hover:var(--row,transparent)]",

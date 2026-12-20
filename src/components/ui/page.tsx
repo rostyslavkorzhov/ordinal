@@ -83,7 +83,8 @@ const layouts = {
   /** The whole width, with 16px around it and between the blocks. */
   full: "gap-4 overflow-y-auto px-(--page-inset,--spacing(4)) py-4 [scroll-timeline:--page-scroll_block] *:shrink-0",
   /** For rows, which have a ground of their own. 8px around them, so that their words line up with the header. */
-  list: `gap-2 overflow-y-auto px-(--page-inset,--spacing(2)) py-2 [scroll-timeline:--page-scroll_block] *:shrink-0 ${inLine}`,
+  // The 8px at the top scroll away. Then no row shows above a heading that stays in view.
+  list: `gap-2 overflow-y-auto px-(--page-inset,--spacing(2)) pb-2 [scroll-timeline:--page-scroll_block] before:h-0 *:shrink-0 ${inLine}`,
   /** Text at a readable 42rem, in the middle. */
   centered:
     "gap-4 overflow-y-auto p-4 pt-10 pb-[30vh] [scroll-timeline:--page-scroll_block] *:mx-auto *:w-full *:max-w-2xl *:shrink-0 print:pt-0 print:pb-0",

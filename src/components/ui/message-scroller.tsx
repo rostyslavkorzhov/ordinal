@@ -134,6 +134,10 @@ function createScroller(settings: Settings) {
     if (!viewport) return
     if (travels) {
       if (Math.abs(wanted() - viewport.scrollTop) < 1) settle()
+    } else if (own > viewport.scrollHeight - viewport.clientHeight + 1) {
+      // Something has folded up, and the browser had to go back with it. That was not the reader.
+      makeRoom()
+      settle()
     } else if (Math.abs(viewport.scrollTop - own) >= 1) {
       stays = settings.follow && below() <= near ? "end" : hold(inView()[0])
       own = viewport.scrollTop

@@ -154,7 +154,7 @@ export function Landing() {
             className="mb-10"
             title="Dense, and still calm."
             muted="Try it."
-            description="Lists, boards, calendars and conversations that belong together. This is the real thing: open an order, drag a card, draw an appointment."
+            description="A small workshop with five pages and one set of orders. What you change in one place shows in all the others."
           />
           <Live />
         </SiteSection>

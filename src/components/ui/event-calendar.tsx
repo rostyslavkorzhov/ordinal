@@ -603,7 +603,7 @@ function EventCalendar({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="@max-[30rem]/calendar:aspect-square @max-[30rem]/calendar:p-0"
+                    className="@max-[30rem]/calendar:aspect-square @max-[30rem]/calendar:p-0!"
                     onClick={() => setDate(today)}
                   />
                 }
@@ -826,7 +826,14 @@ function EventItem({
     : [formatTime(event.start, calendar), `– ${formatTime(event.end, calendar)}`]
   if (part) times.push(`· ${calendar.labels.part(part.day, part.days)}`)
   const lines = titleLines((event.end.getTime() - event.start.getTime()) / 60_000, Boolean(event.person))
-  const face = end ?? (event.person && <Face person={event.person} />)
+  // In a narrow piece of a day the face leaves, so that a word does not have to break.
+  const face =
+    end ??
+    (event.person && (
+      <span className="contents @max-[6.75rem]/entry:hidden">
+        <Face person={event.person} />
+      </span>
+    ))
   const lock = event.locked && <Icon icon={SquareLock02Icon} className="size-2.5 shrink-0" />
   const source = typeof event.locked === "string" && event.locked
 
@@ -918,7 +925,8 @@ function EventItem({
               </span>
             ))}
           </span>
-          {source && (
+          {/* It takes the place of a second line of the title. */}
+          {source && lines > 1 && (
             <span dir="auto" className="w-full truncate text-match-parent font-normal opacity-70 sm:text-[11px]">
               {source}
             </span>
@@ -1748,7 +1756,7 @@ function DayBlock({
       )}
       <div
         // Entries with the keyboard focus and one that is carried come to the front.
-        className="absolute z-(--depth) px-0.5 pb-1 focus-within:z-30 has-data-dragging:z-30"
+        className="@container/entry absolute z-(--depth) px-0.5 pb-1 focus-within:z-30 has-data-dragging:z-30"
         style={{ ...across, top, height: `max(24px, ${height})`, "--depth": 10 + depth } as React.CSSProperties}
         onPointerEnter={days || event.window ? (pointer) => link(pointer.currentTarget, true) : undefined}
         onPointerLeave={days || event.window ? (pointer) => link(pointer.currentTarget, false) : undefined}
