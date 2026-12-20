@@ -100,7 +100,8 @@ function Hero() {
         <Button
           variant="outline"
           size="icon"
-          className="motion-reduce:hidden"
+          // Up by the credit and the space above it, so that it is level with the buttons
+          className="motion-reduce:hidden sm:mb-11"
           aria-label={stopped ? "Play the film" : "Stop the film"}
           onClick={() => setStopped((now) => !now)}
         >
