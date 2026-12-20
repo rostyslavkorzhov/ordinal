@@ -26,6 +26,7 @@ const program = ts.createProgram(files, {
   ...options,
   noEmit: false,
   allowImportingTsExtensions: false,
+  incremental: false,
   tsBuildInfoFile: undefined,
   declaration: true,
   rootDir: source,

@@ -15,6 +15,13 @@ test.each([
   expect(run).not.toThrow()
 })
 
+test("the check before a push and the one on GitHub know every kind of test", () => {
+  const kinds = [...read("vitest.config.ts").matchAll(/\bname: "([^"]+)"/g)].map(([, name]) => name)
+  expect(kinds).toContain("right to left")
+  for (const file of ["scripts/check.mjs", ".github/workflows/check.yml"])
+    expect(kinds.filter((name) => name !== "website" && !read(file).includes(name))).toEqual([])
+})
+
 test("the package has one name and one version", () => {
   const { name, version } = json("package.json")
   expect(packageName).toBe(name)

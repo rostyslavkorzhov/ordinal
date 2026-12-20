@@ -36,7 +36,7 @@ Everybody works on `main`. There are no branches and no pull requests for now.
 | ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------- |
 | While you work   | Nothing by itself. `npm test button` tests one component and its page, `npm test` everything that is new     | Seconds         |
 | With `git push`  | `npm run check`: types, format, rules and tests of the commits that go out. If something is wrong, they stay | 10 to 20 s      |
-| After every push | GitHub runs `npm run check:all`: every test and every page in every situation, and builds both               | In its own time |
+| After every push | GitHub runs `npm run check:all`: every test and every page in every situation, and builds both               | About 5 minutes |
 
 - The check before a push looks at a copy of the commits in `.check`. What is not committed does not count, so nobody is
   stopped by something another person has not finished. Two who push at the same time take turns.

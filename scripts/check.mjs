@@ -130,7 +130,8 @@ const run = (title, program, args, env) =>
   new Promise((done) => {
     const start = performance.now()
     let said = ""
-    const child = spawn(resolve("node_modules/.bin", program), args, { cwd: folder, env: { ...process.env, ...env } })
+    const file = program === "npm" ? program : resolve("node_modules/.bin", program)
+    const child = spawn(file, args, { cwd: folder, env: { ...process.env, ...env } })
     for (const stream of [child.stdout, child.stderr]) stream.on("data", (text) => (said += text))
     child.on("close", (status) => {
       console.log(`${status ? "✗" : "✓"} ${title}, ${((performance.now() - start) / 1000).toFixed(1)} s`)
@@ -201,6 +202,8 @@ if (onlyTests) {
     run("Format", "prettier", ["--check", "--ignore-unknown", "--no-error-on-unmatched-pattern", ...files]),
     code.length ? run("Rules", "eslint", ["--no-warn-ignored", ...code]) : true,
     runTests(testsOf(files), ["tests/files"]),
+    // Other changes have no way to break it.
+    files.some((file) => /^(scripts\/|tsconfig|package)/.test(file)) ? run("Package", "npm", ["run", "build"]) : true,
   ])
   fine = !results.includes(false)
 }
