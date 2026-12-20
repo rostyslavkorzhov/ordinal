@@ -4,6 +4,9 @@ export const name = "Ordinal"
 export const website = "https://ordinalui.vercel.app"
 export const repository = "https://github.com/rostyslavkorzhov/ordinal"
 
+/** Who designed and built it. */
+export const author = { name: "Rostyslav Korzhov", website: "https://rostyslav-net.vercel.app" }
+
 /** The sign behind a number that gives things their order, as in 1º. public/favicon.svg is the same drawing. */
 export function Mark({ className }: { className?: string }) {
   return (

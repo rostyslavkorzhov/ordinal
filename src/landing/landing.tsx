@@ -18,10 +18,11 @@ import { SiteSection, SiteSectionHeader } from "@/components/site/section"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { Icon, type IconSvgElement } from "@/components/ui/icon"
+import { Link } from "@/components/ui/link"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Display } from "@/components/ui/typography"
 import { AgentCard } from "@/gallery/agents"
-import { Mark, name, repository } from "@/gallery/brand"
+import { author, Mark, name, repository } from "@/gallery/brand"
 import { Install } from "@/gallery/install"
 import { GitHubButton } from "@/gallery/marks"
 
@@ -43,6 +44,18 @@ const logo = (
     {name}
   </a>
 )
+
+/** Who made it, in the first screen and at the foot of the page. */
+function Credit({ variant }: Pick<React.ComponentProps<typeof Link>, "variant">) {
+  return (
+    <>
+      Designed and built by{" "}
+      <Link variant={variant} href={author.website} className="whitespace-nowrap">
+        {author.name}
+      </Link>
+    </>
+  )
+}
 
 /** Changes between light and dark. Both icons are there, so the server does not have to know which one it is. */
 function ThemeButton() {
@@ -76,7 +89,11 @@ function Hero() {
       className="min-h-[clamp(40rem,100svh,68rem)] bg-background"
       media={<Film paused={stopped || away} />}
       title="The design system for complex systems"
-      description="Minimal and opinionated. 152 React components for software that people work in all day."
+      description={
+        <>
+          Minimal and opinionated. 152 React components for software that people work in all day. <Credit />.
+        </>
+      }
       control={
         <Button
           variant="outline"
@@ -186,7 +203,12 @@ export function Landing() {
       </main>
       <footer className="px-(--site-gutter)">
         <div className="mx-auto hstack w-full max-w-site flex-wrap justify-between gap-x-6 gap-y-4 pb-10 text-sm text-muted-foreground lg:px-6">
-          {logo}
+          <div className="hstack flex-wrap gap-x-6 gap-y-2">
+            {logo}
+            <p>
+              <Credit variant="muted" />
+            </p>
+          </div>
           <nav aria-label="Footer" className="hstack gap-6">
             {links.map(([label, href]) => (
               <a key={label} href={href} className="rounded-sm focus-glow hover:text-foreground">
