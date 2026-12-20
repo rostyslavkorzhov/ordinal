@@ -40,20 +40,24 @@ const server = await createServer({
 })
 const { pages, name, website } = await server.ssrLoadModule("/src/pages.tsx")
 
+/** Where the website is online. Vercel knows, and as long as the domain is not connected that is another address. */
+const online = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const home = online ? `https://${online}` : website
+
 const head = ({ address, title, description, markdown, hidden, modules }) => [
   `<title>${escaped(title)}</title>`,
   tag("meta", { name: "description", content: description }),
   ...(hidden
     ? [tag("meta", { name: "robots", content: "noindex" })]
     : [
-        tag("link", { rel: "canonical", href: website + address.replace(/^\/$/, "") }),
+        tag("link", { rel: "canonical", href: home + address.replace(/^\/$/, "") }),
         ...Object.entries({
           type: "website",
           site_name: name,
           title,
           description,
-          url: website + address.replace(/^\/$/, ""),
-          image: `${website}/og.png`,
+          url: home + address.replace(/^\/$/, ""),
+          image: `${home}/og.png`,
           "image:width": "2400",
           "image:height": "1260",
           "image:alt": "Ordinal, the design system for complex systems",
@@ -82,7 +86,7 @@ for (const page of pages) {
 }
 await server.close()
 
-const listed = pages.filter((page) => !page.hidden).map((page) => website + page.address.replace(/^\/$/, ""))
+const listed = pages.filter((page) => !page.hidden).map((page) => home + page.address.replace(/^\/$/, ""))
 writeFileSync(
   join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -91,6 +95,6 @@ ${listed.map((address) => `  <url><loc>${address}</loc></url>`).join("\n")}
 </urlset>
 `
 )
-writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${website}/sitemap.xml\n`)
+writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${home}/sitemap.xml\n`)
 
 console.log(`${pages.length} pages, ${Math.round(size / 1e6)} MB in ${out}/`)

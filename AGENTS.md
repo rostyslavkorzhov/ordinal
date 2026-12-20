@@ -27,5 +27,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It says which files belong to a c
 - When GitHub has commits you do not have, it turns the push down: `git pull origin main`, and push once more. Never
   `git stash`, `git restore .` or `git reset --hard`: they take away what others are in the middle of. If the pull stops
   because of such a file, say so and leave it.
+- Every push also updates the website, https://ordinalui.vercel.app. If its build fails, the old one stays online.
 - GitHub tests everything after the push. Do not wait for it, and leave `npm run check:all` to it.
 - Before a new task look once at `gh run list --branch main --limit 1`. If it failed, that comes first.
