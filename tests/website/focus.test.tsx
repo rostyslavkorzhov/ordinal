@@ -1,8 +1,9 @@
 import { expect, test } from "vitest"
 
-import { load, pages } from "@/gallery/source"
+import { load } from "@/gallery/source"
 
 import { press, settled, show } from "../support/browser"
+import { pages } from "../support/pages"
 
 const stops = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=true]"
 

@@ -1,9 +1,10 @@
 import { expect, test } from "vitest"
 
-import { load, pages } from "@/gallery/source"
+import { load } from "@/gallery/source"
 
 import { problems } from "../support/axe"
-import { complaints, show, wait } from "../support/browser"
+import { complaints, settled, show, wait } from "../support/browser"
+import { pages } from "../support/pages"
 
 /** Elements that stick out to the side of a sample, unless something around them scrolls or cuts them off. */
 function sticking(sample: HTMLElement) {
@@ -49,6 +50,8 @@ const hardCut = (sample: HTMLElement) =>
 test.each(pages)("$title", async (page) => {
   await load(page)
   const padding = innerWidth < 500 ? 16 : 24
+  // The first time somebody comes, the font arrives after the words.
+  document.body.style.fontFamily = "Georgia"
   const { container } = await show(
     page.demos.map(({ id, Component }) => (
       <section key={id} data-demo={id} style={{ padding }}>
@@ -56,7 +59,11 @@ test.each(pages)("$title", async (page) => {
       </section>
     ))
   )
-  await wait(200)
+  await settled()
+  document.body.style.fontFamily = ""
+  await settled()
+  // A chart draws itself when it knows its size, and then it grows.
+  if (container.querySelector(".recharts-responsive-container")) await wait(200)
   const found: string[] = []
   const { scrollWidth, clientWidth } = document.documentElement
   if (scrollWidth > clientWidth) found.push(`the page scrolls sideways: ${scrollWidth} in ${clientWidth}`)

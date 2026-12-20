@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Only the newest commit of a branch is interesting. It contains the ones before.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,6 +27,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Now and then a browser cannot read a script that is fine (https://github.com/vitest-dev/vitest/issues/11560).
       # A real mistake fails both times.
-      - run: npm run check || npm run check
+      - run: npm run check:all || npm run check:all
       - run: npm run build
       - run: npm run site

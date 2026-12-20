@@ -60,11 +60,13 @@
     "prepack": "npm run build",
     "site": "tsc -b && node scripts/build-site.mjs",
     "preview": "vite preview",
-    "test": "vitest run",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "test": "node scripts/check.mjs --tests",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "check": "npm run typecheck && npm run lint && prettier --check . && npm test"
+    "check": "node scripts/check.mjs",
+    "check:all": "npm run typecheck && npm run lint && prettier --check . && vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

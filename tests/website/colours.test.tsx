@@ -1,8 +1,9 @@
 import { expect, test } from "vitest"
 
-import { load, pages } from "@/gallery/source"
+import { load } from "@/gallery/source"
 
 import { settled, show } from "../support/browser"
+import { pages } from "../support/pages"
 
 const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
 
@@ -43,7 +44,7 @@ const weakened = (container: HTMLElement) =>
 const properties = ["backgroundColor", "backgroundImage", "borderTopColor", "boxShadow", "color"] as const
 
 // The greys of a page are pure. With a little blue in them, all of it would look like a pale version of what is chosen.
-test.skipIf(matchMedia("(forced-colors: active)").matches).each(pages)("$title", async (page) => {
+test.each(pages)("$title", async (page) => {
   await load(page)
   const { container } = await show(
     page.demos.map(({ id, Component }) => (

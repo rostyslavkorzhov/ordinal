@@ -1,10 +1,11 @@
 import { expect, test } from "vitest"
 import { userEvent } from "vitest/browser"
 
-import { load, pages } from "@/gallery/source"
+import { load } from "@/gallery/source"
 
 import { problems } from "../support/axe"
 import { complaints, settled, show } from "../support/browser"
+import { pages } from "../support/pages"
 
 const triggers = "button[aria-haspopup]:not([aria-haspopup=false]), [role=combobox]:not([cmdk-input])"
 const popups = "[role=menu], [role=listbox], [role=dialog], [role=alertdialog], [data-slot=combobox-content]"

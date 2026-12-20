@@ -6,6 +6,10 @@ declare module "vitest" {
   interface ProvidedContext {
     theme?: "light" | "dark"
     dir?: "ltr" | "rtl"
+    /** Only these pages of the documentation. */
+    pages?: string[]
+    /** The checks that go through pages in this situation. */
+    sweeps?: string[]
   }
 }
 

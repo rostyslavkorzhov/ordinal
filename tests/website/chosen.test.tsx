@@ -1,8 +1,9 @@
 import { expect, test } from "vitest"
 
-import { load, pages } from "@/gallery/source"
+import { load } from "@/gallery/source"
 
 import { settled, show } from "../support/browser"
+import { pages } from "../support/pages"
 
 const chosen =
   "[aria-selected=true], [aria-checked=true], [aria-pressed=true], [aria-current]:not([aria-current=false])"
@@ -28,7 +29,7 @@ const look = (element: Element): string =>
     .join("\n")
 
 // In high contrast the system takes away all backgrounds and shadows. What is chosen must still look chosen.
-test.runIf(matchMedia("(forced-colors: active)").matches).each(pages)("$title", async (page) => {
+test.each(pages)("$title", async (page) => {
   await load(page)
   const found: string[] = []
   for (const { id, Component } of page.demos) {

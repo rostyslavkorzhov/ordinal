@@ -26,7 +26,23 @@ is right when it has behaviour or rules of its own and at least two places need 
 - It stands still for people who have asked for less motion.
 - In high contrast one can still see what is chosen. See `src/styles/forced-colors.css`.
 - All words in it can be changed from outside, and words without room end in “…”.
-- `npm run check` is silent. GitHub runs the same for every pull request.
+- It is on `main`, and GitHub has nothing to say about it.
+
+## What is tested when
+
+Everybody works on `main`. There are no branches and no pull requests for now.
+
+| When             | What runs                                                                                                    | How long        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------- |
+| While you work   | Nothing by itself. `npm test button` tests one component and its page, `npm test` everything that is new     | Seconds         |
+| With `git push`  | `npm run check`: types, format, rules and tests of the commits that go out. If something is wrong, they stay | 10 to 20 s      |
+| After every push | GitHub runs `npm run check:all`: every test and every page in every situation, and builds both               | In its own time |
+
+- The check before a push looks at a copy of the commits in `.check`. What is not committed does not count, so nobody is
+  stopped by something another person has not finished. Two who push at the same time take turns.
+- A change that reaches many components, such as one in `src/styles`, is tested on eight pages that have a bit of
+  everything. GitHub looks at the others.
+- `git push --no-verify` leaves the check out, for the case that it is the check that is wrong.
 
 If a test file cannot even be loaded and the message is a `SyntaxError`, run it again. That is an [open
 mistake](https://github.com/vitest-dev/vitest/issues/11560) of the test runner and happens now and then.
@@ -75,7 +91,7 @@ stays for one more version. Every change that somebody can see or has to know ge
 ## A new version
 
 1. Write the number into `package.json` and what has changed into `CHANGELOG.md`.
-2. `npm run check`, and merge it into `main`.
+2. Push it, and wait until GitHub has checked it.
 3. Make a release on GitHub. Its tag is `v` and the number, such as `v0.2.0`. A workflow builds the package and publishes
    it on npm.
 

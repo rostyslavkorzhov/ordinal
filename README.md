@@ -64,15 +64,16 @@ props. A switch called Inspect shows sizes, distances and tokens.
 | The documentation and its menu                  | `src/gallery`, `src/gallery/menu.ts`                                       |                  |
 | The landing page                                | `src/landing`                                                              |                  |
 
-| Command          | What it does                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| `npm run dev`    | The website while you work on it                                                       |
-| `npm run check`  | Types, lint, format and all tests. Run it before you hand something in.                |
-| `npm test`       | Only the tests. Add `-- --project files` for the quick ones.                           |
-| `npm run tokens` | Stylesheets, the list of tokens for code, and two files for Figma                      |
-| `npm run docs`   | Props, rules and guides, for the documentation and as text                             |
-| `npm run build`  | The package, in `dist`                                                                 |
-| `npm run site`   | The website, in `dist-site`. Every page is a file that can be read without JavaScript. |
+| Command             | What it does                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`       | The website while you work on it                                                         |
+| `npm test button`   | The tests of one component and its page, in seconds. Without a name: of all that is new  |
+| `npm run check`     | Types, format, rules and tests of the commits that are not on GitHub. `git push` runs it |
+| `npm run check:all` | Everything. GitHub runs it after every push                                              |
+| `npm run tokens`    | Stylesheets, the list of tokens for code, and two files for Figma                        |
+| `npm run docs`      | Props, rules and guides, for the documentation and as text                               |
+| `npm run build`     | The package, in `dist`                                                                   |
+| `npm run site`      | The website, in `dist-site`. Every page is a file that can be read without JavaScript.   |
 
 The tests need a browser once: `npx playwright install chromium`.
 

@@ -13,4 +13,15 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It says which files belong to a c
   - `dist`: `npm run build`, and `dist-site`: `npm run site`
 - Colours, sizes and distances come from the tokens. Do not change them in passing: say what you would change and why.
   `docs/accessibility.md` lists the weak contrasts that are known.
-- Finish with `npm run check`.
+
+## How work gets in
+
+- Everybody works on `main`, in this folder. No branches, no worktrees, no pull requests, and no question about them.
+- Do not run tests after every change. While you work there is `npm test button`: one component and its page, in seconds.
+- When a task is done, commit your own files by name and push: `git add <files> && git commit <files> -m "…"`, then
+  `git push`. Never `git add .` or `git commit -a`: others may be in the middle of something in the same folder.
+- `git push` checks the commits by itself, types, format, rules and the tests that belong to them, and stops when
+  something is wrong. Mend it, commit, push again. Do not run the same checks by hand before. When somebody else is
+  pushing it waits, and may ask you to push once more.
+- GitHub tests everything after the push. Do not wait for it, and leave `npm run check:all` to it.
+- Before a new task look once at `gh run list --branch main --limit 1`. If it failed, that comes first.

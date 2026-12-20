@@ -33,7 +33,7 @@ const literal = (value) => {
   return oklchToHex(L / 100, C, H)
 }
 const palette = { white: "#ffffff", black: "#000000" }
-for (const [, name, L, C, H] of readFileSync("node_modules/tailwindcss/theme.css", "utf8").matchAll(
+for (const [, name, L, C, H] of readFileSync(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8").matchAll(
   /--color-([a-z]+-\d+):\s*oklch\(([\d.]+)%?\s+([\d.]+)\s+([\d.]+|none)\)/g
 ))
   palette[name] = oklchToHex(+L > 1 ? +L / 100 : +L, +C, +H || 0)
