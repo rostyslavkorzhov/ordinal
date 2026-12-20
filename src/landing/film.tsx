@@ -46,13 +46,17 @@ const scenes: { Scene: () => React.ReactNode; look: Point; phone: Point; from: s
   },
 ]
 
-/** The invented workshop again, filmed by a camera that never quite stops. It is for the eye only. */
+/**
+ * The invented workshop again, filmed by a camera that never quite stops. It is for the eye only. The words in it are
+ * English, so a scene runs from left to right on every page.
+ */
 export function Film({ paused }: { paused: boolean }) {
   return (
     <div inert aria-hidden className="film" data-paused={paused || undefined}>
       {scenes.map(({ Scene, look: [x, y], phone: [nearX, nearY], from, to }, nr) => (
         <div
           key={nr}
+          dir="ltr"
           className="film-scene"
           style={
             {

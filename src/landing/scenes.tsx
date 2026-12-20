@@ -11,6 +11,7 @@ import {
 
 import { due, money, orders, people, stages, steps, type Order } from "@/components/samples/data"
 import { Face, StageMark } from "@/components/samples/order-pills"
+import { ActionBarSeparator } from "@/components/ui/action-bar"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { ChainOfThoughtStep } from "@/components/ui/chain-of-thought"
@@ -52,6 +53,9 @@ const Ground = ({ className, ...props }: React.ComponentProps<"div">) => (
 )
 
 export type Point = [x: number, y: number]
+
+/** So many pixels of the picture. */
+const px = (value: number) => `calc(${value} * var(--px))`
 
 /** When something happens: so many seconds after the scene has begun. */
 const after = (seconds: number, more?: Record<string, string | number>) =>
@@ -97,20 +101,25 @@ const Pointer = ({ className, ...props }: React.ComponentProps<"svg">) => (
 /** When something sets off to its new place, and when it is put down there. */
 const [leaves, lands] = [0.7, 2.7]
 
-/** Something that somebody carries to its place and puts down there. `from` is how far away it is at first. */
+/**
+ * Something that somebody carries to its place and puts down there. It is laid out in that place from the beginning, by the
+ * same rules as what is around it, so it lands there to the pixel in every browser. `from` is how far away it is at first.
+ * Everything around it has to be `film-open`.
+ */
 const Carried = ({
   className,
-  at,
+  style,
   from: [x, y],
   children,
-}: Pick<React.ComponentProps<"div">, "className" | "children"> & { at: Point; from: Point }) => (
-  <Raised at={at} height={80} className="film-land" style={after(lands)}>
-    <div className={cn("film-carry relative", className)} style={after(leaves, { "--dx": x, "--dy": y })}>
+}: Pick<React.ComponentProps<"div">, "className" | "style" | "children"> & { from: Point }) => (
+  <div className={cn("film-land absolute", className)} style={{ ...after(lands, { "--height": 80 }), ...style }}>
+    <div className="film-carry relative size-full rounded-inherit" style={after(leaves, { "--dx": x, "--dy": y })}>
       <span className="film-out absolute inset-0 rounded-inherit shadow-floating" style={after(lands)} />
       {children}
-      <Pointer className="absolute end-10 bottom-6" />
+      {/* On a phone the far end of it is out of the picture. */}
+      <Pointer className="absolute end-28 bottom-6 sm:end-10" />
     </div>
-  </Raised>
+  </div>
 )
 
 /** One line of the list. */
@@ -188,23 +197,25 @@ export const Orders = () => (
         ))}
       </div>
     </Ground>
-    <Raised at={[400, 372]} phone={[166, 372]} height={70}>
+    {/* It floats right under the two lines, where the next stage begins. So it covers nothing. */}
+    <Raised at={[400, 348]} phone={[166, 348]} height={70}>
       <div
         className="film-in hstack gap-0.5 rounded-2xl ground-popover p-1 text-sm whitespace-nowrap shadow-raised ring-1 ring-popover-border"
         style={after(ticks[0] + 0.2)}
       >
-        <span className="hstack gap-1 px-2.5">
-          <b className="h-lh overflow-clip font-medium">
+        <span className="hstack gap-1.5 px-2 font-medium">
+          <span className="h-lh overflow-clip tabular-nums">
             <span className="film-roll block" style={after(ticks[1], { "--to": 1 })}>
               <span className="block">1</span>
               <span className="block">2</span>
             </span>
-          </b>
+          </span>
           <span className="text-muted-foreground">selected</span>
         </span>
         <Button variant="ghost" size="icon">
           <Icon icon={Cancel01Icon} />
         </Button>
+        <ActionBarSeparator />
         <Button variant="ghost">
           Assign <Kbd>A</Kbd>
         </Button>
@@ -247,7 +258,7 @@ export const Assistant = () => {
       </Raised>
       <Raised at={[322, 244]} phone={[150, 244]} height={100}>
         <div
-          className="film-in w-78 rounded-3xl ground-popover p-4 text-sm shadow-floating ring-1 ring-popover-border"
+          className="film-in w-82 rounded-3xl ground-popover p-4 text-sm shadow-floating ring-1 ring-popover-border"
           style={after(2.1)}
         >
           <p className="font-medium">Hand two orders to Amara?</p>
@@ -342,7 +353,8 @@ export const Figures = () => (
         </div>
       </Tile>
     </Raised>
-    <Raised at={[556, 152]} phone={[386, 152]} height={110}>
+    {/* It stands over the bar of September. They are at different heights, so it drifts by a few pixels around its middle. */}
+    <Raised at={[503, 179]} phone={[333, 179]} height={110}>
       <div
         className="film-in rounded-2xl ground-popover px-3.5 py-2.5 text-sm whitespace-nowrap shadow-floating ring-1 ring-popover-border"
         style={after(1.5)}
@@ -417,9 +429,12 @@ const Card = ({ order, ...props }: Pick<React.ComponentProps<"div">, "className"
       <Face person={order.person} />
     </KanbanCardHeader>
     <KanbanCardTitle>{order.title}</KanbanCardTitle>
+    {/* The date has a line of its own. On the one before it there is only just room for it, or only just not. */}
     <KanbanCardFields>
-      <StageChip order={order} />
-      <Chip>{order.customer}</Chip>
+      <span className="flex w-full gap-1">
+        <StageChip order={order} />
+        <Chip>{order.customer}</Chip>
+      </span>
       <DueChip order={order} />
     </KanbanCardFields>
     <KanbanCardFooter>{money(order.total)}</KanbanCardFooter>
@@ -428,37 +443,44 @@ const Card = ({ order, ...props }: Pick<React.ComponentProps<"div">, "className"
 
 /** The second order that waits for its test ride. On the board it is still on its way there. */
 const [, moved] = inStage("review")
+const carried: Order = { ...moved, stage: "progress" }
+
+/** While the card is over the next column, the board says where it will land, like every board. */
+const Target = ({ className }: { className: string }) => (
+  <span className="film-out absolute inset-0" style={after(lands)}>
+    <span className={cn("film-in absolute", className)} style={after(1.4)} />
+  </span>
+)
 
 /** A board, and a card that somebody carries to the next column. */
 export const Board = () => {
   const landed = after(lands + 0.4, { "--quick": 20 })
   return (
-    <>
-      <Ground className="flex gap-3 p-4">
-        {steps.map((stage) => {
-          const cards = inStage(stage).filter((order) => order !== moved)
-          const next = stage === moved.stage
-          const header = { icon: <StageMark stage={stage} />, name: stages[stage].label }
-          return (
-            // The next column has room for one more from the beginning.
-            <KanbanColumn key={stage} className={next ? "relative h-95.5" : undefined}>
+    <Ground className="film-open flex gap-3 p-4">
+      {steps.map((stage) => {
+        const cards = inStage(stage).filter((order) => order !== moved)
+        const next = stage === moved.stage
+        const header = { icon: <StageMark stage={stage} />, name: stages[stage].label }
+        return (
+          // The card that comes to the next column floats over all the others.
+          <div key={stage} className={cn("relative self-start", next && "film-open z-1")}>
+            <KanbanColumn className="relative isolate">
               <KanbanColumnHeader {...header} count={cards.length} />
               <KanbanColumnContent>
                 {cards.map((order) => (
                   <Card key={order.id} order={order} />
                 ))}
+                {/* It has room for one more from the beginning: the same card, which nobody can see. */}
+                {next && (
+                  <div className="relative">
+                    <Card order={moved} className="invisible" />
+                    <Target className="inset-x-0 -top-1.25 h-0.5 rounded-full bg-interactive" />
+                  </div>
+                )}
               </KanbanColumnContent>
               {next && (
                 <>
-                  {/* While the card is over it, it says where it will land, like every board. */}
-                  <span className="film-out absolute inset-0" style={after(lands)}>
-                    <span
-                      className="film-in absolute inset-0 rounded-3xl ring-2 ring-interactive/40 ring-inset"
-                      style={after(1.4)}
-                    >
-                      <span className="absolute inset-x-2 top-51.5 h-0.5 rounded-full bg-interactive" />
-                    </span>
-                  </span>
+                  <Target className="inset-0 rounded-3xl ring-2 ring-interactive/40 ring-inset" />
                   {/* Then it has one more. */}
                   <KanbanColumnHeader
                     {...header}
@@ -469,15 +491,17 @@ export const Board = () => {
                 </>
               )}
             </KanbanColumn>
-          )
-        })}
-      </Ground>
-      <Carried at={[624, 227]} from={[-240, -117]} className="w-68 rounded-xl">
-        <Card order={{ ...moved, stage: "progress" }} className="border-popover-border" />
-        {/* The same card once more, in its new stage. It covers the one that has been carried. */}
-        <Card order={moved} className="film-in absolute inset-0" style={landed} />
-      </Carried>
-    </>
+            {next && (
+              <Carried className="inset-x-2 bottom-2 rounded-xl" from={[-240, -117]}>
+                <Card order={carried} className="border-popover-border" />
+                {/* The same card once more, in its new stage. It covers the one that has been carried. */}
+                <Card order={moved} className="film-in absolute inset-0" style={landed} />
+              </Carried>
+            )}
+          </div>
+        )
+      })}
+    </Ground>
   )
 }
 
@@ -497,65 +521,65 @@ const appointment = (
   color,
   person: people[person],
 })
-const week: [number, CalendarEvent][] = [
-  [0, appointment("Plan the week", 0, 9, 9.75, "gray", 0)],
-  [0, appointment("Repair course", 0, 11, 13.5, "violet", 2)],
-  [1, appointment("Brake bleed", 1, 8.5, 10, "teal", 1)],
-  [1, appointment("Build two wheels", 1, 10.5, 12.5, "teal", 2)],
-  [2, appointment("Fleet bikes", 2, 10, 13, "teal", 1)],
-  [3, appointment("Pick-up at the school", 3, 8, 9.5, "amber", 4)],
-  [3, appointment("Call Halden Couriers", 3, 13, 13.75, "violet", 0)],
-  [4, appointment("Deliver the cargo bike", 4, 9.5, 11, "amber", 4)],
-  [4, appointment("Test rides", 4, 12, 14, "emerald", 2)],
+const week = [
+  appointment("Plan the week", 0, 9, 9.75, "gray", 0),
+  appointment("Repair course", 0, 11, 13.5, "violet", 2),
+  appointment("Brake bleed", 1, 8.5, 10, "teal", 1),
+  appointment("Build two wheels", 1, 10.5, 12.5, "teal", 2),
+  appointment("Fleet bikes", 2, 10, 13, "teal", 1),
+  appointment("Pick-up at the school", 3, 8, 9.5, "amber", 4),
+  appointment("Call Halden Couriers", 3, 13, 13.75, "violet", 0),
+  appointment("Deliver the cargo bike", 4, 9.5, 11, "amber", 4),
+  appointment("Test rides", 4, 12, 14, "emerald", 2),
 ]
+const postponed = appointment("Full service", 3, 10, 12.25, "teal", 1)
 const [dayWidth, hourHeight] = [168, 72]
+
+/** Where an appointment lies. The week begins on the 14th, and a day at 08:00. */
+const place = ({ start, end }: CalendarEvent): React.CSSProperties => {
+  const [from, to] = [start, end].map((date) => date.getHours() + date.getMinutes() / 60)
+  return {
+    left: px((start.getDate() - 14) * dayWidth),
+    top: px((from - 8) * hourHeight),
+    width: px(dayWidth),
+    height: px((to - from) * hourHeight),
+  }
+}
 
 /** A week, and an appointment that somebody moves to the next day. Wednesday had two at once, and Thursday has room. */
 export const Week = () => (
-  <>
-    <Ground className="w-228 p-4 ps-16">
-      <div className="grid grid-cols-5 text-center text-sm text-muted-foreground">
-        {["Mon 14", "Tue 15", "Wed 16", "Thu 17", "Fri 18"].map((day) => (
-          <span key={day} className="h-10">
-            {day}
-          </span>
-        ))}
-      </div>
-      <div
-        className="relative"
-        style={{
-          height: 7 * hourHeight,
-          backgroundImage:
-            "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(to right, var(--border) 1px, transparent 1px)",
-          backgroundSize: `100% ${hourHeight}px, ${dayWidth}px 100%`,
-        }}
-      >
+  <Ground className="film-open w-228 p-4 ps-16">
+    <div className="grid grid-cols-5 text-center text-sm text-muted-foreground">
+      {["Mon 14", "Tue 15", "Wed 16", "Thu 17", "Fri 18"].map((day) => (
+        <span key={day} className="h-10">
+          {day}
+        </span>
+      ))}
+    </div>
+    <div
+      className="film-open relative"
+      style={{
+        height: px(7 * hourHeight),
+        backgroundImage:
+          "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(to right, var(--border) 1px, transparent 1px)",
+        backgroundSize: `100% ${px(hourHeight)}, ${px(dayWidth)} 100%`,
+      }}
+    >
+      <div className="isolate">
         {Array.from({ length: 7 }, (_, i) => (
-          <span key={i} className="absolute -start-13 -translate-y-1/2 small-print" style={{ top: i * hourHeight }}>
+          <span key={i} className="absolute -start-13 -translate-y-1/2 small-print" style={{ top: px(i * hourHeight) }}>
             {String(8 + i).padStart(2, "0")}:00
           </span>
         ))}
-        {week.map(([day, event]) => {
-          const [from, to] = [event.start, event.end].map((date) => date.getHours() + date.getMinutes() / 60)
-          return (
-            <div
-              key={event.id}
-              className="absolute p-0.75"
-              style={{
-                left: day * dayWidth,
-                top: (from - 8) * hourHeight,
-                width: dayWidth,
-                height: (to - from) * hourHeight,
-              }}
-            >
-              <EventItem event={event} appearance="block" locale="en-GB" />
-            </div>
-          )
-        })}
+        {week.map((event) => (
+          <div key={event.id} className="absolute p-0.75" style={place(event)}>
+            <EventItem event={event} appearance="block" locale="en-GB" />
+          </div>
+        ))}
       </div>
-    </Ground>
-    <Carried at={[571, 203]} from={[-dayWidth, 0]} className="h-39 w-40.5 rounded-sm">
-      <EventItem event={appointment("Full service", 3, 10, 12.25, "teal", 1)} appearance="block" locale="en-GB" />
-    </Carried>
-  </>
+      <Carried className="rounded-sm p-0.75" style={place(postponed)} from={[-dayWidth, 0]}>
+        <EventItem event={postponed} appearance="block" locale="en-GB" />
+      </Carried>
+    </div>
+  </Ground>
 )
