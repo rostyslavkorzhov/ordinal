@@ -1,7 +1,4 @@
-/*
- * Recharts draws with its own greys and white. Where a chart says nothing else, it gets the colours of the theme. The
- * selectors look for exactly those defaults, so a colour set on a part stays.
- */
+/* What a chart of Recharts needs besides the colours it gets in chart.tsx. */
 @layer base {
   [data-slot="chart"] {
     .recharts-surface {
@@ -11,19 +8,19 @@
     :is(.recharts-surface, .recharts-surface *) {
       outline: none;
     }
-    .recharts-text[fill="#666"],
-    .recharts-text[fill="#808080"] {
-      fill: var(--muted-foreground);
+    /* An axis has one colour for its words and its lines. The lines are as quiet as the grid. */
+    [class*="-axis-"][stroke="var(--muted-foreground)"] {
+      stroke: var(--border);
     }
-    :is(.recharts-cartesian-grid line, .recharts-polar-grid *, .recharts-reference-line *)[stroke="#ccc"],
+    /* What shows the place of the pointer: a line, or the ground behind a bar. The dot on a line goes without its ring. */
     .recharts-curve.recharts-tooltip-cursor {
       stroke: var(--border);
     }
-    :is(.recharts-dot, .recharts-sector)[stroke="#fff"] {
-      stroke: transparent;
-    }
-    :is(.recharts-radial-bar-background-sector, .recharts-rectangle.recharts-tooltip-cursor) {
+    .recharts-rectangle.recharts-tooltip-cursor {
       fill: var(--muted);
+    }
+    .recharts-dot[stroke="#fff"] {
+      stroke: transparent;
     }
   }
 }

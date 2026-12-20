@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Legend, ResponsiveContainer, Tooltip } from "recharts"
+import { Legend, RechartsThemeProvider, ResponsiveContainer, Tooltip, type RechartsTheme } from "recharts"
 
 import { cn } from "@/lib/utils"
 
@@ -40,10 +40,23 @@ function useSeries(nameKey?: string) {
   }
 }
 
+/** The colours of everything a chart does not colour itself. Being tokens, they change with the theme. */
+const theme: RechartsTheme = {
+  graphicalItems: [1, 2, 3, 4, 5].map((place) => ({ stroke: `var(--chart-${place})`, fill: `var(--chart-${place})` })),
+  typography: { color: "var(--muted-foreground)" },
+  axis: { stroke: "var(--muted-foreground)" },
+  grid: { stroke: "var(--border)" },
+  reference: { stroke: "var(--border)", fill: "var(--muted)" },
+  barBackground: { fill: "var(--muted)" },
+}
+
 const colorsOf = (config: ChartConfig) =>
   Object.fromEntries(Object.entries(config).map(([key, { color }]) => [`--color-${key}`, color])) as React.CSSProperties
 
-/** The box around a chart of Recharts. It takes the width of its place and is 16 to 9, until a class says otherwise. */
+/**
+ * The box around a chart of Recharts. It takes the width of its place and is 16 to 9, until a class says otherwise.
+ * Parts without a colour of their own get one from the theme.
+ */
 function ChartContainer({
   config,
   initialSize = { width: 320, height: 200 },
@@ -66,7 +79,9 @@ function ChartContainer({
         style={{ ...colorsOf(config), ...style }}
         {...props}
       >
-        <ResponsiveContainer initialDimension={initialSize}>{children}</ResponsiveContainer>
+        <RechartsThemeProvider value={theme}>
+          <ResponsiveContainer initialDimension={initialSize}>{children}</ResponsiveContainer>
+        </RechartsThemeProvider>
       </div>
     </SeriesContext>
   )

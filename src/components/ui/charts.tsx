@@ -283,12 +283,12 @@ function ChartRadar({ data, x, xLabel, format, max, ...props }: PlotProps & { ma
     >
       <RadarChart data={data} accessibilityLayer={false}>
         <PolarGrid strokeDasharray="3 3" />
-        <PolarAngleAxis dataKey={x} tickSize={14} />
+        <PolarAngleAxis dataKey={x} tickSize={14} {...quiet} />
         <PolarRadiusAxis
           angle={90}
           tickCount={3}
           domain={[0, max ?? "auto"]}
-          tick={{ dx: 6, dy: 4, fontSize: 10, fill: "var(--muted-foreground)" }}
+          tick={{ dx: 6, dy: 4, fontSize: 10 }}
           tickFormatter={format}
           axisLine={false}
         />
@@ -355,7 +355,7 @@ function ChartRadial({
         outerRadius="100%"
         accessibilityLayer={false}
       >
-        <PolarAngleAxis type="number" domain={[0, max]} tick={false} axisLine={false} />
+        <PolarAngleAxis type="number" domain={[0, max]} tick={false} {...quiet} />
         <RadialBar dataKey="share" background cornerRadius={8} fill="var(--color-share)" />
       </RadialBarChart>
     </Plot>
@@ -637,7 +637,7 @@ function ChartBalance({
             </pattern>
           ))}
           <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--color-balance)" stopOpacity="0.18" />
+            <stop offset="0" stopColor="var(--color-balance)" stopOpacity="0.11" />
             <stop offset="1" stopColor="var(--color-balance)" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -673,8 +673,8 @@ function ChartBalance({
           activeDot={false}
           legendType="none"
         />
-        <Bar dataKey="income" stackId="all" shape={(bar) => draw("income", bar)} />
-        <Bar dataKey="expense" stackId="all" shape={(bar) => draw("expense", bar)} />
+        <Bar dataKey="income" stackId="all" fill="var(--color-income)" shape={(bar) => draw("income", bar)} />
+        <Bar dataKey="expense" stackId="all" fill="var(--color-expense)" shape={(bar) => draw("expense", bar)} />
         <Line dataKey="past" type="monotone" stroke="var(--color-balance)" strokeWidth={2} dot={false} />
         <Line
           dataKey="future"

@@ -46,10 +46,19 @@ const written = (file, text) =>
     if (!dependencies[name] && !peerDependencies[name]) unlisted.add(`${name} in ${relative(out, file)}`)
     return all
   })
-const { diagnostics } = program.emit(undefined, (file, text) => {
+/** TypeScript writes “ as \u201C. Tailwind reads the files as plain text and would not know such a class again. */
+const asWritten = (context) => {
+  const visit = (node) => {
+    if (ts.isStringLiteral(node)) ts.setEmitFlags(node, ts.EmitFlags.NoAsciiEscaping)
+    return ts.visitEachChild(node, visit, context)
+  }
+  return (file) => ts.visitNode(file, visit)
+}
+const write = (file, text) => {
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, written(file, text))
-})
+}
+const { diagnostics } = program.emit(undefined, write, undefined, false, { after: [asWritten] })
 const problems = [...ts.getPreEmitDiagnostics(program), ...diagnostics].map((problem) =>
   ts.formatDiagnostic(problem, {
     getCanonicalFileName: (name) => name,

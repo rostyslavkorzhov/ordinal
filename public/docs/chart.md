@@ -19,7 +19,7 @@ import {
 
 ## Parts
 
-- `ChartContainer`: The box around a chart of Recharts. It takes the width of its place and is 16 to 9, until a class says otherwise. Takes everything `<div>` takes.
+- `ChartContainer`: The box around a chart of Recharts. It takes the width of its place and is 16 to 9, until a class says otherwise. Parts without a colour of their own get one from the theme. Takes everything `<div>` takes.
 - `ChartTooltipContent`: The numbers under the pointer. With a single series the title moves next to the bar.
 - `ChartLegend`: Lists the series in the order they are drawn. Takes everything `Legend` takes.
 - `ChartLegendContent`

@@ -71,7 +71,7 @@ import {
 | `alignOffset` | `number \| OffsetFunction` |  | Moves it along that edge, in pixels. |
 | `side` | `Side` |  | The side it opens on. It changes sides when there is no room. |
 | `sideOffset` | `number \| OffsetFunction` | `4` | The distance to the trigger, in pixels. |
-| `alignItemWithTrigger` | `boolean` | `false` | Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space. |
+| `alignItemWithTrigger` | `boolean` | `false` | Whether the positioner overlaps the trigger so the selected item's text is aligned with the trigger's value text. This only applies to mouse input and is automatically disabled if there is not enough space. Ignored in a filterable select. |
 | `width` | `"anchor" \| "content"` | `"anchor"` |  |
 | `variant` | `"default" \| "glass"` | `"default"` | `glass` is see-through, for lists over pictures and maps. |
 | `aside` | `React.ReactNode` |  |  |

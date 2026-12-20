@@ -102,7 +102,10 @@ stays for one more version. Every change that somebody can see or has to know ge
 
 The website needs no step of its own. It is built from `main` with `npm run site`.
 
-The very first version is published by hand, with `npm login` and `npm publish`. After that the workflow can do it, without
-a key: on npm, in the settings of the package, name GitHub Actions as the trusted publisher, with this repository and the
-workflow `release.yml`. npm forgets that setting when nothing is published with it within two days, so set it right before
-the second version.
+The very first version is published by hand, with `npm login` and `npm publish`, from an npm account with two-factor
+login. `npm publish` builds the package by itself. It stops and names the files when something that goes into the package
+is not committed, because what is on npm can never be replaced.
+
+After that the workflow can do it, without a key: on npm, in the settings of the package, name GitHub Actions as the
+trusted publisher, with this repository and the workflow `release.yml`, and allow `npm publish`. npm forgets that setting
+when nothing is published with it within two days, so set it right before the second version.

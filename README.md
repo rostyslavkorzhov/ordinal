@@ -4,7 +4,7 @@ The design system for complex systems. Minimal and opinionated: 152 React compon
 that people work in all day, in light and dark, from left to right and from right to left. Built on
 [Base UI](https://base-ui.com), with Tailwind CSS 4, Inter and [Hugeicons](https://hugeicons.com).
 
-![The landing page of Ordinal](public/og.png)
+![The landing page of Ordinal](https://ordinalui.vercel.app/og.png)
 
 [Documentation](https://ordinalui.vercel.app/docs) · [All components](https://ordinalui.vercel.app/docs/components)
 
@@ -27,20 +27,20 @@ import "ordinalui/styles.css" // once, where the app starts
 import { Button } from "ordinalui/button"
 ```
 
-The stylesheet is finished, so a project does not need Tailwind. [Install](docs/install.md) has the details, also for
-projects with Tailwind, and [Next.js](docs/nextjs.md) has the whole layout.
+The stylesheet is finished, so a project does not need Tailwind. [Install](https://ordinalui.vercel.app/docs) has the
+details, also for projects with Tailwind, and [Next.js](https://ordinalui.vercel.app/docs/nextjs) has the whole layout.
 
 ## Read about it
 
-| Guide                                  | What it answers                                                                         |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Install](docs/install.md)             | How it gets into a project                                                              |
-| [Next.js](docs/nextjs.md)              | The layout, dark mode, and dates that come from a server                                |
-| [Principles](docs/principles.md)       | What to do when two solutions are equally good                                          |
-| [Tokens](docs/tokens.md)               | Which colour, which grey, how to change a value                                         |
-| [Accessibility](docs/accessibility.md) | What the parts do, what is left for you, and the colours below the recommended contrast |
-| [Writing](docs/writing.md)             | Buttons, errors, empty places, numbers                                                  |
-| [Right to left](docs/right-to-left.md) | What turns around and what does not                                                     |
+| Guide                                                            | What it answers                                                                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Install](https://ordinalui.vercel.app/docs)                     | How it gets into a project                                                              |
+| [Next.js](https://ordinalui.vercel.app/docs/nextjs)              | The layout, dark mode, and dates that come from a server                                |
+| [Principles](https://ordinalui.vercel.app/docs/principles)       | What to do when two solutions are equally good                                          |
+| [Tokens](https://ordinalui.vercel.app/docs/tokens)               | Which colour, which grey, how to change a value                                         |
+| [Accessibility](https://ordinalui.vercel.app/docs/accessibility) | What the parts do, what is left for you, and the colours below the recommended contrast |
+| [Writing](https://ordinalui.vercel.app/docs/writing)             | Buttons, errors, empty places, numbers                                                  |
+| [Right to left](https://ordinalui.vercel.app/docs/right-to-left) | What turns around and what does not                                                     |
 
 ## Work on it
 
@@ -78,9 +78,14 @@ props. A switch called Inspect shows sizes, distances and tokens.
 
 The tests need a browser once: `npx playwright install chromium`.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says when a component is finished and how a new version gets out.
-[CHANGELOG.md](CHANGELOG.md) says what changed.
+[CONTRIBUTING.md][contributing] says when a component is finished and how a new version gets out.
+[CHANGELOG.md][changelog] says what changed.
 
 ## Licence
 
-[MIT](LICENSE). The packages it is built on and their licences are listed in [NOTICES.md](NOTICES.md).
+[MIT][licence]. The packages it is built on and their licences are listed in [NOTICES.md][notices].
+
+[contributing]: https://github.com/rostyslavkorzhov/ordinal/blob/main/CONTRIBUTING.md
+[changelog]: https://github.com/rostyslavkorzhov/ordinal/blob/main/CHANGELOG.md
+[licence]: https://github.com/rostyslavkorzhov/ordinal/blob/main/LICENSE
+[notices]: https://github.com/rostyslavkorzhov/ordinal/blob/main/NOTICES.md
