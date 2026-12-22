@@ -86,7 +86,6 @@ function RenameView({
   return (
     <form
       data-slot="view-rename"
-      className="vstack w-60 gap-2 p-1"
       onSubmit={(event) => {
         event.preventDefault()
         const next = name.trim()
@@ -94,27 +93,30 @@ function RenameView({
         onDone()
       }}
     >
-      <Label htmlFor={id} className="px-1 pt-0.5">
-        {labels.rename}
-      </Label>
-      <InputGroup className="rounded-md">
-        <InputGroupInput
-          id={id}
-          value={name}
-          placeholder={view.label}
-          aria-description={labels.renameHint}
-          onChange={(event) => setName(event.target.value)}
-          onFocus={(event) => event.target.select()}
-        />
-        <InputGroupAddon align="inline-end">
-          <Tooltip>
-            <TooltipTrigger render={<Kbd />}>
-              <Icon icon={ArrowTurnBackwardIcon} />
-            </TooltipTrigger>
-            <TooltipContent>{labels.renameHint}</TooltipContent>
-          </Tooltip>
-        </InputGroupAddon>
-      </InputGroup>
+      {/* A form right inside a popover takes no part in the layout, so its width and distances are in here. */}
+      <div className="vstack w-60 gap-2 p-1">
+        <Label htmlFor={id} className="px-1 pt-0.5">
+          {labels.rename}
+        </Label>
+        <InputGroup className="rounded-md">
+          <InputGroupInput
+            id={id}
+            value={name}
+            placeholder={view.label}
+            aria-description={labels.renameHint}
+            onChange={(event) => setName(event.target.value)}
+            onFocus={(event) => event.target.select()}
+          />
+          <InputGroupAddon align="inline-end">
+            <Tooltip>
+              <TooltipTrigger render={<Kbd />}>
+                <Icon icon={ArrowTurnBackwardIcon} />
+              </TooltipTrigger>
+              <TooltipContent>{labels.renameHint}</TooltipContent>
+            </Tooltip>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
     </form>
   )
 }

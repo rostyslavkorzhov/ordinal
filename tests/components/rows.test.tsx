@@ -284,6 +284,19 @@ describe("saved views", () => {
     await expect.element(open()).toMatchTextContent(/Open orders/)
   })
 
+  test("the panel for a new name has room around the field, and between the field and its label", async () => {
+    await show(<ViewMenu_Tabs />)
+    await rename()
+    await settled()
+    const [panel, label, field] = ["popover-content", "label", "input-group"].map((slot) =>
+      document.querySelector(`[data-slot=${slot}]`)!.getBoundingClientRect()
+    )
+    const around = [field.left - panel.left, panel.right - field.right, panel.bottom - field.bottom]
+    expect(Math.round(panel.width)).toBe(240)
+    expect([label.top - panel.top, ...around].map(Math.round)).toEqual([4, 4, 4, 4])
+    expect(Math.round(field.top - label.bottom)).toBe(8)
+  })
+
   test("the others are in a list with a search, and each has the same menu", async () => {
     await show(<ViewMenu_Tabs />)
     await userEvent.click(page.getByRole("button", { name: /more$/ }))
