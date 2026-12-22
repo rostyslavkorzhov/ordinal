@@ -31,7 +31,8 @@ function showTime(minutes: number, cycle: 12 | 24) {
 }
 
 /**
- * A time people type or pick. Values are "09:30" whatever the display.
+ * A time people type or pick. Values are "09:30" whatever the display. What cannot be read, or lies outside of `min` and
+ * `max`, stays as it was typed and is marked as wrong.
  * `appearance="list"` offers every `step` minutes, `columns` splits hours and minutes.
  */
 function TimePicker({
@@ -44,14 +45,17 @@ function TimePicker({
   min = "00:00",
   max = "23:59",
   openAt = "08:00",
+  onInvalidChange,
   placeholder = hourCycle === 24 ? "09:00" : "9:00 AM",
   size,
   variant,
+  name,
   disabled,
   browseLabel = "Show times",
   hourLabel = "Hour",
   minuteLabel = "Minute",
   footer,
+  "aria-invalid": invalid,
   ...props
 }: Omit<
   React.ComponentProps<typeof InputGroupInput>,
@@ -68,6 +72,11 @@ function TimePicker({
     max?: string
     /** Where the list opens while the field is empty. */
     openAt?: string
+    /**
+     * `true` when what was typed cannot be read. The value is then still the one from before. The same goes for a time
+     * outside of `min` and `max`.
+     */
+    onInvalidChange?: (invalid: boolean) => void
     /** The name of the button with the clock. */
     browseLabel?: string
     /** The name of the first column. */
@@ -78,21 +87,57 @@ function TimePicker({
   }) {
   const [open, setOpen] = React.useState(false)
   const [draft, setDraft] = React.useState<string | null>(null)
+  const [refused, setRefused] = React.useState(false)
   const field = React.useRef<HTMLDivElement>(null)
   const chosen = readTime(value)
   const [low, high] = [readTime(min) ?? 0, readTime(max) ?? 1439]
   const allowed = (time: number) => time >= low && time <= high
 
+  /** The value in a text. Null when it cannot be read, or when the time is not allowed. */
+  const read = (text: string) => {
+    if (text.trim() === "") return ""
+    const time = readTime(text)
+    return time !== null && allowed(time) ? write(time) : null
+  }
+  const typed = draft === null ? null : read(draft)
+  const wrong = refused && typed === null
+
+  // A new value from outside wins over a text that cannot be read.
+  const [seen, setSeen] = React.useState(value)
+  if (value !== seen) {
+    setSeen(value)
+    if (refused) {
+      setDraft(null)
+      setRefused(false)
+    }
+  }
+
+  const tell = React.useEffectEvent((next: boolean) => onInvalidChange?.(next))
+  React.useEffect(() => {
+    if (!wrong) return
+    tell(true)
+    return () => tell(false)
+  }, [wrong])
+
+  // The limits can move and let it in: an end is too early only until its start is changed.
+  const retry = React.useEffectEvent(() => {
+    if (refused && typed !== null) onValueChange(typed)
+  })
+  React.useEffect(() => retry(), [min, max])
+
+  /** Takes over what was typed. What cannot be read stays and is marked. */
   const commit = () => {
-    if (draft === null) return
-    const time = readTime(draft)
-    if (draft.trim() === "") onValueChange("")
-    else if (time !== null && allowed(time)) onValueChange(write(time))
+    if (draft === null) return true
+    setRefused(typed === null)
+    if (typed === null) return false
+    onValueChange(typed)
     setDraft(null)
+    return true
   }
   const pick = (time: number, close = true) => {
     onValueChange(write(time))
     setDraft(null)
+    setRefused(false)
     if (close) setOpen(false)
   }
   const times = Array.from({ length: Math.ceil(1440 / step) }, (_, index) => index * step).filter(allowed)
@@ -107,12 +152,17 @@ function TimePicker({
           inputMode={hourCycle === 24 ? "numeric" : undefined}
           placeholder={placeholder}
           disabled={disabled}
+          aria-invalid={wrong || invalid}
           value={draft ?? (chosen === null ? "" : showTime(chosen, hourCycle))}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value)
+            setRefused(wrong && read(event.target.value) === null)
+          }}
           onFocus={(event) => event.target.select()}
           onBlur={commit}
           onKeyDown={(event) => {
-            if (event.key === "Enter") commit()
+            // A form around it must not go out with the time from before.
+            if (event.key === "Enter" && !event.nativeEvent.isComposing && !commit()) event.preventDefault()
             if (event.key === "ArrowDown") {
               event.preventDefault()
               commit()
@@ -136,6 +186,8 @@ function TimePicker({
             <Icon icon={Clock01Icon} />
           </PopoverTrigger>
         </InputGroupAddon>
+        {/* People see "2:05 PM", a form sends "14:05". What cannot be read is not sent. */}
+        {name && <input type="hidden" name={name} form={props.form} disabled={disabled || wrong} value={value} />}
       </InputGroup>
       <PopoverContent
         variant="flush"

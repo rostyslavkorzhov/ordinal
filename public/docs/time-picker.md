@@ -9,7 +9,8 @@ import { TimePicker } from "ordinalui/time-picker"
 ## Do
 
 - Let people type. "8:30", "8.30" and "8" all work.
-- Use `min`, `max` and `step` for opening hours.
+- Use `min`, `max` and `step` for opening hours. A time outside of them is marked like one that cannot be read.
+- Set `invalid` on the field and show a `FieldError` while `onInvalidChange` says `true`. The value is still the one from before, so do not save it.
 
 ## Keyboard
 
@@ -21,7 +22,7 @@ import { TimePicker } from "ordinalui/time-picker"
 
 ## Parts
 
-- `TimePicker`: A time people type or pick. Values are "09:30" whatever the display. `appearance="list"` offers every `step` minutes, `columns` splits hours and minutes. Takes everything `InputGroupInput` takes.
+- `TimePicker`: A time people type or pick. Values are "09:30" whatever the display. What cannot be read, or lies outside of `min` and `max`, stays as it was typed and is marked as wrong. `appearance="list"` offers every `step` minutes, `columns` splits hours and minutes. Takes everything `InputGroupInput` takes.
 
 ### TimePicker
 
@@ -37,6 +38,7 @@ import { TimePicker } from "ordinalui/time-picker"
 | `min` | `string` | `"00:00"` |  |
 | `max` | `string` | `"23:59"` |  |
 | `openAt` | `string` | `"08:00"` | Where the list opens while the field is empty. |
+| `onInvalidChange` | `(invalid: boolean) => void` |  | `true` when what was typed cannot be read. The value is then still the one from before. The same goes for a time outside of `min` and `max`. |
 | `browseLabel` | `string` | `"Show times"` | The name of the button with the clock. |
 | `hourLabel` | `string` | `"Hour"` | The name of the first column. |
 | `minuteLabel` | `string` | `"Minute"` | The name of the second column. |
@@ -106,6 +108,41 @@ export function TimePickerColumnsExample() {
       />
       <TimePicker className="w-40" aria-label="Pick-up, fixed" value={time} onValueChange={setTime} disabled />
     </div>
+  )
+}
+```
+
+### Within opening hours
+
+What cannot be read, such as "25:00", and what is outside of `min` and `max` stays as it was typed and is marked.
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { Field, FieldDescription, FieldError, FieldLabel } from "ordinalui/field"
+import { TimePicker } from "ordinalui/time-picker"
+
+export function TimePickerLimitsExample() {
+  const [time, setTime] = React.useState("10:30")
+  const [wrong, setWrong] = React.useState(false)
+  return (
+    <Field className="w-64" invalid={wrong}>
+      <FieldLabel htmlFor="time-visit">Visit</FieldLabel>
+      <TimePicker
+        id="time-visit"
+        value={time}
+        onValueChange={setTime}
+        min="08:00"
+        max="18:00"
+        onInvalidChange={setWrong}
+      />
+      {wrong ? (
+        <FieldError>This is not a time we are open. Write one from 8:00 to 18:00.</FieldError>
+      ) : (
+        <FieldDescription>We are open from 8:00 to 18:00.</FieldDescription>
+      )}
+    </Field>
   )
 }
 ```

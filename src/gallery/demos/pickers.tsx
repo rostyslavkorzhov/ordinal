@@ -143,6 +143,30 @@ export function TimePicker_Columns() {
   )
 }
 
+/** Within opening hours. What cannot be read, such as "25:00", and what is outside of `min` and `max` stays as it was typed and is marked. */
+export function TimePicker_Limits() {
+  const [time, setTime] = React.useState("10:30")
+  const [wrong, setWrong] = React.useState(false)
+  return (
+    <Field className="w-64" invalid={wrong}>
+      <FieldLabel htmlFor="time-visit">Visit</FieldLabel>
+      <TimePicker
+        id="time-visit"
+        value={time}
+        onValueChange={setTime}
+        min="08:00"
+        max="18:00"
+        onInvalidChange={setWrong}
+      />
+      {wrong ? (
+        <FieldError>This is not a time we are open. Write one from 8:00 to 18:00.</FieldError>
+      ) : (
+        <FieldDescription>We are open from 8:00 to 18:00.</FieldDescription>
+      )}
+    </Field>
+  )
+}
+
 /** A number with its unit. Changing the unit converts the number. */
 export function UnitInput_Length() {
   const [length, setLength] = React.useState<number | null>(1250)

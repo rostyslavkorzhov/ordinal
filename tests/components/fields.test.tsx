@@ -6,6 +6,7 @@ import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } 
 import { DropArea } from "@/components/ui/drop-area"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { NumberField } from "@/components/ui/number-field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Segment, SegmentItem } from "@/components/ui/segment"
@@ -186,26 +187,156 @@ describe("a number with a unit", () => {
 
 describe("a time", () => {
   function Time(props: Partial<React.ComponentProps<typeof TimePicker>>) {
-    const [value, setValue] = React.useState("")
+    const [value, setValue] = React.useState("09:30")
+    const [wrong, setWrong] = React.useState(false)
     return (
       <>
-        <TimePicker aria-label="Start" value={value} onValueChange={setValue} {...props} />
-        <output>{value}</output>
+        <TimePicker aria-label="Start" value={value} onValueChange={setValue} onInvalidChange={setWrong} {...props} />
+        <output>{`${value}${wrong ? ", wrong" : ""}`}</output>
       </>
     )
   }
+  const field = page.getByRole("textbox", { name: "Start" })
+  const result = () => document.querySelector("output")!.textContent
+
   test.each([
     ["8", "08:00"],
     ["8.30", "08:30"],
     ["8h30", "08:30"],
     ["8 pm", "20:00"],
     ["12 am", "00:00"],
-    ["25:00", ""],
   ])("typed as %s", async (typed, expected) => {
     await show(<Time />)
-    await userEvent.fill(page.getByRole("textbox", { name: "Start" }), typed)
+    await userEvent.fill(field, typed)
     await press("Tab")
-    await expect.poll(() => document.querySelector("output")!.textContent).toBe(expected)
+    await expect.poll(result).toBe(expected)
+  })
+
+  test.each(["25:00", "abc", "9:5"])("%s cannot be read. It stays and is marked until it can be", async (typed) => {
+    await show(<Time />)
+    await userEvent.fill(field, typed)
+    await press("Enter")
+    await expect.poll(result).toBe("09:30, wrong")
+    await expect.element(field).toHaveValue(typed)
+    await expect.element(field).toHaveAttribute("aria-invalid", "true")
+    await userEvent.fill(field, "10")
+    await expect.element(field).not.toHaveAttribute("aria-invalid", "true")
+    await press("Enter")
+    await expect.poll(result).toBe("10:00")
+  })
+
+  test("the mark goes when the field is emptied", async () => {
+    await show(<Time />)
+    await userEvent.fill(field, "abc")
+    await press("Tab")
+    await expect.poll(result).toBe("09:30, wrong")
+    await userEvent.fill(field, "")
+    await expect.poll(result).toBe("09:30")
+    await press("Tab")
+    await expect.poll(result).toBe("")
+  })
+
+  test.each(["7:59", "18:01"])("%s is outside of the opening hours and is marked, too", async (typed) => {
+    await show(<Time min="08:00" max="18:00" />)
+    await userEvent.fill(field, typed)
+    await press("Tab")
+    await expect.poll(result).toBe("09:30, wrong")
+    await expect.element(field).toHaveValue(typed)
+    await userEvent.fill(field, "18:00")
+    await press("Tab")
+    await expect.poll(result).toBe("18:00")
+  })
+
+  test("an end before its start is taken over as soon as the start moves", async () => {
+    function Both() {
+      const [start, setStart] = React.useState("08:30")
+      return (
+        <>
+          <TimePicker aria-label="Start" value={start} onValueChange={setStart} />
+          <Time aria-label="End" min={start} />
+        </>
+      )
+    }
+    await show(<Both />)
+    const end = page.getByRole("textbox", { name: "End" })
+    await userEvent.fill(end, "8:00")
+    await press("Tab")
+    await expect.poll(result).toBe("09:30, wrong")
+    await userEvent.fill(field, "7:00")
+    await press("Tab")
+    await expect.poll(result).toBe("08:00")
+    await expect.element(end).toHaveValue("08:00")
+    await expect.element(end).not.toHaveAttribute("aria-invalid", "true")
+  })
+
+  test("a time from the list takes the place of what cannot be read", async () => {
+    await show(<Time />)
+    await userEvent.fill(field, "abc")
+    await press("ArrowDown")
+    await focusIsOn("09:30")
+    await expect.poll(result).toBe("09:30, wrong")
+    await press("ArrowDown", "Enter")
+    await expect.poll(result).toBe("10:00")
+    await expect.element(field).toHaveValue("10:00")
+  })
+
+  test("a form gets the plain time, and nothing while it cannot be read", async () => {
+    const onSubmit = vi.fn()
+    await show(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSubmit()
+        }}
+      >
+        <Time name="start" hourCycle={12} />
+      </form>
+    )
+    const sent = () => new FormData(document.querySelector("form")!).get("start")
+    await userEvent.fill(field, "25:00")
+    await press("Enter")
+    await expect.poll(sent).toBeNull()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await userEvent.fill(field, "2:05 pm")
+    await press("Enter")
+    await expect.poll(sent).toBe("14:05")
+    await expect.element(field).toHaveValue("2:05 PM")
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+})
+
+describe.each(["light", "dark"])("a field with an addon, %s", (theme) => {
+  /** The edge, and the ring around it. */
+  const edge = (name: string) => {
+    const field = page.getByRole("textbox", { name }).element()
+    const { borderColor, boxShadow } = getComputedStyle(field.closest("[data-slot=input-group]") ?? field)
+    return { borderColor, boxShadow }
+  }
+
+  test.each([
+    ["right", false],
+    ["wrong", true],
+  ])("looks like a plain one when it is %s, with the cursor in it and without", async (_, wrong) => {
+    await show(
+      <div className={theme}>
+        <Input aria-label="Plain" aria-invalid={wrong} />
+        <InputGroup>
+          <InputGroupAddon>€</InputGroupAddon>
+          <InputGroupInput aria-label="Price" aria-invalid={wrong} />
+        </InputGroup>
+      </div>
+    )
+    const calm = edge("Price")
+    expect(calm).toEqual(edge("Plain"))
+    await press("Tab")
+    await settled()
+    const plain = edge("Plain")
+    await press("Tab")
+    await settled()
+    expect(edge("Price")).toEqual(plain)
+    expect(plain.boxShadow).not.toBe(calm.boxShadow)
+    // The cursor turns the edge blue, unless it is red.
+    expect(plain.borderColor === calm.borderColor).toBe(wrong)
   })
 })
 

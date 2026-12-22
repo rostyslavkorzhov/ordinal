@@ -11,8 +11,11 @@
 @custom-variant data-invalid (&:where([data-invalid]:not([data-invalid="false"])));
 @custom-variant data-active (&:where([data-active]:not([data-active="false"])));
 
-/* For a frame around one control, such as an input group: the control has the focus, is wrong, or is switched off. */
-@custom-variant control-focus (&:has([data-slot=input-group-control]:focus-visible));
+/*
+ * For a frame around one control, such as an input group: the control has the focus, is wrong, or is switched off. The first
+ * two weigh the same, so the later one wins: a field that is wrong stays red while the cursor is in it.
+ */
+@custom-variant control-focus (&:has([data-slot=input-group-control]:where(:focus-visible)));
 @custom-variant control-wrong (&:has([aria-invalid=true]));
 @custom-variant control-off (&:has([data-slot=input-group-control]:disabled));
 

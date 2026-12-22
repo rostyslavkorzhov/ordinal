@@ -18,7 +18,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group"
-import { cn } from "@/lib/utils"
 
 export interface Unit {
   value: string
@@ -184,13 +183,7 @@ function UnitInput({
   }
   const current = units.find((item) => item.value === unit)
   return (
-    <InputGroup
-      data-slot="unit-input"
-      size={size}
-      variant={variant}
-      // After Enter the focus is still here, and its blue ring would cover the red edge.
-      className={cn(wrong && "control-focus:border-destructive control-focus:ring-(--wrong-glow)", className)}
-    >
+    <InputGroup data-slot="unit-input" size={size} variant={variant} className={className}>
       <InputGroupInput
         inputMode="decimal"
         autoComplete="off"
