@@ -2,6 +2,9 @@ import * as React from "react"
 
 const firstOf = (count: number) => Array.from({ length: count }, (_, index) => index)
 
+/** The tabs that stay when so many have room: the first ones, and the active one in place of the last of them. */
+const keep = (size: number, active: number) => (active < size ? firstOf(size) : [...firstOf(size - 1), active])
+
 /**
  * Which tabs stay in a row and which move into a menu. The active one always stays, and at least two move or none:
  * a menu with a single entry helps nobody.
@@ -15,7 +18,10 @@ export function useFold(
   { limit = Infinity, hug = false }: { limit?: number; hug?: boolean } = {}
 ) {
   const measure = React.useRef<HTMLDivElement>(null)
-  const [shown, setShown] = React.useState(() => firstOf(count))
+  // Only how many have room is remembered. Which ones that are is worked out anew every time: a list from before would
+  // still name a tab that has been removed since.
+  const [fit, setFit] = React.useState(count)
+  const at = active < count ? active : -1
   React.useLayoutEffect(() => {
     const copy = measure.current
     const row = copy?.parentElement
@@ -27,15 +33,13 @@ export function useFold(
         tabs.reduce((sum, tab) => sum + widths[tab] + gap, 0) + (tabs.length < count ? widths[count] : -gap)
       const most = count > limit + 1 ? limit : count
       const pick = (room: number) => {
-        if (most === count && widthOf(firstOf(count)) <= room) return firstOf(count)
-        const keep = (size: number) => (active < size ? firstOf(size) : [...firstOf(size - 1), active])
+        if (most === count && widthOf(firstOf(count)) <= room) return count
         let size = Math.max(1, Math.min(most, count - 2))
-        while (size > 1 && widthOf(keep(size)) > room) size -= 1
-        return keep(size)
+        while (size > 1 && widthOf(keep(size, at)) > room) size -= 1
+        return size
       }
-      if (hug) row.style.width = `${Math.ceil(widthOf(pick(Infinity)))}px`
-      const next = pick(row.getBoundingClientRect().width)
-      setShown((now) => (now.join() === next.join() ? now : next))
+      if (hug) row.style.width = `${Math.ceil(widthOf(keep(pick(Infinity), at)))}px`
+      setFit(pick(row.getBoundingClientRect().width))
     }
     update()
     let frame = 0
@@ -53,6 +57,6 @@ export function useFold(
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [count, active, limit, hug])
-  return { measure, shown }
+  }, [count, at, limit, hug])
+  return { measure, shown: keep(Math.min(fit, count), at) }
 }

@@ -294,6 +294,21 @@ describe("saved views", () => {
     await userEvent.click(page.getByRole("menuitem", { name: "Delete view" }))
     await expect.poll(rows).toBe(0)
   })
+
+  test("the open one can be deleted, and the others stay where they were", async () => {
+    await show(<ViewMenu_Tabs />)
+    const tabs = () => texts("[role=tab]")
+    await expect.poll(tabs).toHaveLength(3)
+    const before = tabs()
+    // The last one of all: its place in the list goes with it.
+    await userEvent.click(page.getByRole("button", { name: /more$/ }))
+    await userEvent.click(page.getByRole("button", { name: "Done this month", exact: true }))
+    await expect.element(open()).toMatchTextContent(/Done this month/)
+    await userEvent.click(open())
+    await userEvent.click(page.getByRole("menuitem", { name: "Delete view" }))
+    await expect.element(open()).toMatchTextContent(/^Open/)
+    await expect.poll(tabs).toEqual(before)
+  })
 })
 
 test("a press does not move a button away from where it was placed", async () => {
