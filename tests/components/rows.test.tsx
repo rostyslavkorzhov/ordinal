@@ -389,8 +389,8 @@ const pillOff = () => {
 describe("the names of saved views", () => {
   const views = ["Open", "Due today", "Mine", "Cargo bikes"].map((label) => ({ value: label, label }))
   // With the arrow that opens the list and the plus. They are only seen under the pointer, but they always need room.
-  const row = (props: Partial<ViewTabsProps>) => (
-    <div data-testid="box" className="w-150">
+  const row = (props: Partial<ViewTabsProps>, width = "w-150") => (
+    <div data-testid="box" className={width}>
       <ViewTabs
         views={views}
         value="Open"
@@ -434,6 +434,32 @@ describe("the names of saved views", () => {
       if (tabs().length > 1) expect(cut(), `${width}px`).toEqual([])
     }
     expect(tabs()).toEqual(["Open"])
+  })
+
+  test.each([
+    ["was hidden and has room", true, "w-150", ["Open", "Due today", "Mine", "Cargo bikes"]],
+    ["was hidden and has no room", true, "w-60", ["Open", "Cargo bikes"]],
+    ["is new and has no room", false, "w-60", ["Open", "Cargo bikes"]],
+  ])("stand still from the first moment, when the row %s", async (_, waits, width, names) => {
+    function Panel() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Show</Button>
+          <div hidden={!open}>{(open || waits) && row({ value: "Cargo bikes" }, width)}</div>
+        </>
+      )
+    }
+    await show(<Panel />)
+    await settled()
+    const button = page.getByRole("button", { name: "Show" }).element() as HTMLElement
+    button.click()
+    // In every drawing, because a name that is cut and a pill that slides are right again within a quarter of a second.
+    for (let i = 1; i <= 10; i++) {
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+      expect([tabs(), cut()], `drawing ${i}`).toEqual([names, []])
+      expect(pillOff(), `drawing ${i}`).toBeLessThan(0.5)
+    }
   })
 
   test("get the room they need when one is changed or moved", async () => {

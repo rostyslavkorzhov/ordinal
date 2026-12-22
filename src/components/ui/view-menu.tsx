@@ -394,7 +394,7 @@ function ViewTabs({
   return (
     <div data-slot="view-tabs" className={cn("group/view-tabs hstack take-rest gap-2", className)} {...props}>
       <div className="hstack take-rest">
-        <div data-slot="view-tabs-row" className="@container/views relative hstack min-w-0 gap-1.5">
+        <div data-slot="view-tabs-row" className="relative hstack min-w-0 gap-1.5">
           <div
             ref={measure}
             aria-hidden

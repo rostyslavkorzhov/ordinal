@@ -1,4 +1,5 @@
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { widthOf } from "@/hooks/use-fit"
 
@@ -24,24 +25,31 @@ export function useFold(
   { limit = Infinity, hug = false }: { limit?: number; hug?: boolean } = {}
 ) {
   const measure = React.useRef<HTMLDivElement>(null)
+  // Whether the row has found its form since it was added or hidden. Until then nobody has seen it.
+  const settled = React.useRef(false)
+  const at = active < count ? active : -1
+  const most = count > limit + 1 ? limit : count
   // Only how many have room is remembered. Which ones that are is worked out anew every time: a list from before would
   // still name a tab that has been removed since.
-  const [fit, setFit] = React.useState(count)
-  const at = active < count ? active : -1
+  const [fit, setFit] = React.useState(most)
+  const [, redraw] = React.useReducer((times: number) => times + 1, 0)
   React.useLayoutEffect(() => {
     const copy = measure.current
     const row = copy?.parentElement
     if (!copy || !row) return
-    const update = () => {
+    /** Gives the row its width and says how many have room. */
+    const look = () => {
       const widths = Array.from(copy.children, widthOf)
-      // Hidden, it has no widths. It stays as it is and is measured when it shows up.
-      if (widths.some(Number.isNaN)) return
+      // Hidden, it has no widths. It is measured when it shows up, and has all of its tabs until then.
+      if (widths.some(Number.isNaN)) {
+        settled.current = false
+        return Infinity
+      }
       const gap = parseFloat(getComputedStyle(copy).columnGap) || 0
       const needs = (tabs: number[]) => {
         const buttons = tabs.length < count ? [widths[count]] : widths.slice(count + 1)
         return [...tabs.map((tab) => widths[tab]), ...buttons].reduce((sum, width) => sum + width + gap, -gap)
       }
-      const most = count > limit + 1 ? limit : count
       const pick = (room: number) => {
         if (most === count && needs(firstOf(count)) <= room) return count
         let size = Math.max(1, Math.min(most, count - 2))
@@ -49,28 +57,56 @@ export function useFold(
         return size
       }
       if (hug) row.style.width = `${Math.ceil(needs(keep(pick(Infinity), at)))}px`
-      setFit(pick(widthOf(row)))
+      return pick(widthOf(row))
     }
-    update()
     let frame = 0
+    const update = () => {
+      frame = 0
+      setFit(look())
+    }
+    /** It is new or was hidden. What has no room leaves before anybody sees it, and nothing slides to its place. */
+    const appear = () => {
+      const before = row.style.width
+      const next = look()
+      if (next === Infinity) return
+      settled.current = true
+      // With room for all it looks right as it is, and gets its width in the next frame, for the reason below.
+      if (next === most) row.style.width = before
+      frame = requestAnimationFrame(update)
+      // Twice, because the ground behind the active tab looks for its place while the others are still there.
+      for (const draw of [() => setFit(next), redraw]) {
+        flushSync(draw)
+        for (const one of row.getAnimations({ subtree: true })) if (one instanceof CSSTransition) one.finish()
+      }
+    }
+    // Other tabs, another name, another order or one more button: then the row would like another width, too.
+    const change = () => {
+      if (hug) row.style.width = ""
+      const next = look()
+      // With room for all, a new row is right as it has just been drawn.
+      if (next === most) settled.current = true
+      setFit(next)
+    }
+    change()
     const observer = new ResizeObserver((changes) => {
-      cancelAnimationFrame(frame)
+      // Then everything is measured in the next frame anyway.
+      if (frame) return
+      if (!settled.current) appear()
       // The words changed, or their font has arrived. Then the row gets another width, and the browser reports a mistake
       // when that happens while it is still telling everybody about the last one.
-      if (changes.some(({ target }) => target === copy.firstElementChild)) frame = requestAnimationFrame(update)
+      else if (changes.some(({ target }) => target === copy.firstElementChild)) frame = requestAnimationFrame(update)
       else update()
     })
     observer.observe(row)
     if (copy.firstElementChild) observer.observe(copy.firstElementChild)
     if (row.parentElement) observer.observe(row.parentElement)
-    // Another name, another order or one more button: then the row would like another width, too.
-    const redrawn = new MutationObserver(update)
+    const redrawn = new MutationObserver(change)
     redrawn.observe(copy, { childList: true, characterData: true, subtree: true })
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       redrawn.disconnect()
     }
-  }, [count, at, limit, hug])
-  return { measure, shown: keep(Math.min(fit, count), at) }
+  }, [count, most, at, hug])
+  return { measure, shown: keep(Math.min(fit, most), at) }
 }
