@@ -169,6 +169,19 @@ describe("a number with a unit", () => {
     await expect.poll(result).toBe("12 g")
   })
 
+  test("a click on the unit goes to the number", async () => {
+    await show(<Weight units={[{ value: "g" }]} />)
+    await userEvent.click(page.getByText("g", { exact: true }))
+    await focusIsOn("Weight")
+  })
+
+  test("a unit from the menu leaves the focus on the button of the menu", async () => {
+    await show(<Weight />)
+    await userEvent.click(page.getByRole("button", { name: "Unit: g" }))
+    await userEvent.click(page.getByRole("menuitemradio", { name: "kg" }))
+    await focusIsOn("Unit: kg")
+  })
+
   test("a form gets the plain number, and nothing while it cannot be read", async () => {
     await show(
       <form>
@@ -388,6 +401,17 @@ describe.each(["light", "dark"])("a field with an addon, %s", (theme) => {
     // The cursor turns the edge blue, unless it is red.
     expect(plain.borderColor === calm.borderColor).toBe(wrong)
   })
+})
+
+test("a click on an addon goes to the field", async () => {
+  await show(
+    <InputGroup>
+      <InputGroupAddon>€</InputGroupAddon>
+      <InputGroupInput aria-label="Price" />
+    </InputGroup>
+  )
+  await userEvent.click(page.getByText("€"))
+  await focusIsOn("Price")
 })
 
 test("a colour changes by value and with the arrow keys", async () => {

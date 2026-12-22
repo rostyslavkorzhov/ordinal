@@ -66,8 +66,11 @@ function InputGroupAddon({
   align?: keyof typeof addonPlaces
 }) {
   const toControl = ({ target, currentTarget }: React.MouseEvent<HTMLElement>) => {
-    if (target instanceof Element && target.closest("a, button")) return
-    const frame = currentTarget.closest("[data-slot=input-group]")
+    const hit = target as Element
+    // Clicks in a menu that was opened here arrive as well, although the menu is elsewhere on the page.
+    if (!currentTarget.contains(hit) || hit.closest("a, button")) return
+    // Found by its class, because UnitInput and TimePicker give the frame a data-slot of their own.
+    const frame = currentTarget.closest(".group\\/input-group")
     frame?.querySelector<HTMLElement>("[data-slot=input-group-control]")?.focus()
   }
   return (
