@@ -6,6 +6,7 @@ import { ActionBar, ActionBarFold, ActionBarLayer, ActionBarSelection } from "@/
 import { Button } from "@/components/ui/button"
 import { Page, PageBody } from "@/components/ui/page"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ViewTabs, type ViewTabsProps } from "@/components/ui/view-menu"
 import { ViewToolbar, ViewToolbarActions } from "@/components/ui/view-toolbar"
 import { Segment_Sizes } from "@/gallery/demos/actions"
 import { DataTable_Long } from "@/gallery/demos/data"
@@ -308,6 +309,90 @@ describe("saved views", () => {
     await userEvent.click(page.getByRole("menuitem", { name: "Delete view" }))
     await expect.element(open()).toMatchTextContent(/^Open/)
     await expect.poll(tabs).toEqual(before)
+  })
+})
+
+describe("the names of saved views", () => {
+  const views = ["Open", "Due today", "Mine", "Cargo bikes"].map((label) => ({ value: label, label }))
+  // With the arrow that opens the list and the plus. They are only seen under the pointer, but they always need room.
+  const row = (props: Partial<ViewTabsProps>) => (
+    <div data-testid="box" className="w-150">
+      <ViewTabs
+        views={views}
+        value="Open"
+        onValueChange={() => {}}
+        onReorder={() => {}}
+        onCreate={() => {}}
+        {...props}
+      />
+    </div>
+  )
+  const tabs = () => texts("[role=tab]")
+  const cut = () =>
+    [...document.querySelectorAll<HTMLElement>("[role=tab] .truncate")]
+      .filter((name) => name.scrollWidth > name.clientWidth + 1)
+      .map((name) => name.textContent)
+
+  test.each([2, 3, 4])("all %i are complete while there is room, and the pill lies on the open one", async (count) => {
+    await show(row({ views: views.slice(0, count) }))
+    await expect.poll(tabs).toHaveLength(count)
+    await expect.poll(cut).toEqual([])
+    await settled()
+    const [tab, pill] = ["[role=tab][aria-selected=true]", "[data-slot=tabs-indicator]"].map((one) =>
+      document.querySelector(one)!.getBoundingClientRect()
+    )
+    expect(Math.abs(pill.left - tab.left)).toBeLessThan(0.5)
+    expect(Math.abs(pill.right - tab.right)).toBeLessThan(0.5)
+  })
+
+  test.each(["ltr", "rtl"])("without room they move into the list, and the row comes to rest, %s", async (dir) => {
+    await show(row({ dir }))
+    const box = page.getByTestId("box").element() as HTMLElement
+    // How many different rows the next drawings show. One that cannot decide folds and unfolds without end.
+    const different = async () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 4; i++) {
+        await new Promise((done) => requestAnimationFrame(done))
+        seen.add(tabs().join())
+      }
+      return seen.size
+    }
+    for (let width = 400; width >= 130; width -= 15) {
+      box.style.width = `${width}px`
+      await settled()
+      await expect.poll(different, { message: `${width}px` }).toBe(1)
+      if (tabs().length > 1) expect(cut(), `${width}px`).toEqual([])
+    }
+    expect(tabs()).toEqual(["Open"])
+  })
+
+  test("get the room they need when one is changed or moved", async () => {
+    function Changing() {
+      const [now, setNow] = React.useState(views)
+      return (
+        <>
+          {row({ views: now, max: 2 })}
+          <Button onClick={() => setNow(([first, ...rest]) => [first, ...rest.reverse()])}>Move</Button>
+          <Button
+            onClick={() =>
+              setNow(([first, second, ...rest]) => [first, { ...second, label: "Due before Friday" }, ...rest])
+            }
+          >
+            Rename
+          </Button>
+        </>
+      )
+    }
+    await show(<Changing />)
+    await expect.poll(tabs).toEqual(["Open", "Due today"])
+    // The row looks a second time right after it has been drawn, and that would hide what it does not notice later.
+    await settled()
+    await userEvent.click(page.getByRole("button", { name: "Move" }))
+    await expect.poll(tabs).toEqual(["Open", "Cargo bikes"])
+    await expect.poll(cut).toEqual([])
+    await userEvent.click(page.getByRole("button", { name: "Rename" }))
+    await expect.poll(tabs).toEqual(["Open", "Due before Friday"])
+    await expect.poll(cut).toEqual([])
   })
 })
 

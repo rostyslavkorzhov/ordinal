@@ -384,12 +384,14 @@ function ViewTabs({
     { limit: max, hug: true }
   )
   const hidden = views.length - shown.length
+  // To put them in order, the list is there from the second view on, also when every view has room.
+  const movable = Boolean(onReorder) && views.length > 1
   // Buttons that only matter to people who are there: they show up with the pointer or the focus.
   const quiet =
     "shrink-0 opacity-0 transition-opacity duration-150 group-focus-within/view-tabs:opacity-100 group-hover/view-tabs:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
   return (
     <div data-slot="view-tabs" className={cn("group/view-tabs hstack take-rest gap-2", className)} {...props}>
-      <div className="hstack take-rest gap-1.5">
+      <div className="hstack take-rest">
         <div data-slot="view-tabs-row" className="@container/views relative hstack min-w-0 gap-1.5">
           <div
             ref={measure}
@@ -405,6 +407,9 @@ function ViewTabs({
             <Button variant="ghost" size="sm" tabIndex={-1} className="shrink-0">
               {text.more(views.length)}
             </Button>
+            {/* While every view has room, these two are there instead. */}
+            {movable && <Button variant="ghost" size="icon-sm" tabIndex={-1} />}
+            {onCreate && <Button variant="ghost" size="icon-sm" tabIndex={-1} />}
           </div>
           <Tabs value={value} onValueChange={onValueChange} className="min-w-0">
             <TabsList fold={false} aria-label={label} className="min-w-0">
@@ -420,7 +425,7 @@ function ViewTabs({
               ))}
             </TabsList>
           </Tabs>
-          {(hidden > 0 || (onReorder && views.length > 1)) && (
+          {(hidden > 0 || movable) && (
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger
                 render={
@@ -448,12 +453,12 @@ function ViewTabs({
               </PopoverContent>
             </Popover>
           )}
+          {onCreate && hidden === 0 && (
+            <Button variant="ghost" size="icon-sm" aria-label={text.create} className={quiet} onClick={onCreate}>
+              <Icon icon={PlusSignIcon} />
+            </Button>
+          )}
         </div>
-        {onCreate && hidden === 0 && (
-          <Button variant="ghost" size="icon-sm" aria-label={text.create} className={quiet} onClick={onCreate}>
-            <Icon icon={PlusSignIcon} />
-          </Button>
-        )}
       </div>
       {actions && (
         <div data-slot="view-tabs-actions" className="hstack shrink-0 gap-0.5">

@@ -9,8 +9,12 @@ const keep = (size: number, active: number) => (active < size ? firstOf(size) : 
  * Which tabs stay in a row and which move into a menu. The active one always stays, and at least two move or none:
  * a menu with a single entry helps nobody.
  *
- * Put `measure` on an invisible copy of the row whose last child is the button that opens the menu. Its parent is the
- * space there is. With `hug` that parent also gets the width it would like to have, so it does not grow past its tabs.
+ * Put `measure` on an invisible copy of the row: the tabs, then the button that opens the menu, then the buttons that
+ * are only there while no tab has moved. Its parent is the space there is. With `hug` that parent also gets the width
+ * it would like to have, so it does not grow past its tabs.
+ *
+ * A button that comes and goes with the folding has to be inside that parent. Next to it, it would change the space
+ * there is, and the row would fold and unfold without end.
  */
 export function useFold(
   count: number,
@@ -29,8 +33,10 @@ export function useFold(
     const update = () => {
       const widths = Array.from(copy.children, (child) => (child as HTMLElement).getBoundingClientRect().width)
       const gap = parseFloat(getComputedStyle(copy).columnGap) || 0
-      const widthOf = (tabs: number[]) =>
-        tabs.reduce((sum, tab) => sum + widths[tab] + gap, 0) + (tabs.length < count ? widths[count] : -gap)
+      const widthOf = (tabs: number[]) => {
+        const buttons = tabs.length < count ? [widths[count]] : widths.slice(count + 1)
+        return [...tabs.map((tab) => widths[tab]), ...buttons].reduce((sum, width) => sum + width + gap, -gap)
+      }
       const most = count > limit + 1 ? limit : count
       const pick = (room: number) => {
         if (most === count && widthOf(firstOf(count)) <= room) return count
@@ -53,9 +59,13 @@ export function useFold(
     observer.observe(row)
     if (copy.firstElementChild) observer.observe(copy.firstElementChild)
     if (row.parentElement) observer.observe(row.parentElement)
+    // Another name, another order or one more button: then the row would like another width, too.
+    const redrawn = new MutationObserver(update)
+    redrawn.observe(copy, { childList: true, characterData: true, subtree: true })
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      redrawn.disconnect()
     }
   }, [count, at, limit, hug])
   return { measure, shown: keep(Math.min(fit, count), at) }
