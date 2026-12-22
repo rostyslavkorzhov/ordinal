@@ -325,6 +325,14 @@ describe("saved views", () => {
   })
 })
 
+/** How many pixels the pill is off the open tab. */
+const pillOff = () => {
+  const [tab, pill] = ["[role=tab][aria-selected=true]", "[data-slot=tabs-indicator]"].map((one) =>
+    document.querySelector(one)!.getBoundingClientRect()
+  )
+  return Math.max(Math.abs(pill.left - tab.left), Math.abs(pill.right - tab.right))
+}
+
 describe("the names of saved views", () => {
   const views = ["Open", "Due today", "Mine", "Cargo bikes"].map((label) => ({ value: label, label }))
   // With the arrow that opens the list and the plus. They are only seen under the pointer, but they always need room.
@@ -351,11 +359,7 @@ describe("the names of saved views", () => {
     await expect.poll(tabs).toHaveLength(count)
     await expect.poll(cut).toEqual([])
     await settled()
-    const [tab, pill] = ["[role=tab][aria-selected=true]", "[data-slot=tabs-indicator]"].map((one) =>
-      document.querySelector(one)!.getBoundingClientRect()
-    )
-    expect(Math.abs(pill.left - tab.left)).toBeLessThan(0.5)
-    expect(Math.abs(pill.right - tab.right)).toBeLessThan(0.5)
+    expect(pillOff()).toBeLessThan(0.5)
   })
 
   test.each(["ltr", "rtl"])("without room they move into the list, and the row comes to rest, %s", async (dir) => {
@@ -407,6 +411,45 @@ describe("the names of saved views", () => {
     await expect.poll(tabs).toEqual(["Open", "Due before Friday"])
     await expect.poll(cut).toEqual([])
   })
+})
+
+test.each(["ltr", "rtl"])("the pill stays on its tab while the row gets shorter, %s", async (dir) => {
+  function Shorter() {
+    const [names, setNames] = React.useState(["Open", "Due today", "Mine", "Cargo bikes", "Late"])
+    return (
+      <div dir={dir} data-testid="box" className="w-150">
+        <Tabs value="Due today">
+          <TabsList>
+            {names.map((name) => (
+              <TabsTrigger key={name} value={name}>
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Button onClick={() => setNames(names.slice(0, -1))}>Shorter</Button>
+      </div>
+    )
+  }
+  await show(<Shorter />)
+  const tabs = () => texts("[role=tab]")
+  await expect.poll(tabs).toHaveLength(5)
+  await settled()
+  // In every drawing, because it would slide away and back in 150 milliseconds.
+  const stays = async () => {
+    for (let i = 0; i < 10; i++) {
+      await new Promise((done) => requestAnimationFrame(done))
+      expect(pillOff(), `drawing ${i + 1}`).toBeLessThan(0.5)
+    }
+  }
+  const button = page.getByRole("button", { name: "Shorter" }).element() as HTMLElement
+  button.click()
+  await stays()
+  expect(tabs()).toEqual(["Open", "Due today", "Mine", "Cargo bikes"])
+  const box = page.getByTestId("box").element() as HTMLElement
+  box.style.width = "230px"
+  await stays()
+  await expect.poll(tabs).toEqual(["Open", "Due today"])
 })
 
 test("a press does not move a button away from where it was placed", async () => {

@@ -81,6 +81,17 @@ const indicatorVariants = cva(
   }
 )
 
+/**
+ * Where the ground is in a row that runs from right to left. Base UI measures from the left edge, and that one moves with
+ * every tab that comes or goes, so the ground would slide away and back. Here it hangs on the edge where the row starts.
+ */
+function fromTheRight(list: HTMLElement | null, { activeTabPosition, activeTabSize }: Base.Indicator.State) {
+  if (!list || !activeTabPosition || !activeTabSize?.width) return
+  const inside = parseFloat(getComputedStyle(list).width) - (list.offsetWidth - list.clientWidth)
+  const x = activeTabPosition.left + activeTabSize.width - inside
+  return { left: "auto", right: 0, translate: `${x.toFixed(2)}px var(--active-tab-top)` }
+}
+
 type Look = Pick<VariantProps<typeof tabsListVariants>, "variant" | "size">
 
 const TabsValueContext = React.createContext<Base.Root.Props["value"]>(undefined)
@@ -149,6 +160,7 @@ type TabsListProps = Base.List.Props &
   Omit<VariantProps<typeof tabsListVariants>, "scrollable"> & { scrollable?: boolean }
 
 function PlainTabsList({
+  ref,
   className,
   variant = "default",
   size = "sm",
@@ -158,10 +170,16 @@ function PlainTabsList({
   ...props
 }: TabsListProps) {
   const look = variant ?? "default"
-  const direction = usePageDirection()
+  const list = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => list.current!, [])
+  // Most rows run like the page, but a part of it can run the other way.
+  const page = usePageDirection()
+  const [direction, setDirection] = React.useState<string>(page)
+  React.useLayoutEffect(() => setDirection(getComputedStyle(list.current!).direction), [page])
   return (
     <TabsLookContext value={{ variant: look, size }}>
       <Base.List
+        ref={list}
         data-slot="tabs-list"
         data-variant={look}
         data-size={size}
@@ -170,10 +188,11 @@ function PlainTabsList({
       >
         {children}
         <Base.Indicator
-          // It is measured from the left edge, so it starts again when the page turns around.
+          // It hangs on the edge where the row starts, so it starts again when the row turns around.
           key={direction}
           data-slot="tabs-indicator"
           renderBeforeHydration
+          style={(state) => (direction === "rtl" ? fromTheRight(list.current, state) : undefined)}
           className={indicatorVariants({ variant: look, size })}
         />
       </Base.List>
