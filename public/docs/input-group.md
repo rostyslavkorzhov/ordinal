@@ -53,7 +53,7 @@ import {
 | --- | --- | --- | --- |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` |  |
 | `variant` | `"default" \| "outline" \| "subtle" \| "secondary" \| "glass" \| "destructive" \| "ghost" \| "muted" \| "link"` | `"ghost"` | `default`: The main action. One per view. `outline`: The other actions next to it. `subtle`: A quiet filled button, for toolbars on a white page. `secondary`: Filled in grey. For an action that stands alone but is not the main one. `glass`: See-through with a blur, for pictures and maps. `destructive`: Deletes or ends something. `ghost`: Only a background on hover. For icon buttons and rows of tools. `muted`: Like `ghost`, in grey until the pointer is on it. `link`: Looks like a link, acts like a button. |
-| `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | 24px, or 32px in a group with lines of its own. |
+| `size` | `"xs" \| "sm" \| "icon-3xs" \| "icon-2xs" \| "icon-xs" \| "icon-sm"` | `"xs"` | 24px, or 32px in a group with lines of its own. `icon-3xs` and `icon-2xs`, 16 and 20px, are for a group in `xs` and `sm`. |
 
 ## Samples
 

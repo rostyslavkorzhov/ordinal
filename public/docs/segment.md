@@ -29,7 +29,7 @@ import { Segment, SegmentItem } from "ordinalui/segment"
 ## Parts
 
 - `Segment`: Two to five choices, all visible, one raised. Use it for a setting; use Tabs to switch what is on the page. Takes everything `Base UI RadioGroup` takes.
-- `SegmentItem`: Give icon-only items an `aria-label`. Takes everything `Base UI Radio.Root` takes.
+- `SegmentItem`: One of the choices: a word, an icon, or an icon and a word. Give icon-only items an `aria-label`. Takes everything `Base UI Radio.Root` takes.
 
 ### Segment
 
@@ -135,6 +135,39 @@ export function SegmentChoicesExample() {
         </SegmentItem>
         <SegmentItem value="grid" aria-label="Grid">
           <Icon icon={GridViewIcon} />
+        </SegmentItem>
+      </Segment>
+    </div>
+  )
+}
+```
+
+### An icon and a word
+
+The icon is found faster, the word leaves no doubt. Write the word right behind the icon.
+
+```tsx
+import { GridViewIcon, LeftToRightListBulletIcon } from "@hugeicons/core-free-icons"
+import { Icon } from "ordinalui/icon"
+import { Segment, SegmentItem } from "ordinalui/segment"
+
+export function SegmentIconsExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Segment defaultValue="list" aria-label="View, with icons and words">
+        <SegmentItem value="list">
+          <Icon flip icon={LeftToRightListBulletIcon} /> List
+        </SegmentItem>
+        <SegmentItem value="grid">
+          <Icon icon={GridViewIcon} /> Grid
+        </SegmentItem>
+      </Segment>
+      <Segment variant="outline" size="sm" defaultValue="grid" aria-label="View, small, with icons and words">
+        <SegmentItem value="list">
+          <Icon flip icon={LeftToRightListBulletIcon} /> List
+        </SegmentItem>
+        <SegmentItem value="grid">
+          <Icon icon={GridViewIcon} /> Grid
         </SegmentItem>
       </Segment>
     </div>

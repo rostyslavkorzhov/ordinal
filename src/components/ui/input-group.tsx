@@ -99,6 +99,8 @@ function InputGroupAddon({
 const buttonSizes = {
   xs: "h-6 gap-1 rounded-sm px-1.5 icons-14",
   sm: "h-8",
+  "icon-3xs": "hit-area-1 size-4 rounded-2xs p-0 icons-10",
+  "icon-2xs": "hit-area-1 size-5 rounded-xs p-0 icons-12",
   "icon-xs": "size-6 rounded-sm p-0 icons-14",
   "icon-sm": "size-8 p-0",
 } as const
@@ -111,7 +113,7 @@ function InputGroupButton({
   size = "xs",
   ...props
 }: Omit<ButtonProps, "size"> & {
-  /** 24px, or 32px in a group with lines of its own. */
+  /** 24px, or 32px in a group with lines of its own. `icon-3xs` and `icon-2xs`, 16 and 20px, are for a group in `xs` and `sm`. */
   size?: keyof typeof buttonSizes
 }) {
   return (

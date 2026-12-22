@@ -3,6 +3,7 @@ import { commands, page, userEvent } from "vitest/browser"
 import { de, enUS } from "react-day-picker/locale"
 
 import { Calendar } from "@/components/ui/calendar"
+import { Gantt } from "@/components/ui/gantt"
 import { Gantt_Week, Kanban_Board } from "@/gallery/demos/patterns"
 import { Calendar_Modes } from "@/gallery/demos/forms"
 import {
@@ -207,6 +208,19 @@ describe("the timeline", () => {
     await show(<Gantt_Week />)
     await drag(bar("School visit").element(), [-160, 0])
     await expect.element(bar("School visit")).not.toHaveAccessibleName(/17 September to 21 September/)
+  })
+
+  test.each([
+    [40, "September 2026"],
+    [26, "Sep 2026"],
+    [15, "Sep"],
+  ])("with days of %i pixels a month is called %s", async (dayWidth, name) => {
+    await show(
+      <Gantt tasks={[]} from={new Date(2026, 8, 27)} to={new Date(2026, 9, 31)} dayWidth={dayWidth} locale="en" />
+    )
+    const month = document.querySelector("[data-slot=gantt-month] .truncate")!
+    await expect.poll(() => month.textContent).toBe(name)
+    expect(month.scrollWidth).toBeLessThanOrEqual(month.clientWidth + 1)
   })
 })
 

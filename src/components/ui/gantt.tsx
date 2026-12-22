@@ -43,6 +43,7 @@ const shift = ({ start, end }: Span, part: "all" | "start" | "end", days: number
 
 /**
  * A schedule with 100px days, shaded weekends and 28px bars. `from` and `to` are both included.
+ * A month without room for its whole name shows a shorter one, such as "Sep".
  * With `onChange` bars can be dragged and stretched by whole days, with `onDayWidthChange` people can zoom:
  * pinch, hold ⌘ or Ctrl and scroll, or press plus and minus.
  */
@@ -97,11 +98,11 @@ function Gantt({
   const hint = React.useId()
 
   const days = daysFrom(from, daysBetween(from, to) + 1)
-  const months = days.reduce<{ key: string; name: string; span: number }[]>((all, day) => {
+  const months = days.reduce<{ key: string; day: Date; span: number }[]>((all, day) => {
     const key = `${day.getFullYear()}-${day.getMonth()}`
     const last = all.at(-1)
     if (last?.key === key) last.span += 1
-    else all.push({ key, name: day.toLocaleDateString(locale, { month: "long", year: "numeric" }), span: 1 })
+    else all.push({ key, day, span: 1 })
     return all
   }, [])
   const long = (day: Date) => day.toLocaleDateString(locale, { day: "numeric", month: "long" })
@@ -178,11 +179,7 @@ function Gantt({
           <div aria-hidden data-slot="gantt-header" className="sticky top-0 z-20 h-15 bg-background">
             <div className="flex h-8">
               {months.map((month) => (
-                <div key={month.key} className="min-w-0 shrink-0" style={{ width: month.span * dayWidth }}>
-                  <span className="sticky start-0 inline-flex max-w-full px-3 py-2 text-xs font-medium whitespace-nowrap">
-                    <span className="truncate">{month.name}</span>
-                  </span>
-                </div>
+                <GanttMonth key={month.key} day={month.day} width={month.span * dayWidth} locale={locale} />
               ))}
             </div>
             <div className="flex">
@@ -262,6 +259,46 @@ function Gantt({
           </span>
         </>
       )}
+    </div>
+  )
+}
+
+/** The name of a month, in the longest form that has room: "September 2026", "Sep 2026" or "Sep". */
+function GanttMonth({ day, width, locale }: { day: Date; width: number; locale: string }) {
+  const measure = React.useRef<HTMLDivElement>(null)
+  const [widths, setWidths] = React.useState<number[]>([])
+  const names = [
+    day.toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    day.toLocaleDateString(locale, { month: "short", year: "numeric" }),
+    day.toLocaleDateString(locale, { month: "short" }),
+  ]
+  React.useLayoutEffect(() => {
+    const copies = Array.from(measure.current!.children)
+    const update = () => setWidths(copies.map((copy) => parseFloat(getComputedStyle(copy).width)))
+    update()
+    // A font that has just arrived makes them wider or narrower.
+    const observer = new ResizeObserver(update)
+    copies.forEach((copy) => observer.observe(copy))
+    return () => observer.disconnect()
+  }, [locale])
+  // Without room for any of them it is -1, and `at` takes the last and shortest.
+  const fits = widths.findIndex((needed) => needed <= width)
+  return (
+    <div data-slot="gantt-month" className="min-w-0 shrink-0" style={{ width }}>
+      <div
+        ref={measure}
+        inert
+        className="pointer-events-none invisible absolute flex h-0 w-max overflow-hidden text-xs font-medium whitespace-nowrap"
+      >
+        {names.map((name, i) => (
+          <span key={i} className="shrink-0 px-3">
+            {name}
+          </span>
+        ))}
+      </div>
+      <span className="sticky start-0 inline-flex max-w-full px-3 py-2 text-xs font-medium whitespace-nowrap">
+        <span className="truncate">{names.at(fits)}</span>
+      </span>
     </div>
   )
 }

@@ -96,6 +96,7 @@ import {
 
 | Prop | Type | Default |  |
 | --- | --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "default" \| "lg"` | `"default"` | 24, 28, 32 and 36px high. |
 | `showTrigger` | `boolean` | `true` | The arrow that opens the list. |
 | `showClear` | `boolean` | `false` | The cross that empties the field. It takes the place of the arrow. |
 | `openLabel` | `string` | `"Open list"` | The name of the arrow. |
@@ -667,6 +668,52 @@ export function ComboboxSizesExample() {
     <div className="flex w-full max-w-sm flex-col gap-3">
       {(["sm", "default", "lg"] as const).map((size) => (
         <LabelsField key={size} size={size} name={{ sm: "Small", default: "Default", lg: "Large" }[size]} />
+      ))}
+    </div>
+  )
+}
+```
+
+### Heights of the field
+
+24, 28, 32 and 36px, like the buttons and fields next to it. The arrow and the cross follow.
+
+```tsx
+"use client"
+
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "ordinalui/combobox"
+
+const places = [
+  { value: "Harbour Street", items: ["Stand 1", "Stand 2", "Wheel bench"] },
+  { value: "Mill Lane", items: ["Stand A", "Stand B", "Battery bench"] },
+]
+
+const stands = places.flatMap((place) => place.items)
+
+export function ComboboxHeightsExample() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      {(["xs", "sm", "default", "lg"] as const).map((size) => (
+        <Combobox key={size} items={stands}>
+          <ComboboxInput size={size} placeholder="Choose a stand" aria-label={`Stand, ${size}`} showClear />
+          <ComboboxContent>
+            <ComboboxEmpty title="No stand by that name" />
+            <ComboboxList>
+              {(stand: string) => (
+                <ComboboxItem key={stand} value={stand}>
+                  {stand}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       ))}
     </div>
   )

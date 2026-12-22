@@ -18,7 +18,7 @@ type Div = React.ComponentProps<"div">
 /** The same margin for everything in the panel. */
 const inset = "px-(--inspector-inset,--spacing(3))"
 const header = `${inset} relative hstack h-header-row shrink-0 gap-1.5 inset-shadow-[0_-1px_0_var(--border)]`
-const line = `${inset} grid min-h-(--inspector-row,--spacing(8)) min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-2`
+const line = `${inset} grid min-h-(--inspector-row,--spacing(8)) min-w-0 grid-cols-[var(--inspector-label,5.25rem)_minmax(0,1fr)] items-center gap-2`
 const name =
   "hstack icons-14 min-h-(--inspector-row,--spacing(8)) min-w-0 gap-1 self-start overflow-hidden small-print leading-4 group-data-[density=record]/inspector:text-sm"
 /** Fields in a panel are 32px high with small text, and the text starts 8px in. A pill stays as wide as its value. */
@@ -32,7 +32,8 @@ const field = [
 
 /**
  * The panel next to a canvas or a record: sections with a label on the left and its value or control on the right. Rows
- * keep 12px to the sides. Set `--inspector-inset` on the panel around it to change that.
+ * keep 12px to the sides, and the labels stand in a column of 5.25rem. Set `--inspector-inset` or `--inspector-label`
+ * on the panel around it to change that.
  */
 function Inspector({
   className,

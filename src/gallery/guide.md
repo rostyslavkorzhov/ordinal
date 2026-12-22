@@ -579,6 +579,7 @@ Component names in backticks become links.
 - Do: Let people change a value where it stands. `InspectorReadOnly` is for what comes from elsewhere.
 - Do: Take `density="record"` for the facts of a record, and the default for a panel full of settings.
 - Do: Put settings that belong together behind an `InspectorDrillRow`, and say in the row what is set.
+- Do: When a label needs more room, make the column wider for the whole panel, such as `className="[--inspector-label:--spacing(28)]"`. The values then still stand in one line.
 - Avoid: A long form. That is `field` with `density="form"`.
 - Key `Esc`: Leads back from a panel to its row.
 - Access: The focus goes into the panel that opens, and back to its row afterwards.

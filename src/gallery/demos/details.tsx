@@ -525,6 +525,31 @@ function LabelsField({ size, name }: { size: "sm" | "default" | "lg"; name: stri
   )
 }
 
+const stands = places.flatMap((place) => place.items)
+
+/** Heights of the field. 24, 28, 32 and 36px, like the buttons and fields next to it. The arrow and the cross follow. */
+export function Combobox_Heights() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      {(["xs", "sm", "default", "lg"] as const).map((size) => (
+        <Combobox key={size} items={stands}>
+          <ComboboxInput size={size} placeholder="Choose a stand" aria-label={`Stand, ${size}`} showClear />
+          <ComboboxContent>
+            <ComboboxEmpty title="No stand by that name" />
+            <ComboboxList>
+              {(stand: string) => (
+                <ComboboxItem key={stand} value={stand}>
+                  {stand}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      ))}
+    </div>
+  )
+}
+
 /** Parts of a long form. A title without a control heads a few switches; a line with a word splits two ways to go on. */
 export function Field_Sections() {
   return (

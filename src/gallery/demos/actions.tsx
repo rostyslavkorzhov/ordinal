@@ -318,6 +318,30 @@ export function Segment_Choices() {
   )
 }
 
+/** An icon and a word. The icon is found faster, the word leaves no doubt. Write the word right behind the icon. */
+export function Segment_Icons() {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Segment defaultValue="list" aria-label="View, with icons and words">
+        <SegmentItem value="list">
+          <Icon flip icon={LeftToRightListBulletIcon} /> List
+        </SegmentItem>
+        <SegmentItem value="grid">
+          <Icon icon={GridViewIcon} /> Grid
+        </SegmentItem>
+      </Segment>
+      <Segment variant="outline" size="sm" defaultValue="grid" aria-label="View, small, with icons and words">
+        <SegmentItem value="list">
+          <Icon flip icon={LeftToRightListBulletIcon} /> List
+        </SegmentItem>
+        <SegmentItem value="grid">
+          <Icon icon={GridViewIcon} /> Grid
+        </SegmentItem>
+      </Segment>
+    </div>
+  )
+}
+
 /** In text and on its own. Links inside a sentence are underlined; standing alone they need not be. */
 export function Link_Uses() {
   return (

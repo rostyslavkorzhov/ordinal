@@ -6,6 +6,7 @@ import { RadioGroup as BaseGroup } from "@base-ui/react/radio-group"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { usePageDirection } from "@/hooks/use-page-direction"
+import { shorten } from "@/lib/shorten"
 import { segmentThumb, segmentTrack } from "@/lib/styles"
 import { cn } from "@/lib/utils"
 
@@ -132,8 +133,8 @@ function Segment<Value>({
 const itemShape =
   "rounded-md group-data-[size=sm]/segment:rounded-sm group-data-[size=xl]/segment:rounded-lg group-data-[size=xs]/segment:rounded-2xs"
 
-/** Give icon-only items an `aria-label`. */
-function SegmentItem({ className, ...props }: Base.Root.Props) {
+/** One of the choices: a word, an icon, or an icon and a word. Give icon-only items an `aria-label`. */
+function SegmentItem({ className, children, ...props }: Base.Root.Props) {
   return (
     <Base.Root
       data-slot="segment-item"
@@ -142,7 +143,7 @@ function SegmentItem({ className, ...props }: Base.Root.Props) {
         "group-data-[orientation=vertical]/segment:flex-none group-data-[size=lg]/segment:px-4 group-data-[size=sm]/segment:icons-14 group-data-[size=sm]/segment:px-2.5 group-data-[size=xl]/segment:px-4 group-data-[size=xs]/segment:icons-12 group-data-[size=xs]/segment:px-2 group-data-[variant=field]/segment:min-w-0 group-data-[variant=field]/segment:px-0",
         "group-data-[tone=interactive]/segment:data-checked:text-interactive-foreground",
         itemShape,
-        // A choice that is only an icon is a square.
+        // A choice that is only an icon is a square. CSS does not count bare words, so `shorten` gives them an element.
         "has-[>svg:only-child]:w-(--segment-item) has-[>svg:only-child]:px-0 group-data-[variant=outline]/segment:has-[>svg:only-child]:flex-none",
         // The thin line in front of every choice but the first, hidden on both sides of the raised one.
         // Base UI renders a hidden input after each item, hence the `+input+`.
@@ -150,7 +151,9 @@ function SegmentItem({ className, ...props }: Base.Root.Props) {
         className
       )}
       {...props}
-    />
+    >
+      {shorten(children)}
+    </Base.Root>
   )
 }
 

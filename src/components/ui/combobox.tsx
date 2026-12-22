@@ -119,13 +119,17 @@ function ComboboxClear(props: Base.Clear.Props) {
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       {...props}
     >
-      <Icon icon={Cancel01Icon} className="size-3" />
+      <Icon icon={Cancel01Icon} className="size-3 in-data-[size=icon-3xs]:size-2.5" />
     </Base.Clear>
   )
 }
 
+/** The arrow and the cross stay 4px inside the field, also where it is low. */
+const inputButtonSize = { xs: "icon-3xs", sm: "icon-2xs", default: "icon-xs", lg: "icon-xs" } as const
+
 /** The field people type into, with the list under it. */
 function ComboboxInput({
+  size = "default",
   showTrigger = true,
   showClear = false,
   openLabel = "Open list",
@@ -134,26 +138,34 @@ function ComboboxInput({
   className,
   children,
   ...props
-}: Base.Input.Props & {
-  /** The arrow that opens the list. */
-  showTrigger?: boolean
-  /** The cross that empties the field. It takes the place of the arrow. */
-  showClear?: boolean
-  /** The name of the arrow. */
-  openLabel?: string
-  /** The name of the cross. */
-  clearLabel?: string
-}) {
+}: Omit<Base.Input.Props, "size"> &
+  Pick<React.ComponentProps<typeof InputGroup>, "size"> & {
+    /** The arrow that opens the list. */
+    showTrigger?: boolean
+    /** The cross that empties the field. It takes the place of the arrow. */
+    showClear?: boolean
+    /** The name of the arrow. */
+    openLabel?: string
+    /** The name of the cross. */
+    clearLabel?: string
+  }) {
+  const buttonSize = inputButtonSize[size ?? "default"]
   const arrow = (
-    <InputGroupButton size="icon-xs" className="group-has-data-[slot=combobox-clear]/input-group:hidden">
+    <InputGroupButton size={buttonSize} className="group-has-data-[slot=combobox-clear]/input-group:hidden">
       <Icon icon={UnfoldMoreIcon} />
     </InputGroupButton>
   )
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup size={size} className={cn("w-auto", className)}>
       <Base.Input disabled={disabled} render={<InputGroupInput />} {...props} />
       <InputGroupAddon align="inline-end">
-        {showClear && <ComboboxClear disabled={disabled} aria-label={clearLabel} />}
+        {showClear && (
+          <ComboboxClear
+            disabled={disabled}
+            aria-label={clearLabel}
+            render={<InputGroupButton variant="ghost" size={buttonSize} />}
+          />
+        )}
         {showTrigger && <Base.Trigger disabled={disabled} aria-label={openLabel} render={arrow} />}
       </InputGroupAddon>
       {children}

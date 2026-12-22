@@ -1,10 +1,12 @@
 import * as React from "react"
+import { Tick02Icon } from "@hugeicons/core-free-icons"
 import { describe, expect, test, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
 import { DropArea } from "@/components/ui/drop-area"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { NumberField } from "@/components/ui/number-field"
@@ -513,6 +515,65 @@ test("a segment is one stop for Tab, and an arrow key chooses", async () => {
   await expect.poll(() => onChange.mock.lastCall?.[0]).toBe("week")
   await press("ArrowLeft", "ArrowLeft")
   await focusIsOn("Month")
+})
+
+describe("a choice in a segment", () => {
+  const box = (name: string) => page.getByRole("radio", { name }).element().getBoundingClientRect()
+
+  test.each(["xs", "sm", "default", "lg", "xl"] as const)("has room for an icon and a bare word, %s", async (size) => {
+    await show(
+      <Segment size={size} defaultValue="good" aria-label="How it went">
+        <SegmentItem value="good">
+          <Icon icon={Tick02Icon} /> Good
+        </SegmentItem>
+        <SegmentItem value="only" aria-label="Only an icon">
+          <Icon icon={Tick02Icon} />
+        </SegmentItem>
+      </Segment>
+    )
+    const item = page.getByRole("radio", { name: "Good" }).element()
+    const word = item.querySelector("bdi")!
+    expect(parseFloat(getComputedStyle(item).paddingInlineStart)).toBeGreaterThan(0)
+    expect(word.scrollWidth).toBeLessThanOrEqual(word.clientWidth + 1)
+    expect(box("Good").width).toBeGreaterThan(box("Good").height * 2)
+    expect(box("Only an icon").width).toBeCloseTo(box("Only an icon").height, 0)
+  })
+})
+
+test.each([
+  ["xs", 24],
+  ["sm", 28],
+  ["default", 32],
+  ["lg", 36],
+] as const)("the arrow and the cross of a combobox stay inside the field, %s", async (size, height) => {
+  await show(
+    <Combobox items={["Stand 1", "Stand 2"]}>
+      <ComboboxInput size={size} aria-label="Stand" showClear />
+      <ComboboxContent>
+        <ComboboxList>
+          {(one: string) => (
+            <ComboboxItem key={one} value={one}>
+              {one}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+  const field = document.querySelector("[data-slot=input-group]")!
+  const fits = (name: string) => {
+    const [outer, inner] = [field, page.getByRole("button", { name }).element()].map((one) =>
+      one.getBoundingClientRect()
+    )
+    expect(outer.height).toBe(height)
+    expect(inner.top - outer.top).toBeGreaterThanOrEqual(4)
+    expect(outer.bottom - inner.bottom).toBeGreaterThanOrEqual(4)
+  }
+  fits("Open list")
+  await userEvent.fill(page.getByRole("combobox", { name: "Stand" }), "Stand 2")
+  await userEvent.click(page.getByRole("option", { name: "Stand 2" }))
+  await settled()
+  fits("Clear")
 })
 
 test("a slider moves in steps, and in larger ones with Shift", async () => {

@@ -22,6 +22,7 @@ import {
 - Let people change a value where it stands. `InspectorReadOnly` is for what comes from elsewhere.
 - Take `density="record"` for the facts of a record, and the default for a panel full of settings.
 - Put settings that belong together behind an `InspectorDrillRow`, and say in the row what is set.
+- When a label needs more room, make the column wider for the whole panel, such as `className="[--inspector-label:--spacing(28)]"`. The values then still stand in one line.
 
 ## Avoid
 
@@ -39,7 +40,7 @@ import {
 
 ## Parts
 
-- `Inspector`: The panel next to a canvas or a record: sections with a label on the left and its value or control on the right. Rows keep 12px to the sides. Set `--inspector-inset` on the panel around it to change that. Takes everything `<div>` takes.
+- `Inspector`: The panel next to a canvas or a record: sections with a label on the left and its value or control on the right. Rows keep 12px to the sides, and the labels stand in a column of 5.25rem. Set `--inspector-inset` or `--inspector-label` on the panel around it to change that. Takes everything `<div>` takes.
 - `InspectorIdentityHeader`: Names what is selected. 44px, so it lines up with the page header next to it. With an `eyebrow` it says what kind of thing it is, too, and the icon grows. Takes everything `<div>` takes.
 - `InspectorSection`: A titled group. `collapsible` turns the title into a toggle. Takes everything `<section>` takes.
 - `InspectorRow`: Label on the left, control on the right. `label` gets the `htmlFor` you pass. Takes everything `<div>` takes.

@@ -30,7 +30,7 @@ import { Gantt } from "ordinalui/gantt"
 
 ## Parts
 
-- `Gantt`: A schedule with 100px days, shaded weekends and 28px bars. `from` and `to` are both included. With `onChange` bars can be dragged and stretched by whole days, with `onDayWidthChange` people can zoom: pinch, hold ⌘ or Ctrl and scroll, or press plus and minus.
+- `Gantt`: A schedule with 100px days, shaded weekends and 28px bars. `from` and `to` are both included. A month without room for its whole name shows a shorter one, such as "Sep". With `onChange` bars can be dragged and stretched by whole days, with `onDayWidthChange` people can zoom: pinch, hold ⌘ or Ctrl and scroll, or press plus and minus.
 
 ### Gantt
 

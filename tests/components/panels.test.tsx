@@ -8,6 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Inspector, InspectorRow } from "@/components/ui/inspector"
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { AppShell_Aside } from "@/gallery/demos/patterns"
 import { Dialog_Form, AlertDialog_Delete } from "@/gallery/demos/overlays"
@@ -229,6 +230,21 @@ test("a settings panel opens a level deeper, and leads back to its row with noth
   await expect.element(panel).not.toBeInTheDocument()
   await expect.element(title).toHaveValue("Small service")
   await focusIsOn("One day before, by email")
+})
+
+test.each([
+  [undefined, 84],
+  ["7rem", 112],
+])("the labels of an inspector stand in a column that can be set from outside, %s", async (width, pixels) => {
+  await show(
+    <div className="w-80" style={{ "--inspector-label": width } as React.CSSProperties}>
+      <Inspector>
+        <InspectorRow label="Colour of the frame">Blue</InspectorRow>
+      </Inspector>
+    </div>
+  )
+  const row = document.querySelector("[data-slot=inspector-row]")!
+  expect(getComputedStyle(row).gridTemplateColumns).toMatch(new RegExp(`^${pixels}px `))
 })
 
 test("a tree opens, closes and moves with the arrow keys", async () => {
