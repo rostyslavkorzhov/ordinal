@@ -16,6 +16,7 @@ import { Table_Selection, Tabs_More } from "@/gallery/demos/options"
 import { Kanban_Board } from "@/gallery/demos/patterns"
 import {
   DataTable_Editing,
+  DataTable_Empty,
   Sortable_List,
   Sortable_Row,
   ViewMenu_Display,
@@ -401,6 +402,16 @@ describe("the names of saved views", () => {
       />
     </div>
   )
+  /** A panel that opens with a button. What is in it waits there, hidden, or is only added then. */
+  function Panel({ waits = true, children }: { waits?: boolean; children: React.ReactNode }) {
+    const [open, setOpen] = React.useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Show</Button>
+        <div hidden={!open}>{(open || waits) && children}</div>
+      </>
+    )
+  }
   const tabs = () => texts("[role=tab]")
   const cut = () =>
     [...document.querySelectorAll<HTMLElement>("[role=tab] .truncate")]
@@ -441,16 +452,7 @@ describe("the names of saved views", () => {
     ["was hidden and has no room", true, "w-60", ["Open", "Cargo bikes"]],
     ["is new and has no room", false, "w-60", ["Open", "Cargo bikes"]],
   ])("stand still from the first moment, when the row %s", async (_, waits, width, names) => {
-    function Panel() {
-      const [open, setOpen] = React.useState(false)
-      return (
-        <>
-          <Button onClick={() => setOpen(true)}>Show</Button>
-          <div hidden={!open}>{(open || waits) && row({ value: "Cargo bikes" }, width)}</div>
-        </>
-      )
-    }
-    await show(<Panel />)
+    await show(<Panel waits={waits}>{row({ value: "Cargo bikes" }, width)}</Panel>)
     await settled()
     const button = page.getByRole("button", { name: "Show" }).element() as HTMLElement
     button.click()
@@ -460,6 +462,23 @@ describe("the names of saved views", () => {
       expect([tabs(), cut()], `drawing ${i}`).toEqual([names, []])
       expect(pillOff(), `drawing ${i}`).toBeLessThan(0.5)
     }
+  })
+
+  test("show up next to a table that is measured, too, and the browser has no mistake to report", async () => {
+    const mistake = vi.fn()
+    await show(
+      <Panel>
+        <DataTable_Empty />
+        {row({})}
+      </Panel>
+    )
+    await settled()
+    window.addEventListener("error", mistake)
+    await userEvent.click(page.getByRole("button", { name: "Show" }))
+    await expect.poll(tabs).toHaveLength(4)
+    await settled()
+    window.removeEventListener("error", mistake)
+    expect(mistake).not.toHaveBeenCalled()
   })
 
   test("get the room they need when one is changed or moved", async () => {

@@ -9,6 +9,17 @@ const firstOf = (count: number) => Array.from({ length: count }, (_, index) => i
 const keep = (size: number, active: number) => (active < size ? firstOf(size) : [...firstOf(size - 1), active])
 
 /**
+ * What a row does when it shows up. One observer watches all rows, and it is as old as this file, so it is told before
+ * the others: a drawing at once also draws what those have asked for by then, and the browser reports a mistake when
+ * something gets another size while it is still telling everybody about the last one.
+ */
+const arrivals = new WeakMap<Element, () => void>()
+const watch =
+  typeof ResizeObserver === "undefined"
+    ? undefined
+    : new ResizeObserver((changes) => changes.forEach(({ target }) => arrivals.get(target)?.()))
+
+/**
  * Which tabs stay in a row and which move into a menu. The active one always stays, and at least two move or none:
  * a menu with a single entry helps nobody.
  *
@@ -66,6 +77,7 @@ export function useFold(
     }
     /** It is new or was hidden. What has no room leaves before anybody sees it, and nothing slides to its place. */
     const appear = () => {
+      if (settled.current) return
       const before = row.style.width
       const next = look()
       if (next === Infinity) return
@@ -91,12 +103,13 @@ export function useFold(
     const observer = new ResizeObserver((changes) => {
       // Then everything is measured in the next frame anyway.
       if (frame) return
-      if (!settled.current) appear()
       // The words changed, or their font has arrived. Then the row gets another width, and the browser reports a mistake
       // when that happens while it is still telling everybody about the last one.
-      else if (changes.some(({ target }) => target === copy.firstElementChild)) frame = requestAnimationFrame(update)
+      if (changes.some(({ target }) => target === copy.firstElementChild)) frame = requestAnimationFrame(update)
       else update()
     })
+    arrivals.set(row, appear)
+    watch?.observe(row)
     observer.observe(row)
     if (copy.firstElementChild) observer.observe(copy.firstElementChild)
     if (row.parentElement) observer.observe(row.parentElement)
@@ -104,6 +117,7 @@ export function useFold(
     redrawn.observe(copy, { childList: true, characterData: true, subtree: true })
     return () => {
       cancelAnimationFrame(frame)
+      watch?.unobserve(row)
       observer.disconnect()
       redrawn.disconnect()
     }
