@@ -403,15 +403,19 @@ describe.each(["light", "dark"])("a field with an addon, %s", (theme) => {
   })
 })
 
-test("a click on an addon goes to the field", async () => {
+test("a click on an addon goes to the field, behind its text", async () => {
   await show(
     <InputGroup>
-      <InputGroupAddon>€</InputGroupAddon>
-      <InputGroupInput aria-label="Price" />
+      <InputGroupInput aria-label="Price" defaultValue="248" />
+      <InputGroupAddon align="inline-end">EUR</InputGroupAddon>
     </InputGroup>
   )
-  await userEvent.click(page.getByText("€"))
+  const price = page.getByRole("textbox", { name: "Price" }).element() as HTMLInputElement
+  // Where the cursor is on a page that comes ready from the server.
+  price.setSelectionRange(0, 0)
+  await userEvent.click(page.getByText("EUR"))
   await focusIsOn("Price")
+  expect(price.selectionStart).toBe(3)
 })
 
 test("a colour changes by value and with the arrow keys", async () => {

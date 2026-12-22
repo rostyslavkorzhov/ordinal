@@ -70,8 +70,12 @@ function InputGroupAddon({
     // Clicks in a menu that was opened here arrive as well, although the menu is elsewhere on the page.
     if (!currentTarget.contains(hit) || hit.closest("a, button")) return
     // Found by its class, because UnitInput and TimePicker give the frame a data-slot of their own.
-    const frame = currentTarget.closest(".group\\/input-group")
-    frame?.querySelector<HTMLElement>("[data-slot=input-group-control]")?.focus()
+    const control = currentTarget
+      .closest(".group\\/input-group")
+      ?.querySelector<HTMLInputElement | HTMLTextAreaElement>("[data-slot=input-group-control]")
+    // On a page that comes ready from the server, the browser would put the cursor before the text and not behind it.
+    if (control?.selectionEnd === 0) control.setSelectionRange(control.value.length, control.value.length)
+    control?.focus()
   }
   return (
     <div
