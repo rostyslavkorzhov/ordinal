@@ -540,6 +540,55 @@ describe("a choice in a segment", () => {
   })
 })
 
+describe("the raised part of a segment", () => {
+  const raised = () => document.querySelector<HTMLElement>("[data-slot=segment-thumb]")!
+  /** How many pixels it is off the choice that is on. */
+  const off = () => {
+    const item = document.querySelector("[data-slot=segment-item][data-checked]")!.getBoundingClientRect()
+    const thumb = raised().getBoundingClientRect()
+    return Math.max(Math.abs(thumb.left - item.left), Math.abs(thumb.right - item.right))
+  }
+
+  test.each(["ltr", "rtl"])("stays where it is while another choice gets a longer word, %s", async (dir) => {
+    function Longer() {
+      const [last, setLast] = React.useState("Calendar")
+      return (
+        <div dir={dir}>
+          <Segment defaultValue="list" aria-label="Show as">
+            <SegmentItem value="list">List</SegmentItem>
+            <SegmentItem value="board">Board</SegmentItem>
+            <SegmentItem value="calendar">{last}</SegmentItem>
+          </Segment>
+          <button onClick={() => setLast("Calendar of the week")}>Longer</button>
+        </div>
+      )
+    }
+    await show(<Longer />)
+    await settled()
+    const button = page.getByRole("button", { name: "Longer" }).element() as HTMLElement
+    button.click()
+    // In every drawing, because it would slide away and back within a quarter of a second.
+    for (let i = 0; i < 10; i++) {
+      await new Promise((done) => requestAnimationFrame(done))
+      expect(off(), `drawing ${i + 1}`).toBeLessThan(1)
+    }
+    await expect.element(page.getByRole("radio", { name: "Calendar of the week" })).toBeVisible()
+  })
+
+  test("is there, too, when a project has a ref of its own on the segment", async () => {
+    const ref = React.createRef<HTMLDivElement>()
+    await show(
+      <Segment ref={ref} defaultValue="week" aria-label="Range">
+        <SegmentItem value="day">Day</SegmentItem>
+        <SegmentItem value="week">Week</SegmentItem>
+      </Segment>
+    )
+    expect(ref.current).toBe(page.getByRole("radiogroup").element())
+    expect(getComputedStyle(raised()).opacity).toBe("1")
+    expect(off()).toBeLessThan(1)
+  })
+})
+
 test.each([
   ["xs", 24],
   ["sm", 28],

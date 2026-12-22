@@ -53,8 +53,24 @@ export interface SegmentProps<Value> extends BaseGroup.Props<Value>, VariantProp
   separators?: boolean
 }
 
+/**
+ * How far a choice is from the edge where the row starts, in whole pixels. In a row from right to left the other edge
+ * moves with every word that changes, and measured from there the raised part would slide away and back.
+ */
+function startOf(item: HTMLElement, row: HTMLElement, rtl: boolean) {
+  if (!rtl) return item.offsetLeft
+  const rough = row.clientWidth - item.offsetLeft - item.offsetWidth
+  const { width, borderRightWidth } = getComputedStyle(row)
+  const [outer, inner] = [row, item].map((one) => one.getBoundingClientRect())
+  // With its fractions, and without the scale of a surface that is just opening.
+  const exact = ((outer.right - inner.right) * parseFloat(width)) / outer.width - parseFloat(borderRightWidth)
+  // In a row that is tilted the boxes say something else, and in a hidden one nothing at all.
+  return Math.abs(exact - rough) < 2 ? Math.round(exact) : rough
+}
+
 /** Two to five choices, all visible, one raised. Use it for a setting; use Tabs to switch what is on the page. */
 function Segment<Value>({
+  ref: given,
   className,
   variant = "plain",
   size = "default",
@@ -66,6 +82,7 @@ function Segment<Value>({
   ...props
 }: SegmentProps<Value>) {
   const ref = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   const thumb = React.useRef<HTMLSpanElement>(null)
   const direction = usePageDirection()
 
@@ -73,19 +90,26 @@ function Segment<Value>({
   React.useLayoutEffect(() => {
     const root = ref.current
     if (!root) return
+    // Most rows run like the page, but a part of it can run the other way.
+    const rtl = getComputedStyle(root).direction === "rtl"
     const place = () => {
       const active = root.querySelector<HTMLElement>("[data-slot=segment-item][data-checked]")
       const mark = thumb.current
       if (!mark) return
       mark.style.opacity = active ? "1" : "0"
       if (!active) return
+      const start = startOf(active, root, rtl)
       mark.style.width = `${active.offsetWidth}px`
       mark.style.height = `${active.offsetHeight}px`
-      mark.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`
+      mark.style.transform = `translate(${rtl ? -start : start}px, ${active.offsetTop}px)`
     }
     // The first position is set without a transition, otherwise the thumb would slide in from the left on load.
     const mark = thumb.current
-    if (mark) mark.style.transitionDuration = "0s"
+    if (mark) {
+      mark.style.transitionDuration = "0s"
+      mark.style.left = rtl ? "auto" : ""
+      mark.style.right = rtl ? "0" : ""
+    }
     place()
     if (mark) {
       void mark.offsetWidth

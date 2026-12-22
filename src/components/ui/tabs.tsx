@@ -210,7 +210,8 @@ function FoldingTabsList({
   const active = React.use(TabsValueContext)
   const at = tabs.findIndex((tab) => tab.props.value === active)
   const { measure, shown } = useFold(tabs.length, at, { limit: foldAfter, hug: true })
-  const inner = React.useRef<HTMLDivElement>(null)
+  // Around the list and not on it, because there a project may want a ref of its own.
+  const row = React.useRef<HTMLDivElement>(null)
   const look = { variant: props.variant, size: props.size }
   const more = (
     <>
@@ -223,7 +224,7 @@ function FoldingTabsList({
     "gap-1 data-popup-open:bg-(--surface-hover) data-popup-open:text-foreground"
   )
   return (
-    <div data-slot="tabs-list-row" className="relative hstack max-w-full min-w-0 gap-0.5">
+    <div ref={row} data-slot="tabs-list-row" className="relative hstack max-w-full min-w-0 gap-0.5">
       <div
         ref={measure}
         aria-hidden
@@ -237,7 +238,7 @@ function FoldingTabsList({
         ))}
         <span className={moreStyle}>{more}</span>
       </div>
-      <PlainTabsList ref={inner} {...props}>
+      <PlainTabsList {...props}>
         {React.Children.map(children, (child) =>
           isTrigger(child)
             ? React.cloneElement(child, {
@@ -255,9 +256,7 @@ function FoldingTabsList({
                 <DropdownMenuItem
                   key={String(tab.props.value)}
                   disabled={tab.props.disabled}
-                  onClick={() =>
-                    inner.current?.querySelectorAll<HTMLElement>("[data-slot=tabs-trigger]")[index]?.click()
-                  }
+                  onClick={() => row.current?.querySelectorAll<HTMLElement>("[data-slot=tabs-trigger]")[index]?.click()}
                 >
                   {tab.props.children as React.ReactNode}
                 </DropdownMenuItem>

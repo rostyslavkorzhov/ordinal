@@ -4,6 +4,7 @@ import { page, userEvent } from "vitest/browser"
 
 import { ActionBar, ActionBarFold, ActionBarLayer, ActionBarSelection } from "@/components/ui/action-bar"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Page, PageBody } from "@/components/ui/page"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ViewTabs, type ViewTabsProps } from "@/components/ui/view-menu"
@@ -155,6 +156,58 @@ describe("what has no room moves into a menu", () => {
     )
     await expect.element(page.getByRole("button", { name: /More/ })).toBeVisible()
     await expect.element(page.getByRole("tab", { name: "Bikes" })).toBeVisible()
+  })
+
+  const sections = (names: string[], ref?: React.Ref<HTMLDivElement>) => (
+    <Tabs defaultValue={names[0]}>
+      <TabsList ref={ref} aria-label="Sections">
+        {names.map((name) => (
+          <TabsTrigger key={name} value={name}>
+            {name}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  )
+
+  test("and can be chosen there, also when a project has a ref of its own on the row", async () => {
+    const ref = React.createRef<HTMLDivElement>()
+    const names = ["Overview", "Orders", "Bikes", "Invoices", "Messages", "Files"]
+    await show(<div className="w-80">{sections(names, ref)}</div>)
+    await userEvent.click(page.getByRole("button", { name: "More" }))
+    await userEvent.click(page.getByRole("menuitem", { name: "Files" }))
+    await expect.element(page.getByRole("tab", { name: "Files" })).toHaveAttribute("aria-selected", "true")
+    expect(ref.current).toBe(page.getByRole("tablist").element())
+  })
+
+  test("but not in a dialog, only because it is still growing when it opens", async () => {
+    const tabs = ["Open", "Due", "Late", "Done"]
+    const views = ["All", "Mine", "New"]
+    await show(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Orders</DialogTitle>
+          {sections(tabs)}
+          <ViewTabs views={views.map((label) => ({ value: label, label }))} value="All" onValueChange={() => {}} />
+        </DialogContent>
+      </Dialog>
+    )
+    await settled()
+    expect(texts("[role=tab]")).toEqual([...tabs, ...views])
+  })
+
+  test("and not for a moment, where a row was hidden until now", async () => {
+    const tabs = ["Open", "Due", "Late", "Done"]
+    await show(
+      <div hidden data-testid="panel">
+        {sections(tabs)}
+      </div>
+    )
+    const panel = page.getByTestId("panel").element() as HTMLElement
+    await settled()
+    panel.hidden = false
+    await new Promise((done) => requestAnimationFrame(done))
+    expect(texts("[role=tab]")).toEqual(tabs)
   })
 })
 
@@ -435,7 +488,7 @@ test.each(["ltr", "rtl"])("the pill stays on its tab while the row gets shorter,
   const tabs = () => texts("[role=tab]")
   await expect.poll(tabs).toHaveLength(5)
   await settled()
-  // In every drawing, because it would slide away and back in 150 milliseconds.
+  // In every drawing, because it would slide away and back within a quarter of a second.
   const stays = async () => {
     for (let i = 0; i < 10; i++) {
       await new Promise((done) => requestAnimationFrame(done))

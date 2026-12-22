@@ -1,7 +1,7 @@
 import * as React from "react"
 
 /** The width as it is laid out: with its fractions, and without the scale of a surface that is just opening. */
-const widthOf = (element: Element) => parseFloat(getComputedStyle(element).width)
+export const widthOf = (element: Element) => parseFloat(getComputedStyle(element).width)
 
 /**
  * How many children of a row fit into the space around it.
