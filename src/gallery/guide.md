@@ -956,11 +956,12 @@ Component names in backticks become links.
 ## time-picker
 
 - Do: Let people type. "8:30", "8.30" and "8" all work.
-- Do: Use `min`, `max` and `step` for opening hours. A time outside of them is marked like one that cannot be read.
+- Do: Use `min`, `max` and `step` for opening hours. The list offers nothing else, and a typed time outside of `min` and `max` is marked like one that cannot be read.
 - Do: Set `invalid` on the field and show a `FieldError` while `onInvalidChange` says `true`. The value is still the one from before, so do not save it.
 - Key `Enter`: Takes over what was typed.
 - Key `↓`: Opens the list.
 - Key `↑` `↓` `Home` `End`: Moves in the list.
+- Key `Tab`: Goes from the hours to the minutes, in columns.
 
 ## time-track
 

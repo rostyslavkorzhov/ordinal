@@ -10,7 +10,8 @@ import { menuItem } from "@/lib/styles"
 import { cn } from "@/lib/utils"
 
 const pad = (value: number) => String(value).padStart(2, "0")
-const write = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+const hourOf = (minutes: number) => Math.floor(minutes / 60)
+const write = (minutes: number) => `${pad(hourOf(minutes))}:${pad(minutes % 60)}`
 
 /** Understands 9, 930, 9:30, 9.30, 9h30, 9:30 pm. Returns minutes after midnight. */
 function readTime(text: string): number | null {
@@ -26,7 +27,7 @@ function readTime(text: string): number | null {
 
 function showTime(minutes: number, cycle: 12 | 24) {
   if (cycle === 24) return write(minutes)
-  const hour = Math.floor(minutes / 60)
+  const hour = hourOf(minutes)
   return `${hour % 12 || 12}:${pad(minutes % 60)} ${hour < 12 ? "AM" : "PM"}`
 }
 
@@ -51,6 +52,7 @@ function TimePicker({
   variant,
   name,
   disabled,
+  readOnly,
   browseLabel = "Show times",
   hourLabel = "Hour",
   minuteLabel = "Minute",
@@ -68,7 +70,9 @@ function TimePicker({
     /** 12 writes 2:05 PM, 24 writes 14:05. */
     hourCycle?: 12 | 24
     appearance?: "list" | "columns"
+    /** The earliest time that can be typed or picked. */
     min?: string
+    /** The latest time that can be typed or picked. */
     max?: string
     /** Where the list opens while the field is empty. */
     openAt?: string
@@ -141,9 +145,15 @@ function TimePicker({
     if (close) setOpen(false)
   }
   const times = Array.from({ length: Math.ceil(1440 / step) }, (_, index) => index * step).filter(allowed)
-  const start = chosen ?? readTime(openAt) ?? low
-  const hours = [...new Set(times.map((time) => Math.floor(time / 60)))]
-  const minutes = Array.from({ length: Math.max(1, Math.floor(60 / step)) }, (_, index) => index * step)
+  const timesIn = (hour: number) => times.filter((time) => hourOf(time) === hour)
+  /** What the list offers closest to a time. */
+  const closest = (time: number, offered = times) =>
+    offered.reduce((best, one) => (Math.abs(one - time) < Math.abs(best - time) ? one : best), offered[0])
+  const start = closest(chosen ?? readTime(openAt) ?? low)
+  const hours = [...new Set(times.map(hourOf))]
+  // The hour whose minutes are on offer: the one of the value, if the list has it.
+  const openHour = chosen !== null && hours.includes(hourOf(chosen)) ? hourOf(chosen) : hourOf(start)
+  const minutes = timesIn(openHour).map((time) => time % 60)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -152,6 +162,7 @@ function TimePicker({
           inputMode={hourCycle === 24 ? "numeric" : undefined}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
           aria-invalid={wrong || invalid}
           value={draft ?? (chosen === null ? "" : showTime(chosen, hourCycle))}
           onChange={(event) => {
@@ -163,7 +174,7 @@ function TimePicker({
           onKeyDown={(event) => {
             // A form around it must not go out with the time from before.
             if (event.key === "Enter" && !event.nativeEvent.isComposing && !commit()) event.preventDefault()
-            if (event.key === "ArrowDown") {
+            if (event.key === "ArrowDown" && !readOnly) {
               event.preventDefault()
               commit()
               setOpen(true)
@@ -173,7 +184,7 @@ function TimePicker({
         />
         <InputGroupAddon align="inline-end">
           <PopoverTrigger
-            disabled={disabled}
+            disabled={disabled || readOnly}
             aria-label={browseLabel}
             render={
               <InputGroupButton
@@ -201,10 +212,7 @@ function TimePicker({
               label={browseLabel}
               options={times.map((time) => ({ value: time, label: showTime(time, hourCycle) }))}
               selected={chosen}
-              start={times.reduce(
-                (best, time) => (Math.abs(time - start) < Math.abs(best - start) ? time : best),
-                times[0]
-              )}
+              start={start}
               onPick={(time) => pick(time)}
               className="flex-1"
             />
@@ -216,17 +224,23 @@ function TimePicker({
                   value: hour,
                   label: hourCycle === 24 ? pad(hour) : `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`,
                 }))}
-                selected={chosen === null ? null : Math.floor(chosen / 60)}
-                start={Math.floor(start / 60)}
-                onPick={(hour) => pick(Math.max(low, hour * 60 + ((chosen ?? 0) % 60)), false)}
+                selected={chosen === null ? null : hourOf(chosen)}
+                start={openHour}
+                onPick={(hour) => {
+                  // The minutes stay, unless the limits leave them out in this hour.
+                  const same = hour * 60 + ((chosen ?? 0) % 60)
+                  pick(allowed(same) ? same : closest(same, timesIn(hour)), false)
+                }}
               />
               <TimeColumn
+                // The first and the last hour can offer fewer minutes. With other ones, it starts anew at the chosen one.
+                key={minutes.join()}
                 label={minuteLabel}
                 options={minutes.map((minute) => ({ value: minute, label: pad(minute) }))}
-                selected={chosen === null ? null : chosen % 60}
-                start={start % 60}
+                selected={chosen !== null && hourOf(chosen) === openHour ? chosen % 60 : null}
+                start={closest(chosen ?? start, timesIn(openHour)) % 60}
                 autoFocus={false}
-                onPick={(minute) => pick(Math.floor(start / 60) * 60 + minute)}
+                onPick={(minute) => pick(openHour * 60 + minute)}
                 className="border-s border-popover-border"
               />
             </>

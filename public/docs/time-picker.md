@@ -9,7 +9,7 @@ import { TimePicker } from "ordinalui/time-picker"
 ## Do
 
 - Let people type. "8:30", "8.30" and "8" all work.
-- Use `min`, `max` and `step` for opening hours. A time outside of them is marked like one that cannot be read.
+- Use `min`, `max` and `step` for opening hours. The list offers nothing else, and a typed time outside of `min` and `max` is marked like one that cannot be read.
 - Set `invalid` on the field and show a `FieldError` while `onInvalidChange` says `true`. The value is still the one from before, so do not save it.
 
 ## Keyboard
@@ -19,6 +19,7 @@ import { TimePicker } from "ordinalui/time-picker"
 | `Enter` | Takes over what was typed. |
 | `↓` | Opens the list. |
 | `↑` `↓` `Home` `End` | Moves in the list. |
+| `Tab` | Goes from the hours to the minutes, in columns. |
 
 ## Parts
 
@@ -35,8 +36,8 @@ import { TimePicker } from "ordinalui/time-picker"
 | `step` | `number` | `30` |  |
 | `hourCycle` | `12 \| 24` | `24` | 12 writes 2:05 PM, 24 writes 14:05. |
 | `appearance` | `"list" \| "columns"` | `"list"` |  |
-| `min` | `string` | `"00:00"` |  |
-| `max` | `string` | `"23:59"` |  |
+| `min` | `string` | `"00:00"` | The earliest time that can be typed or picked. |
+| `max` | `string` | `"23:59"` | The latest time that can be typed or picked. |
 | `openAt` | `string` | `"08:00"` | Where the list opens while the field is empty. |
 | `onInvalidChange` | `(invalid: boolean) => void` |  | `true` when what was typed cannot be read. The value is then still the one from before. The same goes for a time outside of `min` and `max`. |
 | `browseLabel` | `string` | `"Show times"` | The name of the button with the clock. |
@@ -77,7 +78,7 @@ export function TimePickerListExample() {
 
 ### In columns
 
-For exact minutes. With twelve hours it adds a column for the half of the day.
+For exact minutes. With twelve hours, AM and PM stand next to the hour.
 
 ```tsx
 "use client"

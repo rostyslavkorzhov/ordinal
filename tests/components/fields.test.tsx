@@ -280,6 +280,56 @@ describe("a time", () => {
     await expect.element(field).toHaveValue("10:00")
   })
 
+  describe("in columns", () => {
+    const minutes = () => texts("[role=listbox][aria-label=Minute] [role=option]")
+
+    test("offers nothing outside of the limits", async () => {
+      await show(<Time appearance="columns" step={15} min="08:30" max="18:00" />)
+      await userEvent.click(field)
+      await press("ArrowDown")
+      await focusIsOn("09")
+      expect(minutes()).toEqual(["00", "15", "30", "45"])
+      await press("End", "Enter")
+      await expect.poll(result).toBe("18:00")
+      expect(minutes()).toEqual(["00"])
+      await press("Home", "Enter")
+      await expect.poll(result).toBe("08:30")
+      expect(minutes()).toEqual(["30", "45"])
+    })
+
+    test("opens at the first hour there is, with the minutes of this hour", async () => {
+      await show(<Time appearance="columns" min="10:00" />)
+      await userEvent.fill(field, "")
+      await press("ArrowDown")
+      await focusIsOn("10")
+      await press("Tab")
+      await focusIsOn("00")
+      await press("ArrowDown", "Enter")
+      await expect.poll(result).toBe("10:30")
+    })
+
+    test("leads to the minutes with the Tab key, also from a time between two steps", async () => {
+      await show(<Time appearance="columns" step={15} />)
+      await userEvent.fill(field, "9:07")
+      await press("ArrowDown")
+      await focusIsOn("09")
+      await press("Tab")
+      await focusIsOn("00")
+      await press("ArrowDown", "Enter")
+      await expect.poll(result).toBe("09:15")
+    })
+  })
+
+  test("one that is only there to read cannot be picked either", async () => {
+    await show(<Time readOnly />)
+    await expect.element(page.getByRole("button", { name: "Show times" })).toBeDisabled()
+    await userEvent.click(field)
+    await press("ArrowDown")
+    await settled()
+    await expect.element(page.getByRole("listbox")).not.toBeInTheDocument()
+    expect(result()).toBe("09:30")
+  })
+
   test("a form gets the plain time, and nothing while it cannot be read", async () => {
     const onSubmit = vi.fn()
     await show(

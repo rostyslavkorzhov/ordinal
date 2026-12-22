@@ -116,7 +116,7 @@ export function TimePicker_List() {
   )
 }
 
-/** In columns. For exact minutes. With twelve hours it adds a column for the half of the day. */
+/** In columns. For exact minutes. With twelve hours, AM and PM stand next to the hour. */
 export function TimePicker_Columns() {
   const [time, setTime] = React.useState("14:05")
   return (
