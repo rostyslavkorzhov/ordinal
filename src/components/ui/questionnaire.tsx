@@ -30,7 +30,8 @@ interface Question {
   name: string
   multiple: boolean
   required: boolean
-  describe: React.RefCallback<HTMLElement>
+  /** Takes the id of the text under the question. */
+  describe: (id: string) => () => void
 }
 
 const PaperContext = React.createContext<Paper | null>(null)
@@ -252,6 +253,7 @@ function QuestionnaireItem({
   required = false,
   onStatusChange,
   className,
+  ref,
   ...props
 }: Omit<React.ComponentProps<"fieldset">, "name"> & {
   name: string
@@ -263,9 +265,11 @@ function QuestionnaireItem({
 }) {
   const { current, states, wrong, enter } = usePart(PaperContext, "Questionnaire")
   const [hint, setHint] = React.useState<string>()
-  const join = React.useCallback((element: HTMLFieldSetElement) => enter(element, required), [enter, required])
-  const describe = React.useCallback((element: HTMLElement | null) => {
-    setHint(element?.id)
+  const question = React.useRef<HTMLFieldSetElement>(null)
+  React.useImperativeHandle(ref, () => question.current!, [])
+  React.useLayoutEffect(() => enter(question.current!, required), [enter, required])
+  const describe = React.useCallback((id: string) => {
+    setHint(id)
     return () => setHint(undefined)
   }, [])
   const status = states[name] ?? "unanswered"
@@ -279,7 +283,7 @@ function QuestionnaireItem({
   return (
     <QuestionContext.Provider value={{ name, multiple, required, describe }}>
       <fieldset
-        ref={join}
+        ref={question}
         name={name}
         tabIndex={-1}
         hidden={current !== undefined && current !== name}
@@ -313,12 +317,13 @@ function QuestionnaireTitle({ className, ...props }: React.ComponentProps<"legen
   )
 }
 
-function QuestionnaireDescription({ className, ...props }: React.ComponentProps<"p">) {
+function QuestionnaireDescription({ className, id: given, ...props }: React.ComponentProps<"p">) {
   const { describe } = usePart(QuestionContext, "QuestionnaireItem")
-  const id = React.useId()
+  const own = React.useId()
+  const id = given ?? own
+  React.useLayoutEffect(() => describe(id), [describe, id])
   return (
     <p
-      ref={describe}
       id={id}
       data-slot="questionnaire-description"
       className={cn("text-sm text-pretty text-muted-foreground", className)}

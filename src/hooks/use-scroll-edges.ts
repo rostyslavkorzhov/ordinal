@@ -2,10 +2,14 @@ import * as React from "react"
 
 /**
  * Put the result on a list as its `ref`. It gets `data-overflow-y-start` while there is more above and
- * `data-overflow-y-end` while there is more below, so the edges can fade.
+ * `data-overflow-y-end` while there is more below, so the edges can fade. Pass on the `ref` you were given, if there is
+ * one.
  */
-export function useScrollEdges() {
+export function useScrollEdges(given?: React.Ref<HTMLElement>) {
+  const ref = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   return React.useCallback((list: HTMLElement | null) => {
+    ref.current = list
     if (!list) return
     const read = () => {
       const above = list.scrollTop

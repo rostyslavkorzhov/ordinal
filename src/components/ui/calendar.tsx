@@ -193,13 +193,15 @@ const places = {
 }
 
 function CalendarDayButton({
+  ref: given,
   day,
   modifiers: { focused, selected, today, range_start, range_middle, range_end },
   className,
   ...props
-}: Omit<React.ComponentProps<typeof DayButton>, "color">) {
+}: Omit<React.ComponentProps<typeof DayButton>, "color"> & { ref?: React.Ref<HTMLButtonElement> }) {
   // The library only says which day the arrow keys have reached.
   const ref = React.useRef<HTMLButtonElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   React.useEffect(() => {
     if (focused) ref.current?.focus()
   }, [focused])

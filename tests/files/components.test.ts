@@ -32,6 +32,32 @@ test("whoever uses a hook says so in the first line", () => {
   expect(silent.map(({ file }) => file)).toEqual([])
 })
 
+// `{...props}` after a `ref` takes its place: as soon as a project asks for the element, the part has lost it. Then
+// something stops working, or the page goes blank. So the part takes the `ref` out and passes on what it has itself.
+test("a part that needs its own element shares it with a project", () => {
+  const lost = components.flatMap(({ file, text }) => {
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const found: string[] = []
+    const visit = (node: ts.Node) => {
+      if (ts.isJsxAttributes(node) && node.properties.some((one) => one.name?.getText() === "ref")) {
+        const part = ts.findAncestor(node, ts.isFunctionDeclaration)
+        const props = part?.parameters[0]
+        const given: readonly ts.BindingElement[] =
+          props && ts.isObjectBindingPattern(props.name) ? props.name.elements : []
+        const rest = given.find((one) => one.dotDotDotToken)?.name.getText()
+        const spread = node.properties.some((one) => ts.isJsxSpreadAttribute(one) && one.expression.getText() === rest)
+        const taken = given.some((one) => (one.propertyName ?? one.name).getText() === "ref")
+        // Its type can say that there is no `ref` to give.
+        if (spread && !taken && !props?.type?.getText().includes('"ref"')) found.push(`${file}: ${part?.name?.text}`)
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+    return found
+  })
+  expect(lost).toEqual([])
+})
+
 /** Places where a shade of the palette is right, and why. */
 const shades: Record<string, string> = {
   "site/hero": "text and veil on a picture, which is the same in both themes",

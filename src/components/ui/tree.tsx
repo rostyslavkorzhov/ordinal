@@ -25,6 +25,7 @@ function Tree({
   expanded: controlled,
   defaultExpanded = [],
   onExpandedChange,
+  ref,
   ...props
 }: Omit<React.ComponentProps<"ul">, "children"> & {
   /** The rows, each with an `id`, a `label` and perhaps `children`. */
@@ -39,6 +40,7 @@ function Tree({
   onExpandedChange?: (expanded: string[]) => void
 }) {
   const root = React.useRef<HTMLUListElement>(null)
+  React.useImperativeHandle(ref, () => root.current!, [])
   const [own, setOwn] = React.useState(defaultExpanded)
   const [focused, setFocused] = React.useState<string | null>(null)
   const open = new Set(controlled ?? own)

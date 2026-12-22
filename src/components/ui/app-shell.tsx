@@ -97,6 +97,7 @@ function AppShellAside({
   resizeLabel = "Width of the side page",
   onFocus,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"aside"> & {
   open?: boolean
@@ -114,6 +115,7 @@ function AppShellAside({
   const setFolded = React.use(SidebarContext)?.setFolded
   const region = React.useRef<HTMLDivElement>(null)
   const surface = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(ref, () => surface.current!, [])
   const [width, setWidth] = React.useState(defaultWidth)
   const [resizing, setResizing] = React.useState(false)
   const [room, setRoom] = React.useState(Infinity)

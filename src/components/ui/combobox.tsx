@@ -248,11 +248,11 @@ function ComboboxActions({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The rows. An edge fades while there is more behind it. */
-function ComboboxList({ className, ...props }: Base.List.Props) {
+function ComboboxList({ className, ref, ...props }: Base.List.Props) {
   const grid = useRowActions()
   return (
     <Base.List
-      ref={useScrollEdges()}
+      ref={useScrollEdges(ref)}
       {...(grid && { role: "grid" })}
       data-slot="combobox-list"
       className={cn(

@@ -347,6 +347,7 @@ function InspectorDrillRow({
  * and the focus finds its row again.
  */
 function InspectorDrillPanel({
+  ref: given,
   className,
   title,
   onBack,
@@ -364,6 +365,7 @@ function InspectorDrillPanel({
   actions?: React.ReactNode
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   const id = React.useId()
   const opener = React.useRef<HTMLElement>(null)
   // Before the browser paints: after that the hidden row has lost the focus and nobody knows who had it.

@@ -64,7 +64,7 @@ function startOf(item: HTMLElement, row: HTMLElement, rtl: boolean) {
   const [outer, inner] = [row, item].map((one) => one.getBoundingClientRect())
   // With its fractions, and without the scale of a surface that is just opening.
   const exact = ((outer.right - inner.right) * parseFloat(width)) / outer.width - parseFloat(borderRightWidth)
-  // In a row that is tilted the boxes say something else, and in a hidden one nothing at all.
+  // In a row that is tilted the boxes say something else, and in one that grows from nothing they say nothing yet.
   return Math.abs(exact - rough) < 2 ? Math.round(exact) : rough
 }
 
@@ -89,32 +89,35 @@ function Segment<Value>({
   // The thumb follows the checked item. It is measured, so labels of any length work.
   React.useLayoutEffect(() => {
     const root = ref.current
-    if (!root) return
+    const mark = thumb.current
+    if (!root || !mark) return
     // Most rows run like the page, but a part of it can run the other way.
     const rtl = getComputedStyle(root).direction === "rtl"
+    mark.style.left = rtl ? "auto" : ""
+    mark.style.right = rtl ? "0" : ""
+    // The first position is set without a transition, and so is the first one after the row was hidden. Otherwise the
+    // thumb would slide in from the corner.
+    let placed = false
     const place = () => {
       const active = root.querySelector<HTMLElement>("[data-slot=segment-item][data-checked]")
-      const mark = thumb.current
-      if (!mark) return
       mark.style.opacity = active ? "1" : "0"
       if (!active) return
+      // Hidden, nothing has a size. It is measured when it shows up.
+      if (!active.offsetWidth) {
+        placed = false
+        return
+      }
+      if (!placed) mark.style.transitionDuration = "0s"
       const start = startOf(active, root, rtl)
       mark.style.width = `${active.offsetWidth}px`
       mark.style.height = `${active.offsetHeight}px`
       mark.style.transform = `translate(${rtl ? -start : start}px, ${active.offsetTop}px)`
-    }
-    // The first position is set without a transition, otherwise the thumb would slide in from the left on load.
-    const mark = thumb.current
-    if (mark) {
-      mark.style.transitionDuration = "0s"
-      mark.style.left = rtl ? "auto" : ""
-      mark.style.right = rtl ? "0" : ""
-    }
-    place()
-    if (mark) {
+      if (placed) return
       void mark.offsetWidth
       mark.style.transitionDuration = ""
+      placed = true
     }
+    place()
     const resize = new ResizeObserver(place)
     resize.observe(root)
     root.querySelectorAll("[data-slot=segment-item]").forEach((item) => resize.observe(item))

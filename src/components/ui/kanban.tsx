@@ -60,13 +60,14 @@ function Board({
   onMove,
   labels,
   children,
+  ref,
   ...props
 }: Div & {
   onMove?: (id: string, target: CardTarget) => void
   labels?: Partial<typeof boardLabels>
 }) {
   const text = { ...boardLabels, ...labels }
-  const { ref: board, tabIndex } = useKeyboardScroll<HTMLDivElement>()
+  const { ref: board, tabIndex } = useKeyboardScroll(ref)
   const [moving, setMoving] = React.useState<Moving | null>(null)
   const [message, setMessage] = React.useState("")
   const hint = React.useId()
@@ -231,31 +232,31 @@ function Board({
     near?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
 
-  const row = (
-    <div
-      ref={board}
-      tabIndex={tabIndex}
-      data-slot="board"
-      className={cn("size-full [scrollbar-width:none] overflow-x-auto overflow-y-hidden px-6 py-1", className)}
-      {...props}
-    >
-      <div data-slot="board-lanes" className="flex h-full w-max shrink-0 gap-3">
-        {children}
-      </div>
-    </div>
-  )
-  if (!onMove) return row
+  const onBlur = () => moving?.keys && setMoving(null)
   return (
-    <BoardContext
-      value={{ moving, hint, role: text.card, onPointerDown, onKeyDown, onBlur: () => moving?.keys && setMoving(null) }}
-    >
-      {row}
-      <span id={hint} hidden>
-        {text.instructions}
-      </span>
-      <span role="status" aria-live="assertive" className="sr-only">
-        {message}
-      </span>
+    // The same tree without `onMove`: when it is added later, the board stays the element that a `ref` holds.
+    <BoardContext value={onMove ? { moving, hint, role: text.card, onPointerDown, onKeyDown, onBlur } : null}>
+      <div
+        ref={board}
+        tabIndex={tabIndex}
+        data-slot="board"
+        className={cn("size-full [scrollbar-width:none] overflow-x-auto overflow-y-hidden px-6 py-1", className)}
+        {...props}
+      >
+        <div data-slot="board-lanes" className="flex h-full w-max shrink-0 gap-3">
+          {children}
+        </div>
+      </div>
+      {onMove && (
+        <>
+          <span id={hint} hidden>
+            {text.instructions}
+          </span>
+          <span role="status" aria-live="assertive" className="sr-only">
+            {message}
+          </span>
+        </>
+      )}
     </BoardContext>
   )
 }

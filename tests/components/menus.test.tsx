@@ -9,6 +9,7 @@ import { Command_Palette } from "@/gallery/demos/overlays"
 import { ActionBarButton } from "@/components/ui/action-bar"
 import { FileName } from "@/components/ui/attachment"
 import { Chip, ChipLabel, ChipTile } from "@/components/ui/chip"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger, TruncatedText } from "@/components/ui/tooltip"
 
 import { focusIsOn, press, settled, show, texts, wait } from "../support/browser"
@@ -159,6 +160,25 @@ describe("words without room", () => {
     expect(texts("[data-slot=file-name]")[0]).toContain(name)
     await userEvent.hover(page.getByText(name))
     await expect.poll(tip).toBe(name)
+  })
+
+  test("a file keeps its ending in a dialog, too, which is still growing when it opens", async () => {
+    await show(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Files</DialogTitle>
+          {[140, 180, 220].map((width) => (
+            <div key={width} style={{ width }}>
+              <FileName>Rear wheel, measured after the second truing.pdf</FileName>
+            </div>
+          ))}
+        </DialogContent>
+      </Dialog>
+    )
+    await settled()
+    const names = [...document.querySelectorAll("[data-slot=file-name-short]")]
+    expect(names.map((name) => name.textContent!.slice(-5))).toEqual(["….pdf", "….pdf", "….pdf"])
+    expect(names.map((name) => name.scrollWidth - name.clientWidth)).toEqual([0, 0, 0])
   })
 })
 

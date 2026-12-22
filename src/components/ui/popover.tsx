@@ -225,8 +225,9 @@ const chosen = ":is([data-current], [aria-current=true], [aria-checked=true]):no
  * Focus goes to the chosen row, or to the first one, and back to where it came from. The arrow key towards the start
  * calls `onBack`.
  */
-function PopoverSubview({ className, onBack, onKeyDown, ...props }: Div & { onBack?: () => void }) {
+function PopoverSubview({ ref: given, className, onBack, onKeyDown, ...props }: Div & { onBack?: () => void }) {
   const ref = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   const opener = React.useRef<HTMLElement>(null)
   // Before the browser paints: after that the hidden opener has lost the focus and nobody knows who had it.
   React.useLayoutEffect(() => {

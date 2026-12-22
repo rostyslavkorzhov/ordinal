@@ -130,7 +130,11 @@ function FileName({
     }
     const observer = new ResizeObserver(() => {
       if (box.scrollWidth <= box.clientWidth) return setLetters(Infinity)
-      const room = box.clientWidth - width(stem.length, name.length) - dots.current!.getBoundingClientRect().width
+      // The room is measured like the letters: in a dialog that is just opening, both are still a bit smaller.
+      const room =
+        box.getBoundingClientRect().width -
+        width(stem.length, name.length) -
+        dots.current!.getBoundingClientRect().width
       let fits = 0
       for (let end = stem.length; fits < end;) {
         const middle = Math.ceil((fits + end) / 2)

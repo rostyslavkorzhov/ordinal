@@ -548,6 +548,13 @@ describe("the raised part of a segment", () => {
     const thumb = raised().getBoundingClientRect()
     return Math.max(Math.abs(thumb.left - item.left), Math.abs(thumb.right - item.right))
   }
+  /** In every drawing, because it would slide there or away and back within a quarter of a second. */
+  const staysOn = async () => {
+    for (let i = 0; i < 10; i++) {
+      await new Promise((done) => requestAnimationFrame(done))
+      expect(off(), `drawing ${i + 1}`).toBeLessThan(1)
+    }
+  }
 
   test.each(["ltr", "rtl"])("stays where it is while another choice gets a longer word, %s", async (dir) => {
     function Longer() {
@@ -567,12 +574,26 @@ describe("the raised part of a segment", () => {
     await settled()
     const button = page.getByRole("button", { name: "Longer" }).element() as HTMLElement
     button.click()
-    // In every drawing, because it would slide away and back within a quarter of a second.
-    for (let i = 0; i < 10; i++) {
-      await new Promise((done) => requestAnimationFrame(done))
-      expect(off(), `drawing ${i + 1}`).toBeLessThan(1)
-    }
+    await staysOn()
     await expect.element(page.getByRole("radio", { name: "Calendar of the week" })).toBeVisible()
+  })
+
+  test("is on its choice at once when a hidden panel shows up again", async () => {
+    await show(
+      <div data-testid="panel">
+        <Segment defaultValue="calendar" aria-label="Show as">
+          <SegmentItem value="list">List</SegmentItem>
+          <SegmentItem value="board">Board</SegmentItem>
+          <SegmentItem value="calendar">Calendar</SegmentItem>
+        </Segment>
+      </div>
+    )
+    const panel = page.getByTestId("panel").element() as HTMLElement
+    await settled()
+    panel.hidden = true
+    await settled()
+    panel.hidden = false
+    await staysOn()
   })
 
   test("is there, too, when a project has a ref of its own on the segment", async () => {

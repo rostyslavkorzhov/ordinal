@@ -82,6 +82,7 @@ function Sortable({
   disabled = false,
   labels,
   children,
+  ref,
   ...props
 }: Omit<React.ComponentProps<"ul">, "onChange"> & {
   items: string[]
@@ -93,6 +94,7 @@ function Sortable({
 }) {
   const text = { ...sortableLabels, ...labels }
   const list = React.useRef<HTMLUListElement>(null)
+  React.useImperativeHandle(ref, () => list.current!, [])
   const [drag, setDrag] = React.useState<Drag | null>(null)
   const [message, setMessage] = React.useState("")
   const hint = React.useId()

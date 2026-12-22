@@ -106,6 +106,7 @@ function wordGlow(input: HTMLInputElement) {
 
 /** An input with a clear button that fades in once there is something to clear. The text dissolves when it goes. */
 function ClearableInput({
+  ref: given,
   className,
   value,
   onValueChange,
@@ -118,6 +119,7 @@ function ClearableInput({
   clearLabel?: string
 }) {
   const ref = React.useRef<HTMLInputElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   const [cleared, setCleared] = React.useState<{ text: string; glow?: string; key: number } | null>(null)
   const filled = value.length > 0
   const clear = () => {

@@ -102,6 +102,7 @@ function TruncationTooltip({
 
 /** One line of text. Where it does not fit, the pointer brings up all of it. */
 function TruncatedText({
+  ref: given,
   className,
   children,
   delay,
@@ -111,6 +112,7 @@ function TruncatedText({
   delay?: number
 }) {
   const ref = React.useRef<HTMLSpanElement>(null)
+  React.useImperativeHandle(given, () => ref.current!, [])
   return (
     <TruncationTooltip targetRef={ref}>
       <TooltipTrigger
