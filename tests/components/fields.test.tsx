@@ -14,6 +14,7 @@ import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { TimePicker } from "@/components/ui/time-picker"
+import { UnitInput } from "@/components/ui/unit-input"
 import { Filter_Conditions } from "@/gallery/demos/data"
 import { Combobox_All, Combobox_Labels, Combobox_Sizes } from "@/gallery/demos/details"
 import { Combobox_Multiple, InputOtp_Code } from "@/gallery/demos/forms"
@@ -101,6 +102,86 @@ test("a unit converts the number", async () => {
   await userEvent.click(page.getByRole("button", { name: "Unit: mm" }))
   await userEvent.click(page.getByRole("menuitemradio", { name: "cm" }))
   await expect.element(length).toHaveValue("125")
+})
+
+describe("a number with a unit", () => {
+  function Weight(props: Partial<React.ComponentProps<typeof UnitInput>>) {
+    const [value, setValue] = React.useState<number | null>(7)
+    const [unit, setUnit] = React.useState("g")
+    const [wrong, setWrong] = React.useState(false)
+    return (
+      <>
+        <UnitInput
+          aria-label="Weight"
+          value={value}
+          onValueChange={setValue}
+          unit={unit}
+          onUnitChange={setUnit}
+          units={[{ value: "g" }, { value: "kg" }]}
+          onInvalidChange={setWrong}
+          {...props}
+        />
+        <output>{`${value} ${unit}${wrong ? ", wrong" : ""}`}</output>
+      </>
+    )
+  }
+  const field = page.getByRole("textbox", { name: "Weight" })
+  const result = () => document.querySelector("output")!.textContent
+
+  test.each([
+    ["en", "1,250", "1250 g"],
+    ["en", "1,250.50", "1250.5 g"],
+    ["en", "1250.5", "1250.5 g"],
+    ["en", "12 kg", "12 kg"],
+    ["en", "1,250.5KG", "1250.5 kg"],
+    ["en", "1,25,000", "7 g, wrong"],
+    ["en-IN", "1,25,000", "125000 g"],
+    ["de", "1.250,50", "1250.5 g"],
+    ["de", "1,250 kg", "1.25 kg"],
+    ["de-CH", "1'250.5", "1250.5 g"],
+    ["fr", "1 250,5", "1250.5 g"],
+    ["fr", "1.5", "1.5 g"],
+    ["ar-EG", "١٬٢٥٠٫٥", "1250.5 g"],
+  ])("in %s, typed as %s", async (locale, typed, expected) => {
+    await show(<Weight locale={locale} />)
+    await userEvent.fill(field, typed)
+    await press("Tab")
+    await expect.poll(result).toBe(expected)
+  })
+
+  test.each([
+    ["en", "1,25"],
+    ["en", "1,250,5"],
+    ["en", "12 km"],
+    ["de", "1.25"],
+    ["fr", "1.250"],
+  ])("in %s, %s is not certain. It stays and is marked until it can be read", async (locale, typed) => {
+    await show(<Weight locale={locale} />)
+    await userEvent.fill(field, typed)
+    await press("Enter")
+    await expect.poll(result).toBe("7 g, wrong")
+    await expect.element(field).toHaveValue(typed)
+    await expect.element(field).toHaveAttribute("aria-invalid", "true")
+    await userEvent.fill(field, "12")
+    await expect.element(field).not.toHaveAttribute("aria-invalid", "true")
+    await press("Enter")
+    await expect.poll(result).toBe("12 g")
+  })
+
+  test("a form gets the plain number, and nothing while it cannot be read", async () => {
+    await show(
+      <form>
+        <Weight locale="de" name="weight" />
+      </form>
+    )
+    const sent = () => new FormData(document.querySelector("form")!).get("weight")
+    await userEvent.fill(field, "1.250,5")
+    await press("Tab")
+    await expect.poll(sent).toBe("1250.5")
+    await userEvent.fill(field, "1.25")
+    await press("Tab")
+    await expect.poll(sent).toBeNull()
+  })
 })
 
 describe("a time", () => {

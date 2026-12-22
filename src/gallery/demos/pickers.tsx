@@ -182,6 +182,44 @@ export function UnitInput_Length() {
   )
 }
 
+/** In two languages. Both fields hold the same weight. What can be two numbers, such as "1,25" in English, stays as it was typed and is marked. */
+export function UnitInput_Languages() {
+  const [weight, setWeight] = React.useState<number | null>(850)
+  const [unit, setUnit] = React.useState("g")
+  const [wrong, setWrong] = React.useState<Record<string, boolean>>({})
+  return (
+    <div className="flex flex-wrap gap-4">
+      {[
+        { locale: "en", label: "Weight in English", example: "1,250.5 g" },
+        { locale: "de", label: "Weight in German", example: "1.250,5 g" },
+      ].map(({ locale, label, example }) => (
+        <Field key={locale} className="w-52" invalid={wrong[locale]}>
+          <FieldLabel htmlFor={`unit-${locale}`}>{label}</FieldLabel>
+          <UnitInput
+            id={`unit-${locale}`}
+            locale={locale}
+            value={weight}
+            onValueChange={setWeight}
+            unit={unit}
+            onUnitChange={setUnit}
+            units={[
+              { value: "g", factor: 1, digits: 1 },
+              { value: "kg", factor: 1000, digits: 4 },
+            ]}
+            min={0}
+            onInvalidChange={(invalid) => setWrong((now) => ({ ...now, [locale]: invalid }))}
+          />
+          {wrong[locale] ? (
+            <FieldError>This weight is not clear. Write it as {example} or 12 kg.</FieldError>
+          ) : (
+            <FieldDescription>Try {example} or 12 kg</FieldDescription>
+          )}
+        </Field>
+      ))}
+    </div>
+  )
+}
+
 const icons: PickerIcon[] = [
   { name: "Bicycle", icon: BicycleIcon, keywords: "bike cycle" },
   { name: "Wrench", icon: Wrench01Icon, keywords: "repair tool" },

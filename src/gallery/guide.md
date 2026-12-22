@@ -1019,6 +1019,8 @@ Component names in backticks become links.
 ## unit-input
 
 - Do: Give every unit its `factor`. Changing the unit then keeps the length and not the number.
+- Do: Set `locale` when the app has a language of its own. "1,250" is 1250 in English and 1.25 in German.
+- Do: Set `invalid` on the field and show a `FieldError` while `onInvalidChange` says `true`. The value is still the one from before, so do not save it.
 - Keys: number
 - Key `Enter`: Takes over what was typed, also with the unit: "2 m".
 
